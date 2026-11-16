@@ -33,7 +33,7 @@ ClassPath/
 │   ├── parse_schedule_xls.cjs          课表解析器（纯 JS，小程序端复用同一逻辑）
 │   └── courses_2026autumn.json         课表数据（由解析器生成）
 ├── miniprogram/                        小程序工程（待建）
-├── 分工与排期.md                        开发任务拆分、对接约定与验收标准
+├── 分工.md                             开发任务拆分、对接约定与验收标准
 └── README.md                           本文件
 ```
 
@@ -113,4 +113,4 @@ node schedule/parse_schedule_xls.cjs <课表文件路径> schedule/courses_2026a
 
 ## 相关文档
 
-- `分工与排期.md`：A/B 两人任务拆分、接口契约、里程碑与验收标准
+- `分工.md`：任务拆分、认领方式、接口对接约定与验收标准
