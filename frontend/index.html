@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>E栋导航 - A*最短路径</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei", Arial, sans-serif}
+        body{height:100vh;display:flex;flex-direction:column;background:#1a1d29;color:#fff;overflow:hidden}
+        .header{height:70px;padding:0 24px;border-bottom:1px solid #333;font-size:22px;font-weight:bold;display:flex;align-items:center}
+        .main{display:flex;flex:1;min-height:0;overflow:hidden}
+        .left{width:290px;background:#242837;border-right:1px solid #333;padding:24px;flex-shrink:0}
+        .item{margin-bottom:20px}
+        label{display:block;margin-bottom:8px;font-size:14px;color:#ccc}
+        input{width:100%;padding:10px;border-radius:6px;border:none;font-size:14px}
+        #btn{width:100%;padding:12px;background:#ff9c22;border:none;border-radius:6px;color:#000;font-weight:bold;font-size:15px;margin-top:6px;cursor:pointer}
+        #btn:hover{filter:brightness(1.06)}
+        .floor-group{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:20px}
+        .floor-btn{padding:10px;background:#3a3f52;border:none;color:#fff;border-radius:6px;cursor:pointer}
+        .floor-btn.active{background:#ff9c22;color:#000;font-weight:bold}
+
+        .content{flex:1;display:flex;min-width:0;min-height:0;overflow:hidden}
+        .map-panel{flex:1;position:relative;min-width:0;min-height:0;border-right:1px solid #333;overflow:hidden}
+        .map{width:100%;height:100%;position:relative;display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
+        .map-stage{
+            position:relative;
+            width:100%;
+            height:100%;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+        #floorImg{
+            display:block;
+            max-width:96%;
+            max-height:96%;
+            width:auto;
+            height:auto;
+            object-fit:contain;
+        }
+        #drawCanvas{
+            position:absolute;
+            left:0;
+            top:0;
+            width:100%;
+            height:100%;
+            pointer-events:none;
+        }
+
+        .overview-panel{
+            width:360px;
+            flex-shrink:0;
+            min-height:0;
+            background:linear-gradient(180deg,#202433 0%,#1c2030 100%);
+            padding:16px;
+            overflow-y:auto;
+        }
+        .overview-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+        .overview-title{font-size:18px;font-weight:bold}
+        .overview-badge{font-size:12px;color:#1a1d29;background:#ffb347;border-radius:999px;padding:3px 8px;font-weight:bold}
+        .overview-hint{font-size:12px;line-height:1.6;color:#aeb6ca;margin-bottom:14px}
+        .overview-empty{
+            margin-top:16px;
+            padding:18px;
+            border:1px dashed rgba(255,255,255,.18);
+            border-radius:12px;
+            color:#aeb6ca;
+            line-height:1.7;
+            background:rgba(255,255,255,.03);
+        }
+        .overview-item{
+            background:#2a3042;
+            border:1px solid rgba(255,255,255,.08);
+            border-radius:14px;
+            padding:10px;
+            margin-bottom:12px;
+            box-shadow:0 8px 18px rgba(0,0,0,.18);
+            cursor:pointer;
+            transition:.18s ease;
+        }
+        .overview-item:hover{transform:translateY(-1px);border-color:rgba(255,156,34,.65)}
+        .overview-item.active{border-color:#ff9c22;box-shadow:0 0 0 2px rgba(255,156,34,.18)}
+        .overview-floor-title{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            font-size:14px;
+            font-weight:bold;
+            color:#ffbe5c;
+            margin-bottom:8px;
+        }
+        .overview-floor-title span:last-child{font-size:12px;color:#ccd3e6;font-weight:normal}
+        .overview-map-wrap{
+            position:relative;
+            width:100%;
+            background:#fff;
+            border-radius:9px;
+            overflow:hidden;
+        }
+        .overview-map-wrap img,
+        .overview-map-wrap canvas{
+            position:absolute;
+            left:0;
+            top:0;
+            width:100%;
+            height:100%;
+        }
+        .overview-transfer{
+            display:flex;
+            gap:10px;
+            align-items:center;
+            margin:6px 0 12px 0;
+            padding:10px 12px;
+            border-radius:12px;
+            background:rgba(255,156,34,.1);
+            border:1px solid rgba(255,156,34,.24);
+            color:#ffd08a;
+            font-size:13px;
+            line-height:1.5;
+        }
+        .transfer-icon{
+            width:28px;
+            height:28px;
+            border-radius:50%;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background:#ff9c22;
+            color:#1a1d29;
+            font-weight:bold;
+            flex-shrink:0;
+        }
+        .footer{
+            flex:0 0 158px;
+            min-height:0;
+            border-top:1px solid #333;
+            padding:14px 24px;
+            color:#ff9c22;
+            line-height:1.7;
+            overflow:auto;
+            background:#1a1d29;
+        }
+        .footer-label{font-weight:bold;margin-bottom:2px}
+        .route-summary{font-weight:bold;margin-bottom:4px}
+        .route-step{color:#ffd08a}
+        .muted{color:#aeb6ca}
+    </style>
+</head>
+<body>
+    <div class="header">E栋教学楼导航 · A* 最短路径规划</div>
+    <div class="main">
+        <div class="left">
+            <div class="item">
+                <label>起点（手动输入ID）</label>
+                <input id="start" placeholder="例如 101">
+            </div>
+            <div class="item">
+                <label>终点（手动输入ID）</label>
+                <input id="end" placeholder="例如 801">
+            </div>
+            <button id="btn">开始规划路径</button>
+            <div style="margin-top:28px">
+                <label>楼层切换</label>
+                <div class="floor-group">
+                    <button class="floor-btn" data-f="floor_1">1F</button>
+                    <button class="floor-btn" data-f="floor_2">2F</button>
+                    <button class="floor-btn" data-f="floor_3">3F</button>
+                    <button class="floor-btn" data-f="floor_4">4F</button>
+                    <button class="floor-btn" data-f="floor_5">5F</button>
+                    <button class="floor-btn" data-f="floor_6">6F</button>
+                    <button class="floor-btn" data-f="floor_7">7F</button>
+                    <button class="floor-btn" data-f="floor_8">8F</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="map-panel">
+                <div class="map">
+                    <div class="map-stage">
+                        <img id="floorImg" src="floors/floor_1.png">
+                        <canvas id="drawCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="overview-panel">
+                <div class="overview-head">
+                    <div class="overview-title">全局路径</div>
+                    <div class="overview-badge">总览</div>
+                </div>
+                <div class="overview-hint">
+                    规划后会按行走顺序展示经过楼层。小地图中的橙色线为本层路线，亮点表示动态行进方向。
+                </div>
+                <div id="overviewList">
+                    <div class="overview-empty">暂且没有路线规划。请先输入起点和终点，然后这边更好的帮你规划。</div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-label">路径：</div>
+        <div id="pathText">暂无</div>
+    </div>
+
+    <script>
+        const API = "http://127.0.0.1:5000/api";
+        let currentFloor = "floor_1";
+        let floorPath = {};
+        let overviewDrawItems = [];
+        let overviewAnimationId = null;
+        let mainAnimationId = null;
+
+        const stage = document.querySelector(".map-stage");
+        const img = document.getElementById("floorImg");
+        const canvas = document.getElementById("drawCanvas");
+        const ctx = canvas.getContext("2d");
+        const startInp = document.getElementById("start");
+        const endInp = document.getElementById("end");
+        const pathText = document.getElementById("pathText");
+        const btn = document.getElementById("btn");
+        const floorBtns = document.querySelectorAll(".floor-btn");
+        const overviewList = document.getElementById("overviewList");
+
+        function escapeHtml(text) {
+            return String(text || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function floorNumber(floorKey) {
+            const m = String(floorKey).match(/floor_(\d+)/);
+            return m ? Number(m[1]) : 0;
+        }
+
+        function displayNodeName(nodeId, floor) {
+            const id = String(nodeId || "");
+
+            if (/^\d{3}$/.test(id)) {
+                return `${id}教室`;
+            }
+
+            if (/elevator/i.test(id)) {
+                const side = id.startsWith("North_") ? "北侧" : (id.startsWith("South_") ? "南侧" : "");
+                const lr = id.endsWith("_left") ? "左" : (id.endsWith("_right") ? "右" : "");
+                return `${side}${lr}电梯`;
+            }
+
+            const corridorMatch = id.match(/^(\d)N\d+$/);
+            if (corridorMatch) {
+                return `${corridorMatch[1]}楼走廊`;
+            }
+
+            if (floor) {
+                return `${floor}楼路径点`;
+            }
+
+            return id;
+        }
+
+        function switchFloor(floorKey) {
+            currentFloor = floorKey;
+            floorBtns.forEach(x => {
+                x.classList.toggle("active", x.dataset.f === floorKey);
+            });
+            img.src = `floors/${currentFloor}.png`;
+            document.querySelectorAll(".overview-item").forEach(card => {
+                card.classList.toggle("active", card.dataset.floor === floorKey);
+            });
+            startMainAnimation();
+        }
+
+        function draw(dotProgress = null) {
+            if (!img.complete || !img.naturalWidth) return;
+
+            const stageRect = stage.getBoundingClientRect();
+            const imgRect = img.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+
+            canvas.style.width = stageRect.width + "px";
+            canvas.style.height = stageRect.height + "px";
+            canvas.width = Math.round(stageRect.width * dpr);
+            canvas.height = Math.round(stageRect.height * dpr);
+
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, stageRect.width, stageRect.height);
+
+            const pts = floorPath[currentFloor];
+            if (!pts || pts.length < 2) return;
+
+            const offsetX = imgRect.left - stageRect.left;
+            const offsetY = imgRect.top - stageRect.top;
+            const scaleX = imgRect.width / img.naturalWidth;
+            const scaleY = imgRect.height / img.naturalHeight;
+
+            const displayPts = pts.map(p => ({
+                x: offsetX + p.x * scaleX,
+                y: offsetY + p.y * scaleY,
+                nodeId: p.nodeId
+            }));
+
+            drawPolyline(ctx, displayPts, {
+                lineWidth: 6,
+                strokeStyle: "#ff9c22",
+                startColor: "#00ff50",
+                endColor: "#ff3333",
+                pointRadius: 10,
+                showDot: false
+            });
+
+            if (dotProgress !== null && dotProgress >= 0 && dotProgress <= 1) {
+                const dot = getPointOnPath(displayPts, dotProgress);
+                
+                ctx.save();
+                ctx.shadowColor = "#fff";
+                ctx.shadowBlur = 16;
+                ctx.fillStyle = "#fff7cc";
+                ctx.beginPath();
+                ctx.arc(dot.x, dot.y, 16, 0, 2 * Math.PI);
+                ctx.fill();
+
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = "#ff9c22";
+                ctx.beginPath();
+                ctx.arc(dot.x, dot.y, 8, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function drawPolyline(context, pts, options = {}) {
+            if (!pts || pts.length < 2) return;
+
+            const lineWidth = options.lineWidth || 5;
+            const strokeStyle = options.strokeStyle || "#ff9c22";
+            const startColor = options.startColor || "#00ff50";
+            const endColor = options.endColor || "#ff3333";
+            const pointRadius = options.pointRadius || 8;
+
+            context.strokeStyle = strokeStyle;
+            context.lineWidth = lineWidth;
+            context.lineCap = "round";
+            context.lineJoin = "round";
+            context.beginPath();
+            context.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length; i++) {
+                context.lineTo(pts[i].x, pts[i].y);
+            }
+            context.stroke();
+
+            context.fillStyle = startColor;
+            context.beginPath();
+            context.arc(pts[0].x, pts[0].y, pointRadius, 0, 2 * Math.PI);
+            context.fill();
+
+            const last = pts[pts.length - 1];
+            context.fillStyle = endColor;
+            context.beginPath();
+            context.arc(last.x, last.y, pointRadius, 0, 2 * Math.PI);
+            context.fill();
+        }
+
+        function getPointOnPath(pts, progress) {
+            let total = 0;
+            const lengths = [];
+
+            for (let i = 0; i < pts.length - 1; i++) {
+                const dx = pts[i + 1].x - pts[i].x;
+                const dy = pts[i + 1].y - pts[i].y;
+                const len = Math.sqrt(dx * dx + dy * dy);
+                lengths.push(len);
+                total += len;
+            }
+
+            if (total === 0) return pts[0];
+
+            let target = total * progress;
+            for (let i = 0; i < lengths.length; i++) {
+                if (target <= lengths[i]) {
+                    const ratio = lengths[i] === 0 ? 0 : target / lengths[i];
+                    return {
+                        x: pts[i].x + (pts[i + 1].x - pts[i].x) * ratio,
+                        y: pts[i].y + (pts[i + 1].y - pts[i].y) * ratio
+                    };
+                }
+                target -= lengths[i];
+            }
+            return pts[pts.length - 1];
+        }
+
+        function drawOverviewCanvas(item, timestamp) {
+            const context = item.canvas.getContext("2d");
+            context.clearRect(0, 0, item.canvas.width, item.canvas.height);
+
+            drawPolyline(context, item.points, {
+                lineWidth: 7,
+                strokeStyle: "rgba(255,156,34,.92)",
+                startColor: "#00d36f",
+                endColor: "#ff3f3f",
+                pointRadius: 12
+            });
+
+            const p = ((timestamp / 2300) + item.offset) % 1;
+            const dot = getPointOnPath(item.points, p);
+
+            context.save();
+            context.shadowColor = "#fff";
+            context.shadowBlur = 12;
+            context.fillStyle = "#fff7cc";
+            context.beginPath();
+            context.arc(dot.x, dot.y, 14, 0, 2 * Math.PI);
+            context.fill();
+
+            context.shadowBlur = 0;
+            context.fillStyle = "#ff9c22";
+            context.beginPath();
+            context.arc(dot.x, dot.y, 7, 0, 2 * Math.PI);
+            context.fill();
+            context.restore();
+        }
+
+        function animateOverview(timestamp) {
+            for (const item of overviewDrawItems) {
+                drawOverviewCanvas(item, timestamp || 0);
+            }
+            overviewAnimationId = requestAnimationFrame(animateOverview);
+        }
+
+        function stopOverviewAnimation() {
+            if (overviewAnimationId) {
+                cancelAnimationFrame(overviewAnimationId);
+                overviewAnimationId = null;
+            }
+        }
+
+        function startOverviewAnimation() {
+            stopOverviewAnimation();
+            if (overviewDrawItems.length > 0) {
+                overviewAnimationId = requestAnimationFrame(animateOverview);
+            }
+        }
+
+        function animateMain(timestamp) {
+            const pts = floorPath[currentFloor];
+            if (!pts || pts.length < 2) return;
+
+            const p = (timestamp / 2300) % 1;
+            draw(p);
+            mainAnimationId = requestAnimationFrame(animateMain);
+        }
+
+        function stopMainAnimation() {
+            if (mainAnimationId) {
+                cancelAnimationFrame(mainAnimationId);
+                mainAnimationId = null;
+            }
+        }
+
+        function startMainAnimation() {
+            stopMainAnimation();
+            const pts = floorPath[currentFloor];
+            if (pts && pts.length >= 2) {
+                mainAnimationId = requestAnimationFrame(animateMain);
+            }
+        }
+
+        function renderOverview(json) {
+            stopOverviewAnimation();
+            stopMainAnimation();
+            overviewDrawItems = [];
+            overviewList.innerHTML = "";
+
+            const segments = json.routeSegments || [];
+
+            if (!segments.length) {
+                overviewList.innerHTML = `<div class="overview-empty">本次路径没有可展示的楼层总览。</div>`;
+                draw();
+                return;
+            }
+
+            let walkIndex = 0;
+            segments.forEach((seg, idx) => {
+                if (seg.type === "elevator") {
+                    const div = document.createElement("div");
+                    div.className = "overview-transfer";
+                    div.innerHTML = `
+                        <div class="transfer-icon">⇅</div>
+                        <div>
+                            <strong>${escapeHtml(seg.elevatorName || "电梯")}</strong><br>
+                            ${escapeHtml(seg.fromFloor)}F → ${escapeHtml(seg.toFloor)}F
+                        </div>
+                    `;
+                    overviewList.appendChild(div);
+                    return;
+                }
+
+                if (seg.type !== "walk" || !seg.points || seg.points.length < 2 || !seg.floor) return;
+
+                const floorKey = `floor_${seg.floor}`;
+                const card = document.createElement("div");
+                card.className = "overview-item";
+                card.dataset.floor = floorKey;
+
+                const title = document.createElement("div");
+                title.className = "overview-floor-title";
+                const startLabel = seg.startLabel || displayNodeName(seg.startNode, seg.floor);
+                const endLabel = seg.endLabel || displayNodeName(seg.endNode, seg.floor);
+                title.innerHTML = `<span>${seg.floor}F 行走路线</span><span>${escapeHtml(startLabel)} → ${escapeHtml(endLabel)}</span>`;
+
+                const wrap = document.createElement("div");
+                wrap.className = "overview-map-wrap";
+
+                const miniImg = document.createElement("img");
+                const miniCanvas = document.createElement("canvas");
+
+                wrap.appendChild(miniImg);
+                wrap.appendChild(miniCanvas);
+                card.appendChild(title);
+                card.appendChild(wrap);
+                overviewList.appendChild(card);
+
+                card.onclick = () => switchFloor(floorKey);
+
+                miniImg.onload = () => {
+                    wrap.style.aspectRatio = `${miniImg.naturalWidth} / ${miniImg.naturalHeight}`;
+                    miniCanvas.width = miniImg.naturalWidth;
+                    miniCanvas.height = miniImg.naturalHeight;
+
+                    overviewDrawItems.push({
+                        canvas: miniCanvas,
+                        points: seg.points,
+                        offset: walkIndex * 0.23
+                    });
+                    walkIndex += 1;
+
+                    if (floorKey === currentFloor) {
+                        card.classList.add("active");
+                    }
+                    startOverviewAnimation();
+                };
+
+                miniImg.src = `floors/${floorKey}.png`;
+            });
+
+            if (!overviewList.children.length) {
+                overviewList.innerHTML = `<div class="overview-empty">本次路线只包含电梯节点，暂无可绘制的步行楼层。</div>`;
+            }
+        }
+
+        img.onload = draw;
+        window.addEventListener("resize", draw);
+
+        btn.onclick = async () => {
+            const s = startInp.value.trim();
+            const e = endInp.value.trim();
+            if (!s || !e) return alert("请填写起点、终点ID");
+
+            btn.disabled = true;
+            btn.innerText = "规划中...";
+
+            try {
+                const res = await fetch(`${API}/calcPath`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ start: s, end: e })
+                });
+
+                const json = await res.json();
+                if (json.code !== 200) return alert(json.msg);
+
+                floorPath = json.floorPath || {};
+
+                const steps = (json.readableSteps || [])
+                    .map((t, i) => `<div class="route-step">${i + 1}. ${escapeHtml(t)}</div>`)
+                    .join("");
+
+                pathText.innerHTML = `
+                    <div class="route-summary">${escapeHtml(json.readablePath || "")}</div>
+                    ${steps}
+                `;
+
+                renderOverview(json);
+
+                const firstFloor = Object.keys(floorPath)[0] || currentFloor;
+                switchFloor(firstFloor);
+            } catch (err) {
+                alert("路径规划请求失败，请确认后端服务已启动。");
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "开始规划路径";
+            }
+        };
+
+        floorBtns.forEach(b => {
+            b.onclick = () => switchFloor(b.dataset.f);
+        });
+
+        switchFloor("floor_1");
+    </script>
+</body>
+</html>

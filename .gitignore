@@ -1,0 +1,13 @@
+# 依赖与构建产物
+node_modules/
+
+# 教务系统导出的课表文件含学号等个人信息，不入库
+*.xls
+*.xlsx
+
+# 中间产物与系统文件
+__pycache__/
+*.pyc
+*.mp4
+.DS_Store
+Thumbs.db
