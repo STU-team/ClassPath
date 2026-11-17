@@ -53,7 +53,15 @@ ClassPath/
 │   ├── utils/timetable.js            作息时间与开学日期推周次
 │   ├── utils/engine.js                地图引擎适配层（转发 B 线 computeRoute，缺实现时降级）
 │   ├── utils/routeView.js             路线数据到画布的几何换算（按层取折线、等比适配画布）
-│   └── pkgMap/                         地图分包（楼层图与画布页面，B 线维护）
+│   ├── assets/floors/                 楼层底图 webp（宽 1240，八张合计约 217KB）
+│   └── engine/                         地图引擎（B 线维护）
+│       ├── index.js                    引擎出口，导出 computeRoute
+│       ├── astar.js                    A* 寻路（含跨层电梯边）
+│       ├── describe.js                 路径文字生成（步骤、分段、总览）
+│       ├── mapData.js                  地图 JSON 展平为邻接表与坐标表
+│       ├── heap.js                     最小堆（比较规则对齐 Python 元组）
+│       ├── data/map.js                 地图数据，61KB，随包内嵌
+│       └── __tests__/                  与 Python 版逐项对齐的验收脚本
 ├── project.config.json                 开发者工具项目配置（miniprogramRoot 指向 miniprogram/）
 ├── docs/
 │   ├── 接口契约.md                     A/B 双方共同约定的函数名、字段名、常量与坐标口径
