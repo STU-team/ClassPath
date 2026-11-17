@@ -1,2 +1,3 @@
 <!--pkgMap/pages/map/map.wxml-->
-<text>pkgMap/pages/map/map.wxml</text>
+<!-- 分包占位页：B 线地图引擎接入后在这里画全楼图；当前路线在 pages/route 里展示 -->
+<text>地图页占位，等待 B 线引擎接入</text>
