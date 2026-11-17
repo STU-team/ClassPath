@@ -115,6 +115,61 @@ check('水平边两端在同一层', () => {
   }
 });
 
+console.log('\n4.3 楼层自洽');
+
+check('教室 id 首位与所属楼层一致', () => {
+  for (const node of classrooms) {
+    if (!/^\d{3}$/.test(node.id)) {
+      continue;
+    }
+    assert.strictEqual(
+      Number(node.id[0]),
+      node.floor,
+      `${node.id} 首位是 ${node.id[0]}，却在 ${node.floor} 楼`
+    );
+  }
+});
+
+check('走廊 id 首位与所属楼层一致', () => {
+  for (const node of corridors) {
+    const m = /^(\d)N\d+$/.exec(node.id);
+    if (!m) {
+      continue;
+    }
+    assert.strictEqual(Number(m[1]), node.floor, `${node.id} 在 ${node.floor} 楼`);
+  }
+});
+
+check('竖向连接两端楼层不同', () => {
+  for (const v of mapJson.vertical_connections || []) {
+    const f1 = floorOfNode.get(v.from);
+    const f2 = floorOfNode.get(v.to);
+    if (f1 === undefined || f2 === undefined) {
+      continue;
+    }
+    assert.notStrictEqual(f1, f2, `${v.from}-${v.to} 同层却是竖向连接`);
+  }
+});
+
+check('竖向连接两端都是电梯', () => {
+  for (const v of mapJson.vertical_connections || []) {
+    if (!typeOfNode.has(v.from) || !typeOfNode.has(v.to)) {
+      continue;
+    }
+    assert.strictEqual(typeOfNode.get(v.from), 'elevator', `${v.from} 不是电梯`);
+    assert.strictEqual(typeOfNode.get(v.to), 'elevator', `${v.to} 不是电梯`);
+  }
+});
+
+check('每个电梯节点至少有一条竖向连接', () => {
+  const linked = new Set();
+  for (const v of mapJson.vertical_connections || []) {
+    linked.add(v.from);
+    linked.add(v.to);
+  }
+  const lonely = elevators.filter((e) => !linked.has(e.id)).map((e) => e.id);
+  assert.deepStrictEqual(lonely, [], `没有竖向连接的电梯: ${lonely.join(', ')}`);
+});
 
 console.log(`\n通过 ${passed} 项`);
 if (failures.length > 0) {
