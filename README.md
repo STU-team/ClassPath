@@ -39,18 +39,23 @@ ClassPath/
 │   ├── pages/settings                  课表配置（名称、开学时间、起始日、周次、行高、圆角、字号）
 │   ├── pages/times                     上课时间编辑（固定时长联动、增删节次）
 │   ├── pages/courses                   课程管理列表
-│   ├── pages/route                     去教室页（长按课程进入，等地图引擎接入）
+│   ├── pages/route                     去教室页（课程信息、出发入口、楼层条、步骤列表与折线画布）
 │   ├── pages/import                    导入课表（选 .xls/.xlsx 文件 或 粘贴表格文字，预览确认后写入）
 │   ├── libs/xlsx.full.min.js           SheetJS 0.18.5 完整包，只在导入页按需加载
 │   ├── data/courses.js                 内置课表种子（由 schedule/ 下的 JSON 生成）
 │   ├── data/rooms.js                   E 栋 226 个教室节点 id（由地图 JSON 生成）
+│   ├── data/floors.js                  各层图片像素尺寸与 1 楼北门/南门入口节点
 │   ├── data/timetable.js               1-13 小节默认时间与种子学期开学日
 │   ├── utils/storage.js               本地存储统一入口（课表 / 设置 / 周次三组键，带版本号）
 │   ├── utils/schedule.js             课表查询与网格布局纯函数
 │   ├── utils/parseSchedule.js         课表表格解析（纯函数，不碰文件系统）
 │   ├── utils/timetable.js            作息时间与开学日期推周次
+│   ├── utils/engine.js                地图引擎适配层（转发 B 线 computeRoute，缺实现时降级）
+│   ├── utils/routeView.js             路线数据到画布的几何换算（按层取折线、等比适配画布）
 │   └── pkgMap/                         地图分包（楼层图与画布页面，B 线维护）
 ├── project.config.json                 开发者工具项目配置（miniprogramRoot 指向 miniprogram/）
+├── docs/
+│   └── 路线引擎契约.md                 A/B 两侧的 computeRoute 契约、坐标口径与验收清单
 ├── 分工.md                             开发任务拆分、对接约定与验收标准
 └── README.md                           本文件
 ```
