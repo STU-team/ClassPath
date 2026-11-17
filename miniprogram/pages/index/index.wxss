@@ -50,6 +50,23 @@
   border-radius: 12rpx;
 }
 
+/* 右侧「仅本周 / 所有周」小开关，不占整行 */
+.seg-mode {
+  flex-shrink: 0;
+  align-self: center;
+  margin-left: 8rpx;
+  padding: 8rpx 16rpx;
+  font-size: 24rpx;
+  color: var(--cp-text-weak);
+  background: #f2f4f8;
+  border-radius: 999rpx;
+}
+
+.seg-mode.on {
+  color: #fff;
+  background: var(--cp-brand);
+}
+
 .seg-item.on {
   color: var(--cp-brand);
   background: #eef3ff;
@@ -190,8 +207,7 @@
 
 .blk {
   position: absolute;
-  left: 4rpx;
-  right: 4rpx;
+  box-sizing: border-box;
   border-radius: 8rpx;
   padding: 6rpx 4rpx;
   overflow: hidden;
@@ -237,6 +253,25 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* 同格三四门课并排时，只留课名和地点，去掉教师行 */
+.blk.narrow {
+  padding: 4rpx 2rpx;
+}
+
+.blk.narrow .bname {
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.blk.narrow .broom {
+  font-size: 16rpx;
+}
+
+.blk.narrow .bteach {
+  display: none;
 }
 
 /* 单击课程弹出的底部详情面板 */

@@ -97,7 +97,7 @@ function parseCellBlocks(raw, day) {
     });
 }
 
-// 老接口：一格只取第一条，保留给单课程场景使用
+// 单课程场景的解析入口：一格多条时只取第一条
 function parseCell(raw, day) {
   return parseCellBlocks(raw, day)[0] || null;
 }

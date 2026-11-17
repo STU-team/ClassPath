@@ -211,13 +211,6 @@ Page({
     });
   },
 
-  onCopyPath() {
-    if (!this.data.filePath) {
-      return;
-    }
-    wx.setClipboardData({ data: this.data.filePath });
-  },
-
   // 二进制文件：先看文件头，HTML 假 xls 单独处理，其余交给 SheetJS
   parseBytes(file, bytes) {
     const info = sniff(bytes);

@@ -169,32 +169,6 @@
   color: var(--cp-text-weak);
 }
 
-.file-path {
-  display: flex;
-  align-items: flex-start;
-  padding-top: 12rpx;
-  border-top: 1rpx solid var(--cp-line);
-  font-size: 22rpx;
-}
-
-.path-label {
-  width: 120rpx;
-  flex-shrink: 0;
-  color: var(--cp-text-weak);
-}
-
-.path-value {
-  flex: 1;
-  color: var(--cp-text-weak);
-  word-break: break-all;
-}
-
-.copy {
-  margin-top: 8rpx;
-  font-size: 24rpx;
-  color: var(--cp-brand);
-}
-
 .steps {
   margin-top: 24rpx;
   padding: 20rpx 24rpx;

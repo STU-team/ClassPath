@@ -54,6 +54,10 @@ function weekRanges(weeks) {
 }
 
 function activeInWeek(course, week) {
+  // 看所有周时不做过滤
+  if (!week) {
+    return true;
+  }
   const ranges = weekRanges(course.weeks);
   if (ranges) {
     return ranges.some((r) => r[0] <= week && week <= r[1]);
@@ -143,12 +147,65 @@ function weekTextOf(course) {
   return '第 ' + course.weekStart + ' - ' + course.weekEnd + ' 周';
 }
 
-// 某周某天要上的课，按大节从早到晚
+// 某周某天要上的课，按大节从早到晚；week 为空表示看所有周
 function coursesOfDay(list, day, week) {
   return list
     .filter((c) => c.day === day && activeInWeek(c, week))
     .sort((a, b) => a.block - b.block)
     .map(decorate);
+}
+
+// 同一时段有多门课时（体育课常见），按重叠关系分列排开，避免叠成一坨
+function layoutLanes(blocks) {
+  if (!blocks.length) {
+    return blocks;
+  }
+  const sorted = blocks.slice().sort((a, b) => a.rowStart - b.rowStart || a.rowEnd - b.rowEnd);
+  // 先按「区间有交集」切成若干簇
+  const clusters = [];
+  let current = null;
+  sorted.forEach((b) => {
+    if (!current || b.rowStart > current.maxEnd) {
+      current = { items: [b], maxEnd: b.rowEnd };
+      clusters.push(current);
+    } else {
+      current.items.push(b);
+      current.maxEnd = Math.max(current.maxEnd, b.rowEnd);
+    }
+  });
+
+  const laid = {};
+  clusters.forEach((cluster) => {
+    const lanes = [];
+    cluster.items.forEach((b) => {
+      let lane = lanes.findIndex((end) => end < b.rowStart);
+      if (lane < 0) {
+        lanes.push(0);
+        lane = lanes.length - 1;
+      }
+      lanes[lane] = b.rowEnd;
+      laid[b.id] = { lane, count: 0 };
+    });
+    // 每簇用各自的列数，单块仍然占满整列
+    cluster.items.forEach((b) => {
+      laid[b.id].count = lanes.length;
+    });
+  });
+
+  return blocks.map((b) => {
+    const info = laid[b.id] || { lane: 0, count: 1 };
+    const n = info.count;
+    if (n <= 1) {
+      return Object.assign({}, b, { leftPct: 0.5, widthPct: 99 });
+    }
+    const unit = 100 / n;
+    // 留一点缝隙，几门课并排时不至于糊成一块
+    return Object.assign({}, b, {
+      leftPct: info.lane * unit + 0.5,
+      widthPct: unit - 1,
+      narrow: n >= 3
+    });
+  });
 }
 
 // 同一列内排下来，相邻两块不许同色：撞了就往调色板下一位挪，
@@ -208,13 +265,15 @@ function buildGrid(list, week, opts) {
       const span = parseSections(c);
       return Object.assign({}, c, {
         color: colorByName[c.name] || colorOf(c.name),
+        rowStart: span.start,
+        rowEnd: span.end,
         top: (span.start - 1) * rowH + Math.round(gap / 2),
         height: (span.end - span.start + 1) * rowH - gap,
-        // 只占一行又压得很矮时不塞教室号，免得挤成一条缝
+        // 只占一行又压得很矮时字号收紧，免得挤成一条缝
         short: (span.end - span.start + 1) * rowH - gap < 84
       });
     });
-    cols.push({ day: d, label: DAY_LABEL[d - 1], blocks: fixAdjacentColors(blocks) });
+    cols.push({ day: d, label: DAY_LABEL[d - 1], blocks: fixAdjacentColors(layoutLanes(blocks)) });
   });
 
   return { rows, cols };

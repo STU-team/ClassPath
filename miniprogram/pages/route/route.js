@@ -95,7 +95,7 @@ Page({
     }
     const result = engine.computeRoute({ roomId: course.roomId, from: this.data.fromId });
 
-    // 引擎还没接上时，用 Python 版离线算出的样例路线把画布先跑起来，页面上明确标注是示例
+    // 引擎还没接上时先用离线示例路线渲染，页面上标注示例
     if (!result.ok && result.code === 'ENGINE_MISSING') {
       const sample = sampleRoute[course.roomId];
       if (sample) {

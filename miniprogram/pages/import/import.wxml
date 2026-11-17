@@ -43,15 +43,10 @@
       <view class="file-icon">表</view>
       <view class="file-main">
         <text class="file-name">{{fileName}}</text>
-        <text class="file-sub">{{fileSize}}{{fileSize ? ' · ' : ''}}点开预览文件内容</text>
+        <text class="file-sub">{{fileSize}}{{fileSize ? ' · ' : ''}}点开看文件内容</text>
       </view>
       <text class="file-arrow">›</text>
     </view>
-    <view class="file-path">
-      <text class="path-label">临时路径</text>
-      <text class="path-value">{{filePath}}</text>
-    </view>
-    <view class="copy" catchtap="onCopyPath">复制路径</view>
   </view>
 
   <view wx:if="{{steps.length}}" class="cp-card steps">

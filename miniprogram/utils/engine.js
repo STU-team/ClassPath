@@ -1,4 +1,4 @@
-// 引擎适配层：B 线的实现放进 miniprogram/engine/index.js，这里只负责调用与兜底
+// 引擎适配层：调用 miniprogram/engine/index.js，缺实现或抛错时给结构化结果
 let impl = null;
 try {
   impl = require('../engine/index.js');
@@ -8,7 +8,7 @@ try {
 
 function computeRoute(params) {
   if (!impl || typeof impl.computeRoute !== 'function') {
-    return { ok: false, code: 'ENGINE_MISSING', message: '地图引擎还没接上（B 线 B-4）' };
+    return { ok: false, code: 'ENGINE_MISSING', message: '路线功能正在接入中' };
   }
   try {
     const result = impl.computeRoute(params || {});
