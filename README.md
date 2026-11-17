@@ -117,4 +117,4 @@ node schedule/parse_schedule_xls.cjs <课表文件路径> schedule/courses_2026a
 
 ## 相关文档
 
-- `分工.md`：任务拆分、认领方式、接口对接约定与验收标准
+- `分工.md`：任务拆分、接口对接约定与验收标准
