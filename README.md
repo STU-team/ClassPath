@@ -135,6 +135,19 @@ node schedule/parse_schedule_xls.cjs <课表文件路径> schedule/courses_2026a
 
 小程序端导入有两种入口：从微信聊天记录选择课表文件，或粘贴课表文本。两者共用同一套解析逻辑。
 
+## 更新地图
+
+`backend/building_E_simplified_map.json` 是唯一数据源。改了节点或边之后，重跑生成脚本把数据同步进小程序包：
+
+```bash
+node schedule/gen_map.cjs           # 重新生成 miniprogram/engine/data/map.js
+node schedule/gen_map.cjs --check   # 只校验，不一致时以非零码退出
+node schedule/gen_rooms.cjs         # 教室节点变动时同步 data/rooms.js
+```
+
+真机上读不到仓库根目录的 `backend/`，所以地图数据必须内嵌。`map.js` 是生成产物，不要手改。
+提交前建议跑一次 `--check`，避免改了 JSON 忘记重新生成。
+
 ## 已知限制
 
 - 不发布上线，因此不需要小程序备案；一旦要发布，备案与类目审核需重新评估
