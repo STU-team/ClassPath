@@ -45,7 +45,7 @@ ClassPath/
 │   ├── data/courses.js                 内置课表种子（由 schedule/ 下的 JSON 生成）
 │   ├── data/rooms.js                   E 栋 226 个教室节点 id（由地图 JSON 生成）
 │   ├── data/floors.js                  各层图片像素尺寸与 1 楼北门/南门入口节点
-│   ├── data/sampleRoute.js             引擎接入前用的离线样例路线（Python 版算出，可删）
+│
 │   ├── assets/floors/                  八张楼层底图 webp（宽 1240，合计约 217KB）
 │   ├── data/timetable.js               1-13 小节默认时间与种子学期开学日
 │   ├── utils/storage.js               本地存储统一入口（课表 / 设置 / 周次三组键，带版本号）
@@ -60,8 +60,8 @@ ClassPath/
 │       ├── describe.js                 路径文字生成（步骤、分段、总览）
 │       ├── mapData.js                  地图 JSON 展平为邻接表与坐标表
 │       ├── heap.js                     最小堆（比较规则对齐 Python 元组）
-│       ├── data/map.js                 地图数据，61KB，随包内嵌
-│       └── __tests__/                  与 Python 版逐项对齐的验收脚本
+│       └── data/map.js                 地图数据，61KB，随包内嵌
+├── tests/engine/                       引擎与 Python 版的逐项对齐脚本（不进包）
 ├── project.config.json                 开发者工具项目配置（miniprogramRoot 指向 miniprogram/）
 ├── docs/
 │   ├── 接口契约.md                     A/B 双方共同约定的函数名、字段名、常量与坐标口径
