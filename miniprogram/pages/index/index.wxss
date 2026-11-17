@@ -209,7 +209,34 @@
   display: block;
   margin-top: 4rpx;
   font-size: 18rpx;
-  opacity: 0.9;
+  line-height: 1.2;
+  opacity: 0.92;
+}
+
+.bteach {
+  display: block;
+  margin-top: 2rpx;
+  font-size: 16rpx;
+  line-height: 1.2;
+  opacity: 0.82;
+}
+
+/* 只占一行的矮块：课名和地点都要塞进去，压紧行高、超出打省略号 */
+.blk.compact {
+  padding: 2rpx 4rpx;
+}
+
+.blk.compact .bname {
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.blk.compact .broom {
+  margin-top: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* 单击课程弹出的底部详情面板 */
