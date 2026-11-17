@@ -73,9 +73,12 @@ Page({
       showSunday: settings.showSunday,
       firstDay: settings.firstDay
     });
+    const todayList = schedule.coursesOfDay(this.courses, today, week).map((c) =>
+      Object.assign({}, c, { timeText: schedule.timeTextOf(c, this.times) })
+    );
     this.setData({
       dayLabel: schedule.DAY_LABEL[today - 1],
-      todayCourses: schedule.coursesOfDay(this.courses, today, week),
+      todayCourses: todayList,
       rows: grid.rows,
       cols: grid.cols,
       weekEmpty: grid.cols.every((c) => c.blocks.length === 0),

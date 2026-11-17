@@ -29,7 +29,7 @@
       >
         <view class="main">
           <view class="name">{{item.name}}</view>
-          <view class="sub">{{item.teacher}} · {{item.blockLabel}} {{item.sections}}节</view>
+          <view class="sub">{{item.timeText}} · {{item.teacher}}</view>
         </view>
         <view class="room">{{item.room}}</view>
       </view>
