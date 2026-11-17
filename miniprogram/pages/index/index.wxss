@@ -50,23 +50,6 @@
   border-radius: 12rpx;
 }
 
-/* 右侧「仅本周 / 所有周」小开关，不占整行 */
-.seg-mode {
-  flex-shrink: 0;
-  align-self: center;
-  margin-left: 8rpx;
-  padding: 8rpx 16rpx;
-  font-size: 24rpx;
-  color: var(--cp-text-weak);
-  background: #f2f4f8;
-  border-radius: 999rpx;
-}
-
-.seg-mode.on {
-  color: #fff;
-  background: var(--cp-brand);
-}
-
 .seg-item.on {
   color: var(--cp-brand);
   background: #eef3ff;

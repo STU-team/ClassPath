@@ -2,8 +2,8 @@
   <view class="bar">
     <view class="nav" data-delta="-1" bindtap="changeWeek">‹</view>
     <view class="week" bindtap="jumpToday">
-      <text>{{allWeek ? '所有周' : '第 ' + weekNow + ' 周'}}</text>
-      <text wx:if="{{!allWeek && canJumpToday}}" class="week-jump">回到本周</text>
+      <text>第 {{weekNow}} 周</text>
+      <text wx:if="{{canJumpToday}}" class="week-jump">回到本周</text>
     </view>
     <view class="nav" data-delta="1" bindtap="changeWeek">›</view>
   </view>
@@ -11,7 +11,6 @@
   <view class="seg">
     <view class="seg-item {{tab === 'today' ? 'on' : ''}}" data-tab="today" bindtap="switchTab">今日</view>
     <view class="seg-item {{tab === 'week' ? 'on' : ''}}" data-tab="week" bindtap="switchTab">本周</view>
-    <view class="seg-mode {{allWeek ? 'on' : ''}}" bindtap="toggleAllWeek">{{allWeek ? '所有周' : '仅本周'}}</view>
   </view>
 
   <view class="pane">

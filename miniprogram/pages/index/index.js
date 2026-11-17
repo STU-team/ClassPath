@@ -19,7 +19,6 @@ Page({
     usingSeed: false,
     seedCount: 0,
     canJumpToday: false,
-    allWeek: false,
     sheetVisible: false,
     sheet: null
   },
@@ -77,8 +76,7 @@ Page({
   },
 
   refresh() {
-    // allWeek 时不按周过滤，传空周次给布局
-    const week = this.data.allWeek ? 0 : this.data.weekNow;
+    const week = this.data.weekNow;
     const today = schedule.todayIndex(new Date());
     const settings = this.settings;
     const grid = schedule.buildGrid(this.courses, week, {
@@ -99,12 +97,6 @@ Page({
       weekEmpty: grid.cols.every((c) => c.blocks.length === 0),
       canJumpToday: !!timetableUtil.weekOfTerm(settings.termStart, settings.totalWeeks)
     });
-  },
-
-  // 只本周 / 所有周：所有周时同格的体育课会按列错开显示
-  toggleAllWeek() {
-    this.setData({ allWeek: !this.data.allWeek });
-    this.refresh();
   },
 
   reload() {

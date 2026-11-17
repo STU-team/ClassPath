@@ -54,10 +54,6 @@ function weekRanges(weeks) {
 }
 
 function activeInWeek(course, week) {
-  // 看所有周时不做过滤
-  if (!week) {
-    return true;
-  }
   const ranges = weekRanges(course.weeks);
   if (ranges) {
     return ranges.some((r) => r[0] <= week && week <= r[1]);
@@ -147,7 +143,7 @@ function weekTextOf(course) {
   return '第 ' + course.weekStart + ' - ' + course.weekEnd + ' 周';
 }
 
-// 某周某天要上的课，按大节从早到晚；week 为空表示看所有周
+// 某周某天要上的课，按大节从早到晚
 function coursesOfDay(list, day, week) {
   return list
     .filter((c) => c.day === day && activeInWeek(c, week))
