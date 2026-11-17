@@ -6,8 +6,8 @@
 
 | 序号 | 交付物 | 位置 | 现状 | A 侧等着它做什么 |
 | --- | --- | --- | --- | --- |
-| 1 | `computeRoute(params)` 实现 | `miniprogram/engine/index.js` | 未提供，`mapPath` 目前只有 `engine/astar.js`、`heap.js`、`mapData.js`（B-2） | 路线页拿到真实路线；现在靠 `data/sampleRoute.js` 的离线样例撑着 |
-| 2 | 引擎自带的地图数据 | `miniprogram/engine/` 或 `pkgMap/` | 未提供 | 真机上没有 `backend/` 目录，数据必须进包 |
+| 1 | `computeRoute(params)` 实现 | `miniprogram/engine/index.js` | 已交付（B-4，`3661f97`） | 路线页已改为直接调用，示例分支删除 |
+| 2 | 引擎自带的地图数据 | `miniprogram/engine/data/map.js` | 已交付（60KB，随主包） | 真机上没有 `backend/` 目录，数据必须进包 |
 | 3 | 压缩后的楼层图 | `miniprogram/assets/floors/floor_1..8.webp` | A 侧先用宽 1240 的 webp 顶着（八张 217KB），B-8 可交付更高清的正式版本替换同名文件 | 折线底下贴图；画布已按像素坐标贴图并等比缩放，换图不用改代码 |
 | 4 | 入口节点定义 | 已提供（B-1，`832bfad`） | `entrance_north`(1089,280)、`entrance_south`(1255,1718) | 路线页「从哪里出发」两个选项已经接上 |
 
@@ -18,7 +18,7 @@
 | 课程对象 | `miniprogram/data/courses.js`、`utils/storage.js` 的 `cp.courses` | `roomId` 就是地图教室节点 id，B 直接当目标节点用 |
 | 教室清单 | `miniprogram/data/rooms.js`（226 个 id，`schedule/gen_rooms.cjs` 可重跑） | 想批量跑可达性测试时直接拿这份清单遍历 |
 | 页面消费契约 | `utils/engine.js`（适配层）、`utils/routeView.js`（几何换算） | B 只要按契约返回对象，A 侧不用改代码 |
-| 离线样例路线 | `miniprogram/data/sampleRoute.js` | 用 Python 版算法算出的 229 / 120 / 515 三条真实路线，可作为 B 实现 JS 版时的对照校验样本 |
+| 教室可达性与文案校验样本 | 229 / 120 / 515 三条路线的 Python 版结果（已同步给 B，B-3 逐句对齐） | 引擎接入后 A 侧复跑这三条做对照，样例文件已删 |
 
 ## 三、需要 B 明确回复的三件事
 
@@ -34,8 +34,8 @@
 
 | 事项 | 是否需要等 B | 说明 |
 | --- | --- | --- |
-| 路线页页面、楼层条、画布、步骤列表、入口切换 | 不用等 | 已完成，引擎缺失时用样例数据渲染并标注「示例路线」 |
-| 真机上看到真实折线 | 要等（交付物 1） | 拿到 `computeRoute` 后把样例分支删掉即可 |
+| 路线页页面、楼层条、画布、步骤列表、入口切换 | 不用等 | 已完成，已接真实 computeRoute |
+| 真机上看到真实折线 | 不用等 | `computeRoute` 已接入，样例分支与 `data/sampleRoute.js` 已删 |
 | 真机上看到楼层底图 | 要等（交付物 3） | 画布底层贴图，几何逻辑不改 |
 | 课表侧的周次过滤、导入、编辑 | 不用等 | 已合并进 `main` |
 

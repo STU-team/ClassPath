@@ -31,11 +31,9 @@
       </picker>
     </view>
 
-    <view wx:if="{{state === 'sample'}}" class="sample-tip">示例路线：先用离线数据展示效果，实时路线接入后自动替换</view>
+    <view wx:if="{{state === 'ready'}}" class="summary">{{summary}}</view>
 
-    <view wx:if="{{state === 'ready' || state === 'sample'}}" class="summary">{{summary}}</view>
-
-    <view wx:if="{{state === 'ready' || state === 'sample'}}" class="floors">
+    <view wx:if="{{state === 'ready'}}" class="floors">
       <view
         wx:for="{{floors}}"
         wx:key="index"
@@ -45,7 +43,7 @@
       >{{item}} 楼</view>
     </view>
 
-    <view wx:if="{{state === 'ready' || state === 'sample'}}" class="canvas-wrap">
+    <view wx:if="{{state === 'ready'}}" class="canvas-wrap">
       <canvas type="2d" id="route-canvas" class="route-canvas"></canvas>
       <view class="legend">
         <text class="dot start"></text>
@@ -56,7 +54,7 @@
       <view class="canvas-note">路线按楼层图等比缩放绘制，换层不跑位</view>
     </view>
 
-    <view wx:if="{{state === 'ready' || state === 'sample'}}" class="steps">
+    <view wx:if="{{state === 'ready'}}" class="steps">
       <view wx:for="{{steps}}" wx:key="index" class="step-row">
         <text class="step-no">{{index + 1}}</text>
         <text class="step-text">{{item}}</text>

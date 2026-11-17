@@ -43,16 +43,8 @@
   text-align: right;
 }
 
-.sample-tip {
-  margin: 12rpx 0 4rpx;
-  padding: 12rpx 16rpx;
-  font-size: 24rpx;
-  color: #8a6d1f;
-  background: #fdf6e3;
-  border-radius: 8rpx;
-}
-
-.summary {  padding: 20rpx 0;
+.summary {
+  padding: 20rpx 0;
   font-size: 28rpx;
   line-height: 1.6;
   color: var(--cp-text);
