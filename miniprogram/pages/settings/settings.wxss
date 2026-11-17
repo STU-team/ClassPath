@@ -1,0 +1,13 @@
+.page {
+  padding: var(--cp-gap);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.note {
+  margin-top: var(--cp-gap);
+}

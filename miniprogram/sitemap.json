@@ -1,0 +1,9 @@
+{
+  "desc": "ClassPath 不需要被微信索引，这里放开全部页面",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}
