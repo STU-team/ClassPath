@@ -2,7 +2,11 @@
   <view class="cp-card">
     <view class="row">
       <text>当前周次</text>
-      <text class="cp-hint">—</text>
+      <text class="cp-hint">{{weekNow}}</text>
+    </view>
+    <view class="row divider">
+      <text>课程条数</text>
+      <text class="cp-hint">{{courseCount}}</text>
     </view>
   </view>
 </view>
