@@ -97,23 +97,93 @@
   color: var(--cp-brand);
 }
 
-.day {
-  margin-bottom: 28rpx;
+/* 本周网格：左侧小节时间列 + 每天一列，课程块绝对定位跨行 */
+.grid {
+  background: var(--cp-card);
+  border-radius: var(--cp-radius);
+  padding: 12rpx 8rpx 8rpx;
 }
 
-.dayhead {
+.head {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12rpx;
+  padding-bottom: 8rpx;
 }
 
-.dow {
-  font-size: 26rpx;
+.head-time {
+  width: 84rpx;
+}
+
+.head-day {
+  flex: 1;
+  text-align: center;
+  font-size: 24rpx;
   color: var(--cp-text-weak);
 }
 
-.dow.today {
+.body {
+  display: flex;
+}
+
+.timecol {
+  width: 84rpx;
+}
+
+.tcell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-top: 1rpx solid var(--cp-line);
+  box-sizing: border-box;
+}
+
+.tno {
+  font-size: 22rpx;
   color: var(--cp-text);
-  font-weight: 600;
+  line-height: 1.2;
+}
+
+.tt {
+  font-size: 18rpx;
+  color: var(--cp-text-weak);
+  line-height: 1.3;
+}
+
+.cols {
+  display: flex;
+  flex: 1;
+}
+
+.col {
+  flex: 1;
+  position: relative;
+  border-left: 1rpx solid var(--cp-line);
+}
+
+.slot {
+  border-top: 1rpx solid var(--cp-line);
+  box-sizing: border-box;
+}
+
+.blk {
+  position: absolute;
+  left: 2rpx;
+  right: 2rpx;
+  border-radius: 8rpx;
+  padding: 6rpx 4rpx;
+  overflow: hidden;
+  color: #ffffff;
+}
+
+.bname {
+  display: block;
+  font-size: 20rpx;
+  line-height: 1.25;
+}
+
+.broom {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  opacity: 0.9;
 }

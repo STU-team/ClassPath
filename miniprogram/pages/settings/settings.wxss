@@ -1,14 +1,79 @@
 .page {
+  min-height: 100vh;
   padding: var(--cp-gap);
+  box-sizing: border-box;
+}
+
+.cp-card {
+  margin-bottom: var(--cp-gap);
+  padding: 0 var(--cp-gap);
 }
 
 .row {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: 96rpx;
+  border-bottom: 1rpx solid var(--cp-line);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.label {
+  font-size: 28rpx;
+  color: var(--cp-text-weak);
+}
+
+.value {
+  font-size: 28rpx;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 96rpx;
+  border-bottom: 1rpx solid var(--cp-line);
+}
+
+.title {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.tip {
   padding: 16rpx 0;
 }
 
-.divider {
-  border-top: 1rpx solid var(--cp-line);
+.time-row {
+  display: flex;
+  align-items: center;
+  min-height: 76rpx;
+  border-bottom: 1rpx solid var(--cp-line);
+}
+
+.time-row:last-child {
+  border-bottom: none;
+}
+
+.no {
+  width: 56rpx;
+  font-size: 24rpx;
+  color: var(--cp-text-weak);
+}
+
+.tp {
+  flex: 1;
+}
+
+.t {
+  font-size: 26rpx;
+}
+
+.dash {
+  margin: 0 12rpx;
+  font-size: 24rpx;
+  color: var(--cp-text-weak);
 }

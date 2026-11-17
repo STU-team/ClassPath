@@ -1,12 +1,51 @@
 <view class="page">
+  <view class="cp-card info">
+    <view class="row">
+      <text class="label">当前周次</text>
+      <text class="value">{{weekNow}}</text>
+    </view>
+    <view class="row">
+      <text class="label">课程条数</text>
+      <text class="value">{{courseCount}}</text>
+    </view>
+  </view>
+
   <view class="cp-card">
     <view class="row">
-      <text>当前周次</text>
-      <text class="cp-hint">{{weekNow}}</text>
+      <text class="label">显示周末</text>
+      <switch checked="{{showWeekend}}" color="#2f6fed" bindchange="toggleWeekend" />
     </view>
-    <view class="row divider">
-      <text>课程条数</text>
-      <text class="cp-hint">{{courseCount}}</text>
+  </view>
+
+  <view class="cp-card">
+    <view class="title-row">
+      <text class="title">作息时间</text>
+      <text class="cp-hint" bindtap="resetTimes">恢复默认</text>
+    </view>
+    <view wx:if="{{usingDefaultTimes}}" class="cp-hint tip">当前为预设时间，点任一项即可修改</view>
+    <view class="time-row" wx:for="{{times}}" wx:key="no">
+      <text class="no">{{item.no}}</text>
+      <picker
+        class="tp"
+        mode="time"
+        value="{{item.start}}"
+        data-index="{{index}}"
+        data-field="start"
+        bindchange="changeTime"
+      >
+        <text class="t">{{item.start}}</text>
+      </picker>
+      <text class="dash">-</text>
+      <picker
+        class="tp"
+        mode="time"
+        value="{{item.end}}"
+        data-index="{{index}}"
+        data-field="end"
+        bindchange="changeTime"
+      >
+        <text class="t">{{item.end}}</text>
+      </picker>
     </view>
   </view>
 </view>

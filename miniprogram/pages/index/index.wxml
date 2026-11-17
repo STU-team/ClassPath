@@ -11,12 +11,19 @@
   </view>
 
   <view class="pane">
-    <view wx:if="{{usingSeed}}" class="cp-hint seed">当前显示内置课表，导入后会替换成你自己的</view>
+    <view wx:if="{{usingSeed}}" class="cp-hint seed">当前显示内置课表，点任意课程可修改</view>
 
     <block wx:if="{{tab === 'today'}}">
       <view class="daytitle">{{dayLabel}}</view>
       <view wx:if="{{todayCourses.length === 0}}" class="blank cp-hint">{{dayLabel}}没有课</view>
-      <view wx:for="{{todayCourses}}" wx:key="id" class="cp-card course">
+      <view
+        wx:for="{{todayCourses}}"
+        wx:key="id"
+        class="cp-card course"
+        data-id="{{item.id}}"
+        bindtap="onTapCourse"
+        bindlongpress="onLongPressCourse"
+      >
         <view class="main">
           <view class="name">{{item.name}}</view>
           <view class="sub">{{item.teacher}} · {{item.blockLabel}} {{item.sections}}节</view>
@@ -26,18 +33,47 @@
     </block>
 
     <block wx:else>
-      <view wx:if="{{weekEmpty}}" class="blank cp-hint">第 {{weekNow}} 周没有课</view>
-      <view wx:for="{{weekDays}}" wx:key="day" class="day">
-        <view class="dayhead">
-          <text class="dow {{item.isToday ? 'today' : ''}}">{{item.label}}</text>
-          <text wx:if="{{item.courses.length === 0}}" class="cp-hint">无课</text>
+      <view wx:if="{{weekEmpty}}" class="cp-hint seed">第 {{weekNow}} 周没有课</view>
+      <view class="grid">
+        <view class="head">
+          <view class="head-time"></view>
+          <view class="head-day" wx:for="{{cols}}" wx:key="day" wx:for-item="col">{{col.label}}</view>
         </view>
-        <view wx:for="{{item.courses}}" wx:for-item="c" wx:key="id" class="cp-card course">
-          <view class="main">
-            <view class="name">{{c.name}}</view>
-            <view class="sub">{{c.teacher}} · {{c.blockLabel}}</view>
+        <view class="body">
+          <view class="timecol">
+            <view class="tcell" wx:for="{{rows}}" wx:key="no" wx:for-item="r" style="height:{{rowH}}rpx">
+              <text class="tno">{{r.no}}</text>
+              <text class="tt">{{r.start}}</text>
+              <text class="tt">{{r.end}}</text>
+            </view>
           </view>
-          <view class="room">{{c.room}}</view>
+          <view class="cols" style="height:{{rowH * 13}}rpx">
+            <view class="col" wx:for="{{cols}}" wx:key="day" wx:for-item="col">
+              <view
+                class="slot"
+                wx:for="{{rows}}"
+                wx:key="no"
+                wx:for-item="r"
+                style="height:{{rowH}}rpx"
+                data-day="{{col.day}}"
+                data-row="{{r.no}}"
+                bindtap="onTapEmpty"
+              ></view>
+              <view
+                class="blk"
+                wx:for="{{col.blocks}}"
+                wx:key="id"
+                wx:for-item="b"
+                style="top:{{b.top}}rpx;height:{{b.height}}rpx;background:{{b.color}}"
+                data-id="{{b.id}}"
+                bindtap="onTapCourse"
+                bindlongpress="onLongPressCourse"
+              >
+                <text class="bname">{{b.name}}</text>
+                <text class="broom">{{b.roomId}}</text>
+              </view>
+            </view>
+          </view>
         </view>
       </view>
     </block>

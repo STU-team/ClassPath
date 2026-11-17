@@ -1,7 +1,8 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/settings/settings"
+    "pages/settings/settings",
+    "pages/edit/edit"
   ],
   "subPackages": [
     {
