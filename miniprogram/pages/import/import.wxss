@@ -152,6 +152,26 @@
   border-radius: 12rpx;
 }
 
+.format {
+  margin-top: 24rpx;
+  padding: 16rpx 24rpx;
+  display: flex;
+  align-items: baseline;
+  font-size: 25rpx;
+}
+
+.format-label {
+  width: 180rpx;
+  flex-shrink: 0;
+  color: var(--cp-text-weak);
+}
+
+.format-value {
+  flex: 1;
+  color: var(--cp-text);
+  word-break: break-all;
+}
+
 .raw {
   margin-top: 24rpx;
   padding: 20rpx 24rpx;

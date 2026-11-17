@@ -33,6 +33,11 @@
 
   <view wx:if="{{error}}" class="err">{{error}}</view>
 
+  <view wx:if="{{formatLabel}}" class="cp-card format">
+    <text class="format-label">识别到的格式</text>
+    <text class="format-value">{{formatLabel}}</text>
+  </view>
+
   <view wx:if="{{rawPreview.length}}" class="cp-card raw">
     <view class="raw-head">
       <text class="raw-title">表格原文（{{sheetName}}，共 {{rowCount}} 行）</text>

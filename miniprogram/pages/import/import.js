@@ -6,6 +6,25 @@ const schedule = require('../../utils/schedule');
 
 const DAY_LABEL = schedule.DAY_LABEL;
 
+// 文件头判类型：老版 xls 是 OLE 复合文档，xlsx 是 zip，教务系统还常用「假 xls」（其实是 HTML 表格）
+function sniff(bytes) {
+  const head = Array.prototype.slice.call(bytes, 0, 8);
+  const hex = head.map((b) => (b < 16 ? '0' : '') + b.toString(16)).join(' ');
+  const ascii = Array.prototype.slice.call(bytes, 0, 400).map((b) => (b < 32 || b > 126 ? ' ' : String.fromCharCode(b))).join('');
+  const lower = ascii.toLowerCase();
+
+  if (head[0] === 0xd0 && head[1] === 0xcf && head[2] === 0x11 && head[3] === 0xe0) {
+    return { kind: 'ole', label: '老版 xls 二进制（OLE）', hex };
+  }
+  if (head[0] === 0x50 && head[1] === 0x4b) {
+    return { kind: 'zip', label: 'xlsx 压缩包（zip）', hex };
+  }
+  if (lower.indexOf('<table') >= 0 || lower.indexOf('<html') >= 0) {
+    return { kind: 'html', label: '其实是 HTML 表格（教务系统常见）', hex };
+  }
+  return { kind: 'unknown', label: '认不出文件类型', hex };
+}
+
 Page({
   data: {
     status: 'idle', // idle / parsed / failed
@@ -13,6 +32,7 @@ Page({
     fileName: '',
     fileSize: '',
     filePath: '',
+    formatLabel: '',
     metaText: '',
     sheetName: '',
     rowCount: 0,
@@ -27,8 +47,7 @@ Page({
 
   // 每一步都记下来，界面上逐条显示，出问题能看出卡在哪一步
   step(label, ok, msg) {
-    const steps = this.data.steps.concat([{ label, ok, msg: msg || '' }]);
-    this.setData({ steps });
+    this.setData({ steps: this.data.steps.concat([{ label, ok, msg: msg || '' }]) });
   },
 
   resetSteps() {
@@ -68,31 +87,42 @@ Page({
     });
   },
 
+  // 文本文件按 utf8 读，二进制按 base64 读再还原成字节数组：
+  // 直接让 readFile 吐 ArrayBuffer 时，不同机型拿到的东西不一样，容易被当成文本
   readFile(file) {
     const isText = /\.(csv|txt)$/i.test(file.name || '');
-    // 二进制文件不能带 encoding 参数，带上了会被解成文本，SheetJS 再拿去当表格读就是一堆乱码
-    const opt = {
+    wx.getFileSystemManager().readFile({
       filePath: file.path,
+      encoding: isText ? 'utf8' : 'base64',
       success: (res) => {
-        if (!isText && typeof res.data === 'string') {
-          this.step('读取文件', false, '读成了文本，没拿到二进制内容');
-          this.setData({ status: 'failed', error: '文件被当成文本读了，解析出来的会是乱码。把这条报错发我，我改读取方式' });
+        if (isText) {
+          this.step('读取文件', true, '拿到 ' + String(res.data).length + ' 字符');
+          this.parseText(file, res.data);
           return;
         }
-        const size = typeof res.data === 'string' ? res.data.length : res.data.byteLength;
-        this.step('读取文件', true, '拿到 ' + (size || 0) + ' ' + (isText ? '字符' : '字节'));
-        this.parse(file, res.data, isText);
+        let bytes;
+        try {
+          const ab = wx.base64ToArrayBuffer(res.data);
+          bytes = new Uint8Array(ab);
+        } catch (err) {
+          this.step('读取文件', false, '还原二进制失败');
+          this.setData({ status: 'failed', error: '文件读出来还原失败，换个文件或重新发一次再试' });
+          return;
+        }
+        if (!bytes.length) {
+          this.step('读取文件', false, '内容为空');
+          this.setData({ status: 'failed', error: '这个文件是空的' });
+          return;
+        }
+        this.step('读取文件', true, '拿到 ' + bytes.length + ' 字节');
+        this.parseBytes(file, bytes);
       },
       fail: (err) => {
         const msg = (err && err.errMsg) || '未知原因';
         this.step('读取文件', false, msg);
         this.setData({ status: 'failed', error: '文件读不出来：' + msg });
       }
-    };
-    if (isText) {
-      opt.encoding = 'utf8';
-    }
-    wx.getFileSystemManager().readFile(opt);
+    });
   },
 
   // 点开文件，用系统自带的表格预览看里面到底是什么，和微信里点开文件一样
@@ -126,64 +156,149 @@ Page({
     wx.setClipboardData({ data: this.data.filePath });
   },
 
-  // 表格 -> 课程列表。任何一步失败都把原因写到界面上，不静默出半份数据
-  parse(file, data, isText) {
+  // 二进制文件：先看文件头，HTML 假 xls 单独处理，其余交给 SheetJS
+  parseBytes(file, bytes) {
+    const info = sniff(bytes);
+    this.setData({ formatLabel: info.label });
+    this.step('识别文件格式', info.kind !== 'unknown', info.label + ' 头 ' + info.hex);
+    if (info.kind === 'unknown') {
+      this.setData({ status: 'failed', error: '这个文件既不是 Excel，也不是 HTML 表格，可能是别的格式改了扩展名' });
+      return;
+    }
+
     let XLSX;
     try {
       XLSX = require('../../libs/xlsx.full.min.js');
       this.step('加载解析库', true, '');
     } catch (err) {
       this.step('加载解析库', false, err && err.message ? err.message : '加载失败');
-      this.setData({ status: 'failed', error: '解析库没加载起来，先重新编译项目' });
+      this.setData({ status: 'failed', error: '解析库没加载起来，重新编译项目再试' });
       return;
     }
 
     let wb;
     try {
-      wb = isText ? XLSX.read(data, { type: 'string' }) : XLSX.read(data, { type: 'array' });
+      if (info.kind === 'html') {
+        // 教务系统导出的假 xls，内容是 HTML 表格，先解码成文本再交给 SheetJS
+        const text = this.decodeText(bytes);
+        wb = XLSX.read(text, { type: 'string' });
+      } else {
+        wb = XLSX.read(bytes, { type: 'array' });
+      }
     } catch (err) {
-      const m = err && err.message ? err.message : '读不了这个表格';
-      this.step('识别表格', false, m);
-      this.setData({ status: 'failed', error: '这个文件不是 Excel 能识别的格式：' + m });
+      this.step('识别表格', false, (err && err.message) || '读不了');
+      this.setData({ status: 'failed', error: '这个表格打不开：' + ((err && err.message) || '未知原因') });
       return;
     }
-    const sheetNames = (wb && wb.SheetNames) || [];
-    this.step('识别表格', sheetNames.length > 0, sheetNames.join(' / '));
-    if (!sheetNames.length) {
+    this.handleWorkbook(XLSX, wb);
+  },
+
+  // 纯文本（csv / txt / 解出来的 html）
+  parseText(file, text) {
+    let XLSX;
+    try {
+      XLSX = require('../../libs/xlsx.full.min.js');
+      this.step('加载解析库', true, '');
+    } catch (err) {
+      this.step('加载解析库', false, err && err.message ? err.message : '加载失败');
+      this.setData({ status: 'failed', error: '解析库没加载起来，重新编译项目再试' });
+      return;
+    }
+    let wb;
+    try {
+      wb = XLSX.read(String(text), { type: 'string' });
+    } catch (err) {
+      this.step('识别表格', false, (err && err.message) || '读不了');
+      this.setData({ status: 'failed', error: '这个文件打不开：' + ((err && err.message) || '未知原因') });
+      return;
+    }
+    this.handleWorkbook(XLSX, wb);
+  },
+
+  // UTF-8 手工解码，避免依赖 TextDecoder 在部分基础库下不存在
+  decodeText(bytes) {
+    let out = '';
+    for (let i = 0; i < bytes.length; i++) {
+      const c = bytes[i];
+      if (c < 0x80) {
+        out += String.fromCharCode(c);
+      } else if (c < 0xe0 && i + 1 < bytes.length) {
+        out += String.fromCharCode(((c & 0x1f) << 6) | (bytes[i + 1] & 0x3f));
+        i += 1;
+      } else if (c < 0xf0 && i + 2 < bytes.length) {
+        out += String.fromCharCode(((c & 0x0f) << 12) | ((bytes[i + 1] & 0x3f) << 6) | (bytes[i + 2] & 0x3f));
+        i += 2;
+      } else {
+        out += ' ';
+      }
+    }
+    return out;
+  },
+
+  // 工作簿 -> 找到含「星期X」表头的那张工作表 -> 课程列表
+  handleWorkbook(XLSX, wb) {
+    const names = (wb && wb.SheetNames) || [];
+    this.step('识别表格', names.length > 0, names.length ? names.join(' / ') : '没有工作表');
+    if (!names.length) {
       this.setData({ status: 'failed', error: '表格里没有工作表，可能文件是空的' });
       return;
     }
 
-    let rows;
-    try {
-      const ws = wb.Sheets[sheetNames[0]];
-      rows = XLSX.utils.sheet_to_json(ws, { header: 1, blankrows: true, defval: '' });
-    } catch (err) {
-      this.step('读出单元格', false, err && err.message ? err.message : '');
-      this.setData({ status: 'failed', error: '单元格读不出来：' + (err && err.message ? err.message : '') });
-      return;
+    let picked = null;
+    let pickedRows = null;
+    const sheetStats = [];
+    for (let i = 0; i < names.length; i++) {
+      let rows;
+      try {
+        rows = XLSX.utils.sheet_to_json(wb.Sheets[names[i]], { header: 1, blankrows: true, defval: '' });
+      } catch (err) {
+        sheetStats.push(names[i] + '(读不出)');
+        continue;
+      }
+      sheetStats.push(names[i] + ' ' + rows.length + ' 行');
+      const hasHeader = rows.some((r) => r.some((c) => parseSchedule.WEEKDAY[String(c).trim()]));
+      if (hasHeader && !picked) {
+        picked = names[i];
+        pickedRows = rows;
+      }
     }
-    this.step('读出单元格', rows.length > 0, rows.length + ' 行');
+    this.step('工作表检查', !!picked, sheetStats.join('，'));
 
-    // 原始表格前 8 行，留着让用户核对是不是导对了
-    const rawPreview = rows.slice(0, 8).map((r) => {
+    const rawPreview = ((pickedRows || []).slice(0, 8) || []).map((r) => {
       const cells = r.map((c) => String(c).replace(/\s+/g, ' ').trim()).filter(Boolean);
       return cells.length ? cells.join(' | ') : '(空行)';
     });
 
+    if (!picked) {
+      const first = names[0];
+      let rows0 = [];
+      try {
+        rows0 = XLSX.utils.sheet_to_json(wb.Sheets[first], { header: 1, blankrows: true, defval: '' });
+      } catch (err) {
+        rows0 = [];
+      }
+      this.setData({
+        status: 'failed',
+        error: this.data.formatLabel.indexOf('HTML') >= 0
+          ? '这张表里没有「星期一」到「星期日」的表头，可能不是教务系统导出的那张课表'
+          : '表格里没有「星期一」到「星期日」的表头。如果文件确实是对的，把下面「表格原文」截图发我，我按实际格式适配',
+        sheetName: first,
+        rowCount: rows0.length,
+        rawPreview: rows0.slice(0, 8).map((r) => {
+          const cells = r.map((c) => String(c).replace(/\s+/g, ' ').trim()).filter(Boolean);
+          return cells.length ? cells.join(' | ') : '(空行)';
+        })
+      });
+      return;
+    }
+
     let result;
     try {
-      result = parseSchedule.parseRows(rows, rooms.ROOM_IDS);
+      result = parseSchedule.parseRows(pickedRows, rooms.ROOM_IDS);
     } catch (err) {
       const m = (err && err.message) || '解析失败';
       this.step('识别课表结构', false, m);
-      this.setData({
-        status: 'failed',
-        error: m,
-        sheetName: sheetNames[0],
-        rowCount: rows.length,
-        rawPreview
-      });
+      this.setData({ status: 'failed', error: m, sheetName: picked, rowCount: pickedRows.length, rawPreview });
       return;
     }
     this.step('识别课表结构', result.courses.length > 0, result.courses.length + ' 门课');
@@ -191,14 +306,18 @@ Page({
     if (!result.courses.length) {
       this.setData({
         status: 'failed',
-        error: '这个表里没读到带教室的课程。看下面的原始表格确认一下是不是教务系统导出的那张课表',
-        sheetName: sheetNames[0],
-        rowCount: rows.length,
+        error: '这张表里有星期表头，但没读到带教室的课程，把「表格原文」截图发我',
+        sheetName: picked,
+        rowCount: pickedRows.length,
         rawPreview
       });
       return;
     }
 
+    this.applyParsed(result, picked, pickedRows.length, rawPreview);
+  },
+
+  applyParsed(result, sheetName, rowCount, rawPreview) {
     const courses = result.courses.map((c) => ({
       id: c.id,
       name: c.name,
@@ -243,8 +362,8 @@ Page({
 
     this.setData({
       status: 'parsed',
-      sheetName: sheetNames[0],
-      rowCount: rows.length,
+      sheetName,
+      rowCount,
       rawPreview,
       metaText: metaParts.join(' · '),
       courses: view,
