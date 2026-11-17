@@ -83,6 +83,38 @@ function createDescribe(graph) {
     return `${floorText}${side}${lr}电梯`;
   }
 
+  /**
+   * 对应 app.py:node_name()，额外增加 entrance 分支。
+   *
+   * app.py 只认教室/电梯/走廊三类，遇到 entrance_north 会落到最后的
+   * "1楼走廊"，且 build_readable_route 的 add_key() 会整段跳过它，
+   * 导致总览里看不到出发的入口。B-1 加入口节点后必须补这一支。
+   */
+  function nodeName(nodeId) {
+    if (isClassroom(nodeId)) {
+      return `${nodeId}教室`;
+    }
+    if (isElevator(nodeId)) {
+      return elevatorName(nodeId, true);
+    }
+    if (isEntrance(nodeId)) {
+      const floor = getFloor(nodeId);
+      const floorText = floor ? `${floor}楼` : '';
+      if (nodeId.endsWith('_north')) {
+        return `${floorText}北门`;
+      }
+      if (nodeId.endsWith('_south')) {
+        return `${floorText}南门`;
+      }
+      return nodeId;
+    }
+    const floor = getFloor(nodeId);
+    if (floor) {
+      return `${floor}楼走廊`;
+    }
+    return nodeId;
+  }
+
   return {
     getFloor,
     isElevator,
@@ -90,6 +122,7 @@ function createDescribe(graph) {
     isEntrance,
     isVerticalMove,
     elevatorName,
+    nodeName,
   };
 }
 
