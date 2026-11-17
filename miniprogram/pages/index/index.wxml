@@ -1,7 +1,10 @@
 <view class="page">
   <view class="bar">
     <view class="nav" data-delta="-1" bindtap="changeWeek">‹</view>
-    <view class="week">第 {{weekNow}} 周</view>
+    <view class="week" bindtap="jumpToday">
+      <text>第 {{weekNow}} 周</text>
+      <text wx:if="{{canJumpToday}}" class="week-jump">回到本周</text>
+    </view>
     <view class="nav" data-delta="1" bindtap="changeWeek">›</view>
   </view>
 
@@ -47,7 +50,7 @@
               <text class="tt">{{r.end}}</text>
             </view>
           </view>
-          <view class="cols" style="height:{{rowH * 13}}rpx">
+          <view class="cols" style="height:{{gridHeight}}rpx">
             <view class="col" wx:for="{{cols}}" wx:key="day" wx:for-item="col">
               <view
                 class="slot"
@@ -64,7 +67,7 @@
                 wx:for="{{col.blocks}}"
                 wx:key="id"
                 wx:for-item="b"
-                style="top:{{b.top}}rpx;height:{{b.height}}rpx;background:{{b.color}}"
+                style="top:{{b.top}}rpx;height:{{b.height}}rpx;background:{{b.color}};border-radius:{{radius}}rpx"
                 data-id="{{b.id}}"
                 bindtap="onTapCourse"
                 bindlongpress="onLongPressCourse"

@@ -22,7 +22,23 @@ const SPEC = {
   },
   [KEYS.settings]: {
     version: VERSION,
-    fallback: () => ({ term: '', termStart: '', className: '', major: '', showWeekend: true }),
+    fallback: () => ({
+      term: '',
+      termStart: '',
+      className: '',
+      major: '',
+      name: '我的课表',
+      firstDay: 1,
+      showSaturday: true,
+      showSunday: true,
+      periodsPerDay: 13,
+      totalWeeks: 20,
+      rowHeight: 96,
+      radius: 8,
+      fixedDuration: true,
+      periodMinutes: 45,
+      times: []
+    }),
     valid: (d) => !!d && typeof d === 'object' && !Array.isArray(d)
   },
   [KEYS.week]: {

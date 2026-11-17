@@ -1,0 +1,52 @@
+<view class="page">
+  <view class="cp-card">
+    <view class="row">
+      <text class="label">固定上课时长</text>
+      <switch checked="{{fixedDuration}}" color="#2f6fed" bindchange="toggleFixed" />
+    </view>
+    <view wx:if="{{fixedDuration}}" class="tip cp-hint">改某一节的时间，后面的节次会跟着顺延</view>
+    <view class="row">
+      <text class="label">每节课时长</text>
+      <picker class="picker" range="{{minutePick}}" value="{{minuteIndex}}" bindchange="changeMinutes">
+        <view class="value">{{periodMinutes}} 分钟</view>
+      </picker>
+    </view>
+  </view>
+
+  <view class="tools">
+    <text class="cp-hint">24 小时制，共 {{times.length}} 节</text>
+    <view class="tools-btns">
+      <text class="mini" bindtap="removePeriod">减一节</text>
+      <text class="mini" bindtap="addPeriod">加一节</text>
+    </view>
+  </view>
+
+  <view class="cp-card">
+    <view class="time-row" wx:for="{{times}}" wx:key="no">
+      <text class="no">第 {{item.no}} 节</text>
+      <picker
+        class="tp"
+        mode="time"
+        value="{{item.start}}"
+        data-index="{{index}}"
+        data-field="start"
+        bindchange="changeTime"
+      >
+        <view class="t">{{item.start}}</view>
+      </picker>
+      <text class="dash">-</text>
+      <picker
+        class="tp"
+        mode="time"
+        value="{{item.end}}"
+        data-index="{{index}}"
+        data-field="end"
+        bindchange="changeTime"
+      >
+        <view class="t">{{item.end}}</view>
+      </picker>
+    </view>
+  </view>
+
+  <button class="btn primary" bindtap="save">保存</button>
+</view>

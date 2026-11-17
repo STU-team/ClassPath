@@ -1,9 +1,8 @@
 const storage = require('../../utils/storage');
 const schedule = require('../../utils/schedule');
+const timetableUtil = require('../../utils/timetable');
 const seed = require('../../data/courses');
 const timetable = require('../../data/timetable');
-
-const ROW_H = 96;
 
 Page({
   data: {
@@ -13,10 +12,13 @@ Page({
     todayCourses: [],
     rows: [],
     cols: [],
-    rowH: ROW_H,
+    rowH: 96,
+    radius: 8,
+    gridHeight: 1248,
     showWeekend: true,
     weekEmpty: true,
     usingSeed: false,
+    canJumpToday: false,
     weekMin: schedule.WEEK_MIN,
     weekMax: schedule.WEEK_MAX
   },
@@ -41,27 +43,35 @@ Page({
 
   loadSettings() {
     const settings = storage.getSettings();
-    const saved = settings.times;
-    this.times = Array.isArray(saved) && saved.length === timetable.DEFAULT_TIMES.length
-      ? saved
-      : timetable.DEFAULT_TIMES;
-    this.setData({ showWeekend: settings.showWeekend !== false });
+    this.settings = settings;
+    this.times = timetableUtil.normalizeTimes(settings.times, settings.periodsPerDay || timetable.DEFAULT_TIMES.length);
+    this.setData({
+      rowH: settings.rowHeight,
+      radius: settings.radius,
+      gridHeight: (settings.periodsPerDay || this.times.length) * settings.rowHeight,
+      weekMax: settings.totalWeeks || schedule.WEEK_MAX
+    });
+    wx.setNavigationBarTitle({ title: settings.name || 'ClassPath' });
   },
 
   refresh() {
     const week = this.data.weekNow;
     const today = schedule.todayIndex(new Date());
+    const settings = this.settings;
     const grid = schedule.buildGrid(this.courses, week, {
       times: this.times,
-      showWeekend: this.data.showWeekend,
-      rowH: ROW_H
+      rowH: settings.rowHeight,
+      showSaturday: settings.showSaturday,
+      showSunday: settings.showSunday,
+      firstDay: settings.firstDay
     });
     this.setData({
       dayLabel: schedule.DAY_LABEL[today - 1],
       todayCourses: schedule.coursesOfDay(this.courses, today, week),
       rows: grid.rows,
       cols: grid.cols,
-      weekEmpty: grid.cols.every((c) => c.blocks.length === 0)
+      weekEmpty: grid.cols.every((c) => c.blocks.length === 0),
+      canJumpToday: !!timetableUtil.weekOfTerm(settings.termStart, settings.totalWeeks)
     });
   },
 
@@ -76,6 +86,17 @@ Page({
     }
     storage.setWeek(next);
     this.setData({ weekNow: next });
+    this.refresh();
+  },
+
+  // 点了周次：按开学日期算回当前周
+  jumpToday() {
+    const target = timetableUtil.weekOfTerm(this.settings.termStart, this.settings.totalWeeks);
+    if (!target || target === this.data.weekNow) {
+      return;
+    }
+    storage.setWeek(target);
+    this.setData({ weekNow: target });
     this.refresh();
   },
 

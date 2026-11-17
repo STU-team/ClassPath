@@ -36,11 +36,14 @@ ClassPath/
 │   ├── app.js / app.json / app.wxss    全局入口、页面注册、公共样式变量
 │   ├── pages/index                     课表首页（今日列表 / 本周网格）
 │   ├── pages/edit                      课程编辑页（新增、修改、删除）
-│   ├── pages/settings                  设置页（当前周次、周末开关、作息时间）
+│   ├── pages/settings                  课表配置（名称、开学时间、起始日、周次、外观）
+│   ├── pages/times                     上课时间编辑（固定时长联动、增删节次）
+│   ├── pages/courses                   课程管理列表
 │   ├── data/courses.js                 内置课表种子（由 schedule/ 下的 JSON 生成）
 │   ├── data/timetable.js               1-13 小节默认时间
 │   ├── utils/storage.js               本地存储统一入口（课表 / 设置 / 周次三组键，带版本号）
 │   ├── utils/schedule.js             课表查询与网格布局纯函数
+│   ├── utils/timetable.js            作息时间与开学日期推周次
 │   └── pkgMap/                         地图分包（楼层图与画布页面，B 线维护）
 ├── project.config.json                 开发者工具项目配置（miniprogramRoot 指向 miniprogram/）
 ├── 分工.md                             开发任务拆分、对接约定与验收标准

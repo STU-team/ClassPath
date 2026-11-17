@@ -25,6 +25,14 @@
   text-align: center;
 }
 
+.week-jump {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  font-weight: 400;
+  color: var(--cp-brand);
+}
+
 .seg {
   display: flex;
   margin: 16rpx var(--cp-gap) 0;

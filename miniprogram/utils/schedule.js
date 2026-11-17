@@ -137,7 +137,10 @@ function fixAdjacentColors(blocks) {
 function buildGrid(list, week, opts) {
   const times = opts.times;
   const rowH = opts.rowH;
-  const dayCount = opts.showWeekend ? 7 : 5;
+  const showSat = opts.showWeekend === false ? false : opts.showSaturday !== false;
+  const showSun = opts.showWeekend === false ? false : opts.showSunday !== false;
+  const order = opts.firstDay === 7 ? [7, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 7];
+  const days = order.filter((d) => (d === 6 ? showSat : true) && (d === 7 ? showSun : true));
   const rows = times.map((t) => ({ no: t.no, start: t.start, end: t.end }));
 
   // 按课名排序后依次取色，课表里每门课各占一种颜色，不会互相撞色
@@ -154,7 +157,7 @@ function buildGrid(list, week, opts) {
   });
 
   const cols = [];
-  for (let d = 1; d <= dayCount; d++) {
+  days.forEach((d) => {
     const blocks = coursesOfDay(list, d, week).map((c) => {
       const span = parseSections(c);
       return Object.assign({}, c, {
@@ -164,7 +167,7 @@ function buildGrid(list, week, opts) {
       });
     });
     cols.push({ day: d, label: DAY_LABEL[d - 1], blocks: fixAdjacentColors(blocks) });
-  }
+  });
 
   return { rows, cols };
 }

@@ -1,57 +1,155 @@
 const storage = require('../../utils/storage');
-const timetable = require('../../data/timetable');
+const timetableUtil = require('../../utils/timetable');
+
+const FIRST_DAY_PICK = ['周一', '周日'];
+const ROW_PICK = ['72', '84', '96', '108', '120'];
+const RADIUS_PICK = ['0', '4', '8', '12', '16'];
+const PERIOD_PICK = [];
+for (let i = 1; i <= 13; i++) {
+  PERIOD_PICK.push(i + ' 节');
+}
+const TOTAL_WEEK_PICK = [];
+for (let i = 1; i <= 30; i++) {
+  TOTAL_WEEK_PICK.push(i + ' 周');
+}
+
+function indexOfValue(options, value, fallback) {
+  const i = options.indexOf(String(value));
+  return i >= 0 ? i : fallback;
+}
 
 Page({
   data: {
+    name: '',
+    termStart: '',
     weekNow: 1,
     courseCount: 0,
-    showWeekend: true,
-    times: timetable.DEFAULT_TIMES,
-    usingDefaultTimes: true
+    firstDayPick: FIRST_DAY_PICK,
+    firstDayIndex: 0,
+    rowPick: ROW_PICK,
+    rowIndex: 2,
+    radiusPick: RADIUS_PICK,
+    radiusIndex: 2,
+    periodPick: PERIOD_PICK,
+    periodIndex: 12,
+    totalWeekPick: TOTAL_WEEK_PICK,
+    totalWeekIndex: 19,
+    showSaturday: true,
+    showSunday: true,
+    weekPick: [],
+    weekIndex: 0
   },
 
   onShow() {
-    const settings = storage.getSettings();
-    const saved = settings.times;
-    const custom = Array.isArray(saved) && saved.length === timetable.DEFAULT_TIMES.length;
+    this.load();
+  },
+
+  load() {
+    const s = storage.getSettings();
+    const weekNow = storage.getWeek().now;
+    const totalWeeks = s.totalWeeks || 20;
+    const weekPick = [];
+    for (let i = 1; i <= totalWeeks; i++) {
+      weekPick.push('第 ' + i + ' 周');
+    }
     this.setData({
-      weekNow: storage.getWeek().now,
+      name: s.name || '',
+      termStart: s.termStart || '',
+      weekNow,
       courseCount: storage.getCourses().length,
-      showWeekend: settings.showWeekend !== false,
-      times: custom ? saved : timetable.DEFAULT_TIMES,
-      usingDefaultTimes: !custom
+      firstDayIndex: s.firstDay === 7 ? 1 : 0,
+      rowIndex: indexOfValue(ROW_PICK, s.rowHeight, 2),
+      radiusIndex: indexOfValue(RADIUS_PICK, s.radius, 2),
+      periodIndex: indexOfValue(PERIOD_PICK.map((t) => t.replace(' 节', '')), s.periodsPerDay, 12),
+      totalWeekIndex: totalWeeks - 1,
+      showSaturday: s.showSaturday !== false,
+      showSunday: s.showSunday !== false,
+      weekPick,
+      weekIndex: Math.min(weekPick.length - 1, Math.max(0, weekNow - 1))
     });
   },
 
-  toggleWeekend(e) {
-    const on = e.detail.value;
-    storage.setSettings({ showWeekend: on });
-    this.setData({ showWeekend: on });
+  saveName(e) {
+    const name = e.detail.value.trim();
+    if (!name) {
+      this.setData({ name: storage.getSettings().name || '' });
+      return;
+    }
+    storage.setSettings({ name });
+    wx.setNavigationBarTitle({ title: name });
   },
 
-  changeTime(e) {
-    const index = Number(e.currentTarget.dataset.index);
-    const field = e.currentTarget.dataset.field;
-    const times = this.data.times.slice();
-    const patch = {};
-    patch[field] = e.detail.value;
-    times[index] = Object.assign({}, times[index], patch);
-    storage.setSettings({ times });
-    this.setData({ times, usingDefaultTimes: false });
+  // 改开学时间后，顺手把当前周校准到按日期算出来的那一周
+  changeTermStart(e) {
+    const termStart = e.detail.value;
+    const s = storage.getSettings();
+    const week = timetableUtil.weekOfTerm(termStart, s.totalWeeks);
+    storage.setSettings({ termStart });
+    const weekPick = this.data.weekPick;
+    const patch = { termStart };
+    if (week) {
+      storage.setWeek(week);
+      patch.weekNow = week;
+      patch.weekIndex = Math.min(weekPick.length - 1, week - 1);
+    }
+    this.setData(patch);
   },
 
-  resetTimes() {
-    const self = this;
-    wx.showModal({
-      title: '恢复默认时间',
-      content: '把 1-13 小节的时间改回预设',
-      success(res) {
-        if (!res.confirm) {
-          return;
-        }
-        storage.setSettings({ times: timetable.DEFAULT_TIMES });
-        self.setData({ times: timetable.DEFAULT_TIMES, usingDefaultTimes: true });
-      }
-    });
+  changeFirstDay(e) {
+    const firstDay = Number(e.detail.value) === 1 ? 7 : 1;
+    storage.setSettings({ firstDay });
+    this.setData({ firstDayIndex: Number(e.detail.value) });
+  },
+
+  changeWeek(e) {
+    const week = Number(e.detail.value) + 1;
+    storage.setWeek(week);
+    this.setData({ weekNow: week, weekIndex: Number(e.detail.value) });
+  },
+
+  changePeriods(e) {
+    const periods = Number(e.detail.value) + 1;
+    storage.setSettings({ periodsPerDay: periods });
+    this.setData({ periodIndex: Number(e.detail.value) });
+  },
+
+  changeTotalWeeks(e) {
+    const total = Number(e.detail.value) + 1;
+    const weekPick = [];
+    for (let i = 1; i <= total; i++) {
+      weekPick.push('第 ' + i + ' 周');
+    }
+    storage.setSettings({ totalWeeks: total });
+    this.setData({ totalWeekIndex: Number(e.detail.value), weekPick });
+  },
+
+  changeRowHeight(e) {
+    const rowHeight = Number(e.detail.value);
+    storage.setSettings({ rowHeight });
+    this.setData({ rowIndex: Number(e.detail.value) });
+  },
+
+  changeRadius(e) {
+    const radius = Number(e.detail.value);
+    storage.setSettings({ radius });
+    this.setData({ radiusIndex: Number(e.detail.value) });
+  },
+
+  toggleSaturday(e) {
+    storage.setSettings({ showSaturday: e.detail.value });
+    this.setData({ showSaturday: e.detail.value });
+  },
+
+  toggleSunday(e) {
+    storage.setSettings({ showSunday: e.detail.value });
+    this.setData({ showSunday: e.detail.value });
+  },
+
+  goTimes() {
+    wx.navigateTo({ url: '/pages/times/times' });
+  },
+
+  goCourses() {
+    wx.navigateTo({ url: '/pages/courses/courses' });
   }
 });

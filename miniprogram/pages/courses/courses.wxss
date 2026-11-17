@@ -1,0 +1,47 @@
+.page {
+  min-height: 100vh;
+  padding: var(--cp-gap);
+  box-sizing: border-box;
+}
+
+.tip {
+  padding: 0 8rpx 16rpx;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.sub {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: var(--cp-text-weak);
+}
+
+.room {
+  flex-shrink: 0;
+  margin-left: 20rpx;
+  font-size: 26rpx;
+  color: var(--cp-brand);
+}
+
+.btn {
+  margin-top: 32rpx;
+  background: var(--cp-brand);
+  color: #ffffff;
+  font-size: 30rpx;
+  border-radius: 12rpx;
+}
