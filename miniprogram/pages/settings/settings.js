@@ -133,15 +133,15 @@ Page({
   },
 
   changeRowHeight(e) {
-    const rowHeight = Number(e.detail.value);
-    storage.setSettings({ rowHeight });
-    this.setData({ rowIndex: Number(e.detail.value) });
+    const index = Number(e.detail.value);
+    storage.setSettings({ rowHeight: Number(ROW_PICK[index]) });
+    this.setData({ rowIndex: index });
   },
 
   changeRadius(e) {
-    const radius = Number(e.detail.value);
-    storage.setSettings({ radius });
-    this.setData({ radiusIndex: Number(e.detail.value) });
+    const index = Number(e.detail.value);
+    storage.setSettings({ radius: Number(RADIUS_PICK[index]) });
+    this.setData({ radiusIndex: index });
   },
 
   changeFont(e) {
