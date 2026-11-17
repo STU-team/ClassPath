@@ -145,13 +145,13 @@ Page({
       wx.showToast({ title: '课程名不能为空', icon: 'none' });
       return;
     }
-    const room = (this.data.room || '').match(/\d{3}/);
-    if (!room) {
-      wx.showToast({ title: '教室填三位数字，如 229', icon: 'none' });
+    const roomId = this.data.room;
+    if (!roomId) {
+      wx.showToast({ title: '先选一间教室', icon: 'none' });
       return;
     }
-    if (!ROOM_SET[room[0]]) {
-      wx.showToast({ title: 'E 栋没有 ' + room[0] + ' 这间教室', icon: 'none' });
+    if (!ROOM_SET[roomId]) {
+      wx.showToast({ title: 'E 栋没有 ' + roomId + ' 这间教室', icon: 'none' });
       return;
     }
     const weekStart = this.data.startIndex + schedule.WEEK_MIN;
@@ -172,9 +172,9 @@ Page({
       weeks: weekStart + '-' + weekEnd,
       weekStart,
       weekEnd,
-      roomRaw: '东海岸-E教' + room[0],
-      roomId: room[0],
-      floor: Number(room[0].charAt(0))
+      roomRaw: '东海岸-E教' + roomId,
+      roomId,
+      floor: Number(roomId.charAt(0))
     };
 
     const list = this.list.slice();
