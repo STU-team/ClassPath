@@ -1,0 +1,30 @@
+/* 公共样式变量与基础容器，各页面统一引用，不写各自的主题色 */
+
+page {
+  --cp-bg: #f5f6f8;
+  --cp-card: #ffffff;
+  --cp-text: #1f2329;
+  --cp-text-weak: #8a8f99;
+  --cp-line: #e6e8ec;
+  --cp-brand: #2f6fed;
+  --cp-danger: #e34d4d;
+  --cp-ok: #17a673;
+  --cp-radius: 16rpx;
+  --cp-gap: 24rpx;
+
+  background-color: var(--cp-bg);
+  color: var(--cp-text);
+  font-size: 28rpx;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+}
+
+.cp-card {
+  background: var(--cp-card);
+  border-radius: var(--cp-radius);
+  padding: var(--cp-gap);
+}
+
+.cp-hint {
+  color: var(--cp-text-weak);
+  font-size: 26rpx;
+}

@@ -1,0 +1,19 @@
+.page {
+  min-height: 100vh;
+}
+
+.empty {
+  padding: 140rpx var(--cp-gap) 0;
+  text-align: center;
+}
+
+.empty-title {
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+.empty-desc {
+  margin-top: 20rpx;
+  color: var(--cp-text-weak);
+  line-height: 1.7;
+}
