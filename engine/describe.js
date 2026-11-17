@@ -204,6 +204,63 @@ function createDescribe(graph) {
     return `${prefix}，沿${floorText}走廊${dirs}，${suffix}`;
   }
 
+  /**
+   * 对应 app.py:build_readable_route()。
+   *
+   * 与 Python 的一处有意偏离：add_key() 里额外把 entrance 计入关键点。
+   * Python 只认教室和电梯，入口会被跳过，导致总览第一句看不出从哪个门进楼。
+   * 这一点已在 issue #10 里请 A 侧确认，若要求与 Python 完全一致，
+   * 把这里的 isEntrance 分支删掉即可。
+   */
+  function buildReadableRoute(path) {
+    const steps = [];
+    const keyPoints = [];
+
+    function addKey(nodeId) {
+      let name;
+      if (isClassroom(nodeId)) {
+        name = nodeName(nodeId);
+      } else if (isEntrance(nodeId)) {
+        name = nodeName(nodeId);
+      } else if (isElevator(nodeId)) {
+        name = elevatorName(nodeId, true);
+      } else {
+        return;
+      }
+      if (keyPoints.length === 0 || keyPoints[keyPoints.length - 1] !== name) {
+        keyPoints.push(name);
+      }
+    }
+
+    addKey(path[0]);
+    let i = 0;
+
+    while (i < path.length - 1) {
+      if (isVerticalMove(path[i], path[i + 1])) {
+        let j = i + 1;
+        while (j < path.length - 1 && isVerticalMove(path[j], path[j + 1])) {
+          j += 1;
+        }
+        const startFloor = getFloor(path[i]);
+        const endFloor = getFloor(path[j]);
+        steps.push(`乘坐${elevatorName(path[i], false)}，从${startFloor}楼到${endFloor}楼。`);
+        addKey(path[j]);
+        i = j;
+      } else {
+        let j = i + 1;
+        while (j < path.length - 1 && !isVerticalMove(path[j], path[j + 1])) {
+          j += 1;
+        }
+        const block = path.slice(i, j + 1);
+        steps.push(describeWalk(block, i === 0));
+        addKey(block[block.length - 1]);
+        i = j;
+      }
+    }
+
+    return { steps, summary: keyPoints.join(' → ') };
+  }
+
   return {
     getFloor,
     isElevator,
@@ -216,6 +273,7 @@ function createDescribe(graph) {
     getWalkDirections,
     directionText,
     describeWalk,
+    buildReadableRoute,
   };
 }
 
