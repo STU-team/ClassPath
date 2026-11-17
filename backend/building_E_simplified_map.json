@@ -711,6 +711,18 @@
           "x": 1401,
           "y": 1281,
           "type": "corridor"
+        },
+        {
+          "id": "entrance_north",
+          "x": 1089,
+          "y": 280,
+          "type": "entrance"
+        },
+        {
+          "id": "entrance_south",
+          "x": 1255,
+          "y": 1718,
+          "type": "entrance"
         }
       ],
       "edges": [
@@ -1338,6 +1350,16 @@
           "node1": "1N75",
           "node2": "North_elevator_1F_right",
           "weight": 38.05
+        },
+        {
+          "node1": "entrance_north",
+          "node2": "1N78",
+          "weight": 14.42
+        },
+        {
+          "node1": "entrance_south",
+          "node2": "1N20",
+          "weight": 111.13
         }
       ]
     },
