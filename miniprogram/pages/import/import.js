@@ -27,6 +27,8 @@ function sniff(bytes) {
 
 Page({
   data: {
+    mode: 'file', // file / paste
+    pasteText: '',
     status: 'idle', // idle / parsed / failed
     steps: [],
     fileName: '',
@@ -52,6 +54,66 @@ Page({
 
   resetSteps() {
     this.setData({ steps: [], status: 'idle', error: '', courses: [], canImport: false });
+  },
+
+  // 粘贴文字：同样交给 SheetJS 按文本解析，制表符（Excel 复制）和逗号（CSV）都认
+  onPasteInput(e) {
+    this.setData({ pasteText: e.detail.value });
+  },
+
+  switchMode(e) {
+    const mode = e.currentTarget.dataset.mode;
+    if (mode === this.data.mode) {
+      return;
+    }
+    this.resetSteps();
+    this.setData({
+      mode,
+      status: 'idle',
+      error: '',
+      courses: [],
+      canImport: false,
+      fileName: '',
+      filePath: '',
+      fileSize: '',
+      formatLabel: '',
+      sheetName: '',
+      rowCount: 0,
+      rawPreview: []
+    });
+  },
+
+  onParsePaste() {
+    const text = String(this.data.pasteText || '').trim();
+    this.resetSteps();
+    this.setData({ fileName: '', filePath: '', fileSize: '', formatLabel: '' });
+    if (!text) {
+      this.step('读取文字', false, '粘贴框是空的');
+      this.setData({ status: 'failed', error: '先在粘贴框里贴上从表格复制的文字' });
+      return;
+    }
+    this.step('读取文字', true, text.length + ' 字符');
+    this.setData({ formatLabel: '纯文本（制表符或逗号分隔）' });
+    let XLSX;
+    try {
+      XLSX = require('../../libs/xlsx.full.min.js');
+      this.step('加载解析库', true, '');
+    } catch (err) {
+      this.step('加载解析库', false, err && err.message ? err.message : '加载失败');
+      this.setData({ status: 'failed', error: '解析库没加载起来，重新编译项目再试' });
+      return;
+    }
+    let wb;
+    try {
+      // 从 Excel 复制出来是制表符分隔，从网页或记事本复制多是逗号，显式告诉它用哪个分隔符
+      const fs = text.indexOf('\t') >= 0 ? '\t' : ',';
+      wb = XLSX.read(text, { type: 'string', FS: fs });
+    } catch (err) {
+      this.step('识别表格', false, (err && err.message) || '读不了');
+      this.setData({ status: 'failed', error: '这段文字读不成表格：' + ((err && err.message) || '未知原因') });
+      return;
+    }
+    this.handleWorkbook(XLSX, wb);
   },
 
   onChooseFile() {

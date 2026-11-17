@@ -1,11 +1,37 @@
 <view class="page">
-  <view class="lead">
-    <view class="lead-title">从教务系统导出的课表文件导入</view>
-    <view class="lead-text">在教务系统点导出，把 .xls 文件先发到微信任意聊天（发给「文件传输助手」最方便），再从这里选进来。</view>
+  <view class="seg">
+    <view class="seg-item {{mode === 'file' ? 'on' : ''}}" data-mode="file" bindtap="switchMode">选文件</view>
+    <view class="seg-item {{mode === 'paste' ? 'on' : ''}}" data-mode="paste" bindtap="switchMode">粘贴文字</view>
   </view>
 
-  <button class="pick" bindtap="onChooseFile">{{status === 'parsed' ? '重新选择文件' : '选择课表文件'}}</button>
+  <block wx:if="{{mode === 'file'}}">
+    <view class="lead">
+      <view class="lead-title">从教务系统导出的课表文件导入</view>
+      <view class="lead-text">在教务系统点导出，把 .xls 文件先发到微信任意聊天（发给「文件传输助手」最方便），再从这里选进来。</view>
+    </view>
 
+    <button class="pick" bindtap="onChooseFile">{{status === 'parsed' ? '重新选择文件' : '选择课表文件'}}</button>
+  </block>
+
+  <block wx:else>
+    <view class="lead">
+      <view class="lead-title">粘贴课表文字</view>
+      <view class="lead-text">在电脑上打开课表，从表格里框选复制（整块带「星期一」到「星期日」表头的那部分），粘到下面框里。从 Excel、教务系统网页复制的都行，制表符和逗号分隔都能认。</view>
+    </view>
+
+    <textarea
+      class="paste"
+      value="{{pasteText}}"
+      placeholder="把课表整块粘在这里，包含星期表头"
+      bindinput="onPasteInput"
+      maxlength="-1"
+    />
+    <button class="pick" bindtap="onParsePaste">解析这段文字</button>
+    <view class="cp-hint tip">粘贴框里就是纯文本，不会上传、不会联网</view>
+  </block>
+</view>
+
+<view class="page-body">
   <view wx:if="{{fileName}}" class="cp-card file-card">
     <view class="file-open" bindtap="onOpenFile">
       <view class="file-icon">表</view>
