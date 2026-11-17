@@ -171,6 +171,53 @@ check('每个电梯节点至少有一条竖向连接', () => {
   assert.deepStrictEqual(lonely, [], `没有竖向连接的电梯: ${lonely.join(', ')}`);
 });
 
+console.log('\n4.4 连通性');
+
+check('节点总数与类型计数符合预期', () => {
+  assert.strictEqual(allNodes.length, 619);
+  assert.strictEqual(classrooms.length, 226);
+  assert.strictEqual(elevators.length, 26);
+  assert.strictEqual(entrances.length, 2);
+  assert.strictEqual(allEdges.length, 653);
+});
+
+check('两个入口都能到达全部 226 间教室', () => {
+  for (const ent of entrances) {
+    const unreachable = classrooms.filter((room) => !aStar(graph, ent.id, room.id));
+    assert.deepStrictEqual(
+      unreachable.map((r) => r.id),
+      [],
+      `${ent.id} 到不了: ${unreachable.slice(0, 8).map((r) => r.id).join(', ')}`
+    );
+  }
+});
+
+check('全图无孤立节点（度数 > 0）', () => {
+  const isolated = [];
+  for (const [id, neighbors] of adj) {
+    if (neighbors.length === 0) {
+      isolated.push(id);
+    }
+  }
+  assert.deepStrictEqual(isolated, [], `孤立节点: ${isolated.slice(0, 10).join(', ')}`);
+});
+
+check('全图是一个连通分量', () => {
+  const start = allNodes[0].id;
+  const seen = new Set([start]);
+  const queue = [start];
+  while (queue.length) {
+    const cur = queue.shift();
+    for (const [next] of adj.get(cur)) {
+      if (!seen.has(next)) {
+        seen.add(next);
+        queue.push(next);
+      }
+    }
+  }
+  assert.strictEqual(seen.size, pos.size, `连通 ${seen.size}/${pos.size} 个节点，存在断裂`);
+});
+
 console.log(`\n通过 ${passed} 项`);
 if (failures.length > 0) {
   console.error(`失败 ${failures.length} 项：`);
