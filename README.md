@@ -39,6 +39,7 @@ ClassPath/
 │   ├── pages/settings                  课表配置（名称、开学时间、起始日、周次、外观）
 │   ├── pages/times                     上课时间编辑（固定时长联动、增删节次）
 │   ├── pages/courses                   课程管理列表
+│   ├── pages/route                     去教室页（长按课程进入，等地图引擎接入）
 │   ├── data/courses.js                 内置课表种子（由 schedule/ 下的 JSON 生成）
 │   ├── data/timetable.js               1-13 小节默认时间
 │   ├── utils/storage.js               本地存储统一入口（课表 / 设置 / 周次三组键，带版本号）

@@ -195,3 +195,108 @@
   font-size: 18rpx;
   opacity: 0.9;
 }
+
+/* 单击课程弹出的底部详情面板 */
+.mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 10;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 11;
+  background: #ffffff;
+  border-radius: 24rpx 24rpx 0 0;
+  padding: 16rpx var(--cp-gap) calc(var(--cp-gap) + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.handle {
+  width: 72rpx;
+  height: 8rpx;
+  margin: 0 auto 20rpx;
+  background: var(--cp-line);
+  border-radius: 4rpx;
+}
+
+.s-head {
+  display: flex;
+  align-items: center;
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid var(--cp-line);
+}
+
+.s-color {
+  width: 8rpx;
+  height: 36rpx;
+  margin-right: 16rpx;
+  border-radius: 4rpx;
+}
+
+.s-name {
+  font-size: 34rpx;
+  font-weight: 600;
+}
+
+.s-row {
+  display: flex;
+  align-items: center;
+  min-height: 84rpx;
+  border-bottom: 1rpx solid var(--cp-line);
+}
+
+.s-label {
+  width: 110rpx;
+  font-size: 26rpx;
+  color: var(--cp-text-weak);
+}
+
+.s-value {
+  flex: 1;
+  font-size: 28rpx;
+}
+
+.s-note {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--cp-line);
+}
+
+.s-note-input {
+  font-size: 28rpx;
+}
+
+.s-actions {
+  display: flex;
+  margin-top: 24rpx;
+}
+
+.s-btn {
+  flex: 1;
+  margin-right: 16rpx;
+  padding: 20rpx 0;
+  text-align: center;
+  font-size: 28rpx;
+  background: #f2f4f7;
+  border-radius: 12rpx;
+}
+
+.s-btn:last-child {
+  margin-right: 0;
+}
+
+.s-btn.primary {
+  background: var(--cp-brand);
+  color: #ffffff;
+}
+
+.s-btn.danger {
+  color: var(--cp-danger);
+}

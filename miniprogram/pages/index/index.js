@@ -15,12 +15,13 @@ Page({
     rowH: 96,
     radius: 8,
     gridHeight: 1248,
-    showWeekend: true,
     weekEmpty: true,
     usingSeed: false,
     canJumpToday: false,
     weekMin: schedule.WEEK_MIN,
-    weekMax: schedule.WEEK_MAX
+    weekMax: schedule.WEEK_MAX,
+    sheetVisible: false,
+    sheet: null
   },
 
   onShow() {
@@ -75,6 +76,11 @@ Page({
     });
   },
 
+  reload() {
+    this.loadCourses();
+    this.refresh();
+  },
+
   switchTab(e) {
     this.setData({ tab: e.currentTarget.dataset.tab });
   },
@@ -100,10 +106,29 @@ Page({
     this.refresh();
   },
 
-  // 单击已有课程：进编辑页
+  findCourse(id) {
+    return this.courses.filter((c) => c.id === id)[0];
+  },
+
+  // 单击课程：弹出详情面板
   onTapCourse(e) {
-    const id = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: '/pages/edit/edit?id=' + id });
+    const course = this.findCourse(e.currentTarget.dataset.id);
+    if (!course) {
+      return;
+    }
+    this.setData({
+      sheetVisible: true,
+      sheet: {
+        id: course.id,
+        name: course.name,
+        color: schedule.colorOf(course.name),
+        weekText: schedule.weekTextOf(course),
+        timeText: schedule.timeTextOf(course, this.times),
+        roomText: course.roomRaw || '东海岸-E教' + course.roomId,
+        teacher: course.teacher || '—',
+        note: course.note || ''
+      }
+    });
   },
 
   // 单击空格：按这一格所在的星期与大节新建课程
@@ -113,18 +138,80 @@ Page({
     wx.navigateTo({ url: '/pages/edit/edit?day=' + day + '&block=' + block });
   },
 
-  // 长按已有课程：查看这门课要去哪个教室
+  // 长按课程：直接跳去教室那一页
   onLongPressCourse(e) {
-    const id = e.currentTarget.dataset.id;
-    const course = this.courses.filter((c) => c.id === id)[0];
-    if (!course) {
+    wx.navigateTo({ url: '/pages/route/route?id=' + e.currentTarget.dataset.id });
+    if (this.data.sheetVisible) {
+      this.setData({ sheetVisible: false });
+    }
+  },
+
+  closeSheet() {
+    this.setData({ sheetVisible: false });
+  },
+
+  noop() {},
+
+  onNoteInput(e) {
+    this.setData({ 'sheet.note': e.detail.value });
+  },
+
+  saveNote() {
+    const id = this.data.sheet.id;
+    const note = (this.data.sheet.note || '').trim();
+    const list = this.courses.map((c) => (c.id === id ? Object.assign({}, c, { note }) : c));
+    storage.setCourses(list);
+    this.reload();
+  },
+
+  sheetEdit() {
+    const id = this.data.sheet.id;
+    this.closeSheet();
+    wx.navigateTo({ url: '/pages/edit/edit?id=' + id });
+  },
+
+  sheetCopy() {
+    const id = this.data.sheet.id;
+    const source = this.findCourse(id);
+    if (!source) {
       return;
     }
+    const copy = Object.assign({}, source, { id: 'u' + Date.now(), note: '' });
+    const list = this.courses.concat([copy]);
+    if (!storage.setCourses(list)) {
+      wx.showToast({ title: '复制失败，请重试', icon: 'none' });
+      return;
+    }
+    this.closeSheet();
+    this.reload();
+    wx.showToast({ title: '已复制，可在课程管理里调整', icon: 'none' });
+  },
+
+  sheetDelete() {
+    const self = this;
+    const id = this.data.sheet.id;
+    const name = this.data.sheet.name;
     wx.showModal({
-      title: course.name,
-      content: course.teacher + ' · E教' + course.roomId + '（' + course.floor + '楼）\n路线功能等地图引擎接入后开放',
-      showCancel: false,
-      confirmText: '知道了'
+      title: '删除这门课',
+      content: name,
+      success(res) {
+        if (!res.confirm) {
+          return;
+        }
+        const list = self.courses.filter((c) => c.id !== id);
+        if (!storage.setCourses(list)) {
+          wx.showToast({ title: '删除失败，请重试', icon: 'none' });
+          return;
+        }
+        self.closeSheet();
+        self.reload();
+      }
     });
+  },
+
+  sheetRoute() {
+    const id = this.data.sheet.id;
+    this.closeSheet();
+    wx.navigateTo({ url: '/pages/route/route?id=' + id });
   }
 });

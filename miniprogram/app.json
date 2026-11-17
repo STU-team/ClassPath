@@ -4,7 +4,8 @@
     "pages/settings/settings",
     "pages/edit/edit",
     "pages/times/times",
-    "pages/courses/courses"
+    "pages/courses/courses",
+    "pages/route/route"
   ],
   "subPackages": [
     {

@@ -1,0 +1,30 @@
+<view class="page" wx:if="{{course}}">
+  <view class="cp-card">
+    <view class="name">{{course.name}}</view>
+    <view class="row">
+      <text class="label">教室</text>
+      <text class="value">{{course.roomRaw}}</text>
+    </view>
+    <view class="row">
+      <text class="label">楼层</text>
+      <text class="value">{{floor}} 楼</text>
+    </view>
+    <view class="row">
+      <text class="label">周次</text>
+      <text class="value">{{weekText}}</text>
+    </view>
+    <view class="row">
+      <text class="label">时间</text>
+      <text class="value">{{timeText}}</text>
+    </view>
+    <view class="row">
+      <text class="label">教师</text>
+      <text class="value">{{course.teacher || '—'}}</text>
+    </view>
+  </view>
+
+  <view class="map-placeholder">
+    <text class="ph-title">路线图</text>
+    <text class="cp-hint">这里会显示从 1 楼入口到 E教{{course.roomId}} 的楼层图与折线，等地图引擎（B 线）接入后开放</text>
+  </view>
+</view>

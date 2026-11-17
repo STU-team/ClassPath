@@ -81,4 +81,44 @@
       </view>
     </block>
   </view>
+
+  <view wx:if="{{sheetVisible}}" class="mask" bindtap="closeSheet"></view>
+  <view wx:if="{{sheetVisible}}" class="sheet" catchtap="noop">
+    <view class="handle"></view>
+    <view class="s-head">
+      <view class="s-color" style="background:{{sheet.color}}"></view>
+      <text class="s-name">{{sheet.name}}</text>
+    </view>
+    <view class="s-row">
+      <text class="s-label">周次</text>
+      <text class="s-value">{{sheet.weekText}}</text>
+    </view>
+    <view class="s-row">
+      <text class="s-label">时间</text>
+      <text class="s-value">{{sheet.timeText}}</text>
+    </view>
+    <view class="s-row">
+      <text class="s-label">地点</text>
+      <text class="s-value">{{sheet.roomText}}</text>
+    </view>
+    <view class="s-row">
+      <text class="s-label">教师</text>
+      <text class="s-value">{{sheet.teacher}}</text>
+    </view>
+    <view class="s-note">
+      <input
+        class="s-note-input"
+        value="{{sheet.note}}"
+        placeholder="备注（可不填）"
+        bindinput="onNoteInput"
+        bindblur="saveNote"
+      />
+    </view>
+    <view class="s-actions">
+      <view class="s-btn primary" bindtap="sheetEdit">编辑</view>
+      <view class="s-btn" bindtap="sheetCopy">复制</view>
+      <view class="s-btn" bindtap="sheetRoute">去教室</view>
+      <view class="s-btn danger" bindtap="sheetDelete">删除</view>
+    </view>
+  </view>
 </view>

@@ -99,6 +99,26 @@ function sectionsOfBlock(block) {
   return out.join('-');
 }
 
+// 「第 1-2 节 08:00-09:40」，时间从作息表里取
+function timeTextOf(course, times) {
+  const span = parseSections(course);
+  const rows = times || [];
+  const first = rows[span.start - 1] || {};
+  const last = rows[span.end - 1] || {};
+  const secText = span.start === span.end ? '第 ' + span.start + ' 节' : '第 ' + span.start + ' - ' + span.end + ' 节';
+  if (!first.start || !last.end) {
+    return secText;
+  }
+  return secText + '  ' + first.start + ' - ' + last.end;
+}
+
+function weekTextOf(course) {
+  if (course.weekStart === course.weekEnd) {
+    return '第 ' + course.weekStart + ' 周';
+  }
+  return '第 ' + course.weekStart + ' - ' + course.weekEnd + ' 周';
+}
+
 // 某周某天要上的课，按大节从早到晚
 function coursesOfDay(list, day, week) {
   return list
@@ -208,6 +228,8 @@ module.exports = {
   parseSections,
   blockOfRow,
   sectionsOfBlock,
+  timeTextOf,
+  weekTextOf,
   coursesOfDay,
   buildGrid,
   buildWeekView,
