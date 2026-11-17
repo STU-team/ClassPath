@@ -60,8 +60,8 @@ ClassPath/
 │       ├── describe.js                 路径文字生成（步骤、分段、总览）
 │       ├── mapData.js                  地图 JSON 展平为邻接表与坐标表
 │       ├── heap.js                     最小堆（比较规则对齐 Python 元组）
-│       ├── data/map.js                 地图数据，61KB，随包内嵌
-│       └── __tests__/                  与 Python 版逐项对齐的验收脚本
+│       └── data/map.js                 地图数据，61KB，随包内嵌
+├── tests/engine/                       引擎与 Python 版的逐项对齐脚本（不进包）
 ├── project.config.json                 开发者工具项目配置（miniprogramRoot 指向 miniprogram/）
 ├── docs/
 │   ├── 接口契约.md                     A/B 双方共同约定的函数名、字段名、常量与坐标口径

@@ -3,28 +3,29 @@
 /**
  * B-3 验收：文案与 A 侧离线样例逐句对齐。
  *
- * 样例来自 miniprogram/data/sampleRoute.js（A 侧用 Python 版算法离线算出的
- * 229 / 120 / 515 三条真实路线，入口均为 entrance_north）。
+ * 样例来自 A 侧原先的离线样例（Python 版算法算出的 229 / 120 / 515 三条路线，
+ * 入口均为 entrance_north）。该文件在引擎接入后已删，需要重跑时先用 Python 版
+ * 导出同结构 JSON 再传进来。
  *
  * 用法：
- *   node engine/__tests__/parity_text.js <sampleRoute.js 路径>
+ *   node tests/engine/parity_text.js <样例 JSON 路径>
  *
  * 对比项：floors、segments 的 type/floor/points/标签、steps。
  *
  * 已知且唯一的预期偏离：summary 与入口起点的首段文案。
  * Python 的 add_key() 跳过 entrance，样例里的 summary 不含入口；
- * JS 版把入口计入关键点。A 侧已在 issue #10 确认前保持现状。
+ * JS 版把入口计入关键点，A 侧已在 issue #10 确认选 A（保留入口）。
  * 该偏离只允许出现在以 entrance 开头的路线上。
  */
 
 const fs = require('fs');
 const path = require('path');
 
-const { buildGraph } = require('../mapData');
-const { aStar } = require('../astar');
-const { createDescribe } = require('../describe');
+const { buildGraph } = require('../../miniprogram/engine/mapData');
+const { aStar } = require('../../miniprogram/engine/astar');
+const { createDescribe } = require('../../miniprogram/engine/describe');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = path.resolve(__dirname, '..', '..');
 const MAP_FILE = path.join(ROOT, 'miniprogram', 'engine', 'data', 'map.js');
 
 function loadSample(file) {
@@ -35,7 +36,7 @@ function loadSample(file) {
 function main() {
   const sampleFile = process.argv[2];
   if (!sampleFile) {
-    console.error('用法: node engine/__tests__/parity_text.js <sampleRoute.js>');
+    console.error('用法: node tests/engine/parity_text.js <sampleRoute.js>');
     process.exit(2);
   }
 

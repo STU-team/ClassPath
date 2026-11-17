@@ -48,4 +48,4 @@
 
 ## 关于分包
 
-早期脚手架带进来的 `miniprogram/pkgMap/` 占位页已删除，`app.json` 里的 subPackages 声明一并去掉：楼层图压到 217KB 后主包约 1.2MB，不需要分包。B 线的引擎与地图数据按契约放 `miniprogram/engine/`，`utils/engine.js` 已经按这个路径 require。若后续包体超限需要分包，A 侧再加 `app.json` 的 subPackages 并把 `engine/`、`assets/floors/` 迁进去。
+早期脚手架带进来的 `miniprogram/pkgMap/` 占位页已删除，`app.json` 里的 subPackages 声明一并去掉：楼层图压到 217KB 后主包约 1.2MB，不需要分包。B 线的引擎与地图数据按契约放 `miniprogram/engine/`，`utils/engine.js` 已经按这个路径 require。引擎的 `__tests__/` 已挪到仓库根 `tests/engine/`：小程序包内以 `__` 开头的目录属于保留目录，留在包里开发者工具会报错且内容被忽略。若后续包体超限需要分包，A 侧再加 `app.json` 的 subPackages 并把 `engine/`、`assets/floors/` 迁进去。

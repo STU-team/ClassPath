@@ -12,8 +12,8 @@
 const assert = require('assert');
 const path = require('path');
 
-const engine = require('../index');
-const mapData = require('../data/map');
+const engine = require('../../miniprogram/engine/index');
+const mapData = require('../../miniprogram/engine/data/map');
 
 const { computeRoute, _reset, CACHE_LIMIT, DEFAULT_FROM } = engine;
 

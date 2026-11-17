@@ -15,10 +15,10 @@ const path = require('path');
 const fs = require('fs');
 const { execFileSync } = require('child_process');
 
-const { buildGraph } = require('../mapData');
-const { aStar } = require('../astar');
+const { buildGraph } = require('../../miniprogram/engine/mapData');
+const { aStar } = require('../../miniprogram/engine/astar');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = path.resolve(__dirname, '..', '..');
 const MAP_FILE = path.join(ROOT, 'miniprogram', 'engine', 'data', 'map.js');
 
 // 20 组起终点：含两个入口、跨 3 层以上、1 楼→8 楼、同层、反向
