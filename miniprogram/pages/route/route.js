@@ -158,6 +158,28 @@ Page({
     this.draw();
   },
 
+  // 底图按需加载：先画折线，图到了再重画一次，不阻塞首屏
+  ensureFloorImage(floor) {
+    this.floorImages = this.floorImages || {};
+    this.floorImgState = this.floorImgState || {};
+    if (this.floorImgState[floor] || !this.canvas || !this.canvas.createImage) {
+      return;
+    }
+    this.floorImgState[floor] = 'pending';
+    const img = this.canvas.createImage();
+    img.onload = () => {
+      this.floorImgState[floor] = 'ok';
+      this.floorImages[floor] = img;
+      if (this.data.currentFloor === floor) {
+        this.draw();
+      }
+    };
+    img.onerror = () => {
+      this.floorImgState[floor] = 'fail';
+    };
+    img.src = floorsData.FLOOR_IMG(floor);
+  },
+
   draw() {
     const ctx = this.canvasCtx;
     if (!ctx || this.data.state === 'missing' || this.data.state === 'error') {
@@ -165,10 +187,18 @@ Page({
     }
     const w = this.canvasWidth;
     const h = this.canvasHeight;
-    const layer = routeView.layerOf(this.route, this.data.currentFloor, w, h);
+    const floor = this.data.currentFloor;
+    const box = routeView.fitBox(floor, w, h);
+    const layer = routeView.layerOf(this.route, floor, w, h);
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#f5f6f8';
-    ctx.fillRect(0, 0, w, h);
+    const img = this.floorImages && this.floorImages[floor];
+    if (img) {
+      ctx.drawImage(img, box.offsetX, box.offsetY, box.width * box.scale, box.height * box.scale);
+    } else {
+      ctx.fillStyle = '#f5f6f8';
+      ctx.fillRect(0, 0, w, h);
+      this.ensureFloorImage(floor);
+    }
     if (layer.points.length < 2) {
       return;
     }

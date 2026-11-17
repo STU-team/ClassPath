@@ -46,6 +46,7 @@ ClassPath/
 │   ├── data/rooms.js                   E 栋 226 个教室节点 id（由地图 JSON 生成）
 │   ├── data/floors.js                  各层图片像素尺寸与 1 楼北门/南门入口节点
 │   ├── data/sampleRoute.js             引擎接入前用的离线样例路线（Python 版算出，可删）
+│   ├── assets/floors/                  八张楼层底图 webp（宽 1240，合计约 217KB）
 │   ├── data/timetable.js               1-13 小节默认时间与种子学期开学日
 │   ├── utils/storage.js               本地存储统一入口（课表 / 设置 / 周次三组键，带版本号）
 │   ├── utils/schedule.js             课表查询与网格布局纯函数

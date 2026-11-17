@@ -15,4 +15,7 @@ const ENTRANCE = {
   south: { id: 'entrance_south', label: '1 楼南门', x: 1255, y: 1718 }
 };
 
-module.exports = { FLOOR_SIZE, ENTRANCE };
+// 楼层底图：宽 1240 的 webp，八张合计约 217KB，直接放主包
+const FLOOR_IMG = (floor) => '/assets/floors/floor_' + floor + '.webp';
+
+module.exports = { FLOOR_SIZE, ENTRANCE, FLOOR_IMG };

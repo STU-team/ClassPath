@@ -53,7 +53,7 @@
         <text class="dot end"></text>
         <text class="legend-text">{{legendEnd || '终点'}}</text>
       </view>
-      <view class="canvas-note">楼层底图待接入，现在只画路径线，坐标已按该层图片像素换算</view>
+      <view class="canvas-note">路径线按各层楼层图像素坐标换算，缩放不变形</view>
     </view>
 
     <view wx:if="{{state === 'ready' || state === 'sample'}}" class="steps">

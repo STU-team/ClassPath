@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- |
 | 1 | `computeRoute(params)` 实现 | `miniprogram/engine/index.js` | 未提供，`mapPath` 目前只有 `engine/astar.js`、`heap.js`、`mapData.js`（B-2） | 路线页拿到真实路线；现在靠 `data/sampleRoute.js` 的离线样例撑着 |
 | 2 | 引擎自带的地图数据 | `miniprogram/engine/` 或 `pkgMap/` | 未提供 | 真机上没有 `backend/` 目录，数据必须进包 |
-| 3 | 压缩后的楼层图 | `pkgMap/assets/floor_1..8.png` | 未提供，原图合计 3.07MB 超主包上限 | 折线底下贴图；画布换算已按像素坐标预留，图到位直接贴 |
+| 3 | 压缩后的楼层图 | `miniprogram/assets/floors/floor_1..8.webp` | A 侧先用宽 1240 的 webp 顶着（八张 217KB），B-8 可交付更高清的正式版本替换同名文件 | 折线底下贴图；画布已按像素坐标贴图并等比缩放，换图不用改代码 |
 | 4 | 入口节点定义 | 已提供（B-1，`832bfad`） | `entrance_north`(1089,280)、`entrance_south`(1255,1718) | 路线页「从哪里出发」两个选项已经接上 |
 
 ## 二、A 已经给 B 准备好的东西
