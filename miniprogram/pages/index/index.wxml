@@ -14,7 +14,7 @@
   </view>
 
   <view class="pane">
-    <view wx:if="{{usingSeed}}" class="cp-hint seed">当前显示内置课表，点任意课程可修改</view>
+    <view wx:if="{{usingSeed}}" class="cp-hint seed">当前显示内置课表 {{seedCount}} 门，点任意课程可修改</view>
 
     <block wx:if="{{tab === 'today'}}">
       <view class="daytitle">{{dayLabel}}</view>

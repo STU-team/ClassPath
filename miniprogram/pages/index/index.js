@@ -17,6 +17,7 @@ Page({
     gridHeight: 1248,
     weekEmpty: true,
     usingSeed: false,
+    seedCount: 0,
     canJumpToday: false,
     sheetVisible: false,
     sheet: null
@@ -25,8 +26,23 @@ Page({
   onShow() {
     this.loadCourses();
     this.loadSettings();
+    this.initSeedTerm();
     this.setData({ weekNow: storage.getWeek().now });
     this.refresh();
+  },
+
+  // 内置课表是 2026 秋季学期，第一次进来没设开学日期时补上，
+  // 否则一直停在第 1 周，而课从第 3 周才开始，看起来像空课表
+  initSeedTerm() {
+    if (this.settings.termStart || !this.data.usingSeed) {
+      return;
+    }
+    const week = timetableUtil.weekOfTerm(timetable.SEED_TERM_START, this.settings.totalWeeks);
+    storage.setSettings({ termStart: timetable.SEED_TERM_START });
+    this.settings.termStart = timetable.SEED_TERM_START;
+    if (week) {
+      storage.setWeek(week);
+    }
   },
 
   loadCourses() {
@@ -37,7 +53,7 @@ Page({
     }
     // 从没导入也没编辑过时用内置种子，避免首页白屏
     this.courses = seed.courses;
-    this.setData({ usingSeed: true });
+    this.setData({ usingSeed: true, seedCount: seed.courses.length });
   },
 
   loadSettings() {

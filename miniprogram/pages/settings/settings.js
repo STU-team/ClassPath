@@ -1,5 +1,6 @@
 const storage = require('../../utils/storage');
 const timetableUtil = require('../../utils/timetable');
+const seed = require('../../data/courses');
 
 const FIRST_DAY_PICK = ['周一', '周日'];
 const ROW_PICK = ['72', '84', '96', '108', '120'];
@@ -41,7 +42,8 @@ Page({
     showSaturday: true,
     showSunday: true,
     weekPick: [],
-    weekIndex: 0
+    weekIndex: 0,
+    usingSeed: false
   },
 
   onShow() {
@@ -52,6 +54,7 @@ Page({
     const s = storage.getSettings();
     const weekNow = storage.getWeek().now;
     const totalWeeks = s.totalWeeks || 20;
+    const hasCourses = storage.hasCourses();
     const weekPick = [];
     for (let i = 1; i <= totalWeeks; i++) {
       weekPick.push('第 ' + i + ' 周');
@@ -60,7 +63,8 @@ Page({
       name: s.name || '',
       termStart: s.termStart || '',
       weekNow,
-      courseCount: storage.getCourses().length,
+      usingSeed: !hasCourses,
+      courseCount: hasCourses ? storage.getCourses().length : seed.courses.length,
       firstDayIndex: s.firstDay === 7 ? 1 : 0,
       rowIndex: indexOfValue(ROW_PICK, s.rowHeight, 2),
       radiusIndex: indexOfValue(RADIUS_PICK, s.radius, 2),

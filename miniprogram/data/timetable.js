@@ -15,4 +15,4 @@ const DEFAULT_TIMES = [
   { no: 13, start: '21:15', end: '22:00' }
 ];
 
-module.exports = { DEFAULT_TIMES };
+module.exports = { DEFAULT_TIMES, SEED_TERM_START: '2026-09-07' };
