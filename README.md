@@ -40,7 +40,7 @@ ClassPath/
 │   ├── pages/times                     上课时间编辑（固定时长联动、增删节次）
 │   ├── pages/courses                   课程管理列表
 │   ├── pages/route                     去教室页（长按课程进入，等地图引擎接入）
-│   ├── pages/import                    导入课表（从聊天选 .xls/.xlsx，预览确认后写入）
+│   ├── pages/import                    导入课表（选 .xls/.xlsx 文件 或 粘贴表格文字，预览确认后写入）
 │   ├── libs/xlsx.full.min.js           SheetJS 0.18.5 完整包，只在导入页按需加载
 │   ├── data/courses.js                 内置课表种子（由 schedule/ 下的 JSON 生成）
 │   ├── data/rooms.js                   E 栋 226 个教室节点 id（由地图 JSON 生成）
