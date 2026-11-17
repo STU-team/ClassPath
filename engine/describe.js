@@ -169,6 +169,41 @@ function createDescribe(graph) {
     return `先向${directions[0]}，${middle}，最后向${directions[directions.length - 1]}前进`;
   }
 
+  /**
+   * 对应 app.py:describe_walk()。
+   *
+   * 起点措辞三分支，顺序有讲究：
+   * - 首段且起点是教室 → "从{教室}出门后"
+   * - 起点是电梯       → "从{带楼层电梯}出来后"
+   * - 其余（含入口）   → "从{节点名}出发后"
+   * 入口走的是最后一支，配合 nodeName 的 entrance 分支得到"从1楼北门出发后"。
+   */
+  function describeWalk(block, isFirstBlock = false) {
+    const start = block[0];
+    const end = block[block.length - 1];
+    const floor = getFloor(start) || getFloor(end);
+    const floorText = floor ? `${floor}楼` : '当前楼层';
+    const dirs = directionText(getWalkDirections(block));
+
+    let prefix;
+    if (isFirstBlock && isClassroom(start)) {
+      prefix = `从${nodeName(start)}出门后`;
+    } else if (isElevator(start)) {
+      prefix = `从${elevatorName(start, true)}出来后`;
+    } else {
+      prefix = `从${nodeName(start)}出发后`;
+    }
+
+    let suffix;
+    if (isElevator(end)) {
+      suffix = `到达${elevatorName(end, false)}。`;
+    } else {
+      suffix = `到达${nodeName(end)}。`;
+    }
+
+    return `${prefix}，沿${floorText}走廊${dirs}，${suffix}`;
+  }
+
   return {
     getFloor,
     isElevator,
@@ -180,6 +215,7 @@ function createDescribe(graph) {
     edgeDirection,
     getWalkDirections,
     directionText,
+    describeWalk,
   };
 }
 
