@@ -46,7 +46,27 @@ function createDescribe(graph) {
     return null;
   }
 
-  return { getFloor };
+  function isElevator(nodeId) {
+    return typeOfNode.get(nodeId) === 'elevator';
+  }
+
+  function isClassroom(nodeId) {
+    return typeOfNode.get(nodeId) === 'classroom';
+  }
+
+  function isEntrance(nodeId) {
+    return typeOfNode.get(nodeId) === 'entrance';
+  }
+
+  /**
+   * 只有"电梯 → 电梯 且 楼层不同"才算竖向移动。
+   * 同层两部电梯之间的移动仍然是走廊段，这一点与 app.py 一致。
+   */
+  function isVerticalMove(a, b) {
+    return isElevator(a) && isElevator(b) && getFloor(a) !== getFloor(b);
+  }
+
+  return { getFloor, isElevator, isClassroom, isEntrance, isVerticalMove };
 }
 
 module.exports = { createDescribe };
