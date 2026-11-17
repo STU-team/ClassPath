@@ -47,6 +47,10 @@
       <text class="label">管理已添加课程</text>
       <text class="value link">{{courseCount}} 门</text>
     </view>
+    <view class="row" bindtap="goImport">
+      <text class="label">导入课表</text>
+      <text class="value link">从 Excel 导入</text>
+    </view>
   </view>
 
   <view class="group-title">课表外观</view>

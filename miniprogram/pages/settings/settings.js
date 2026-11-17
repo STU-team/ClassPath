@@ -166,5 +166,9 @@ Page({
 
   goCourses() {
     wx.navigateTo({ url: '/pages/courses/courses' });
+  },
+
+  goImport() {
+    wx.navigateTo({ url: '/pages/import/import' });
   }
 });

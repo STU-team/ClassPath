@@ -1,0 +1,156 @@
+.page {
+  padding: 24rpx var(--cp-gap) 40rpx;
+  background: var(--cp-bg);
+}
+
+.lead-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--cp-text);
+}
+
+.lead-text {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: var(--cp-text-weak);
+}
+
+.pick {
+  margin-top: 32rpx;
+  background: var(--cp-brand);
+  color: #fff;
+  font-size: 30rpx;
+  border-radius: 16rpx;
+}
+
+.tip {
+  text-align: center;
+  margin-top: 16rpx;
+}
+
+.err {
+  margin-top: 24rpx;
+  padding: 20rpx 24rpx;
+  background: #fdeceb;
+  color: var(--cp-danger);
+  font-size: 26rpx;
+  line-height: 1.5;
+  border-radius: 12rpx;
+}
+
+.result {
+  margin-top: 24rpx;
+  padding: 24rpx;
+}
+
+.file {
+  font-size: 28rpx;
+  color: var(--cp-text);
+  word-break: break-all;
+}
+
+.meta {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: var(--cp-text-weak);
+}
+
+.stat {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: var(--cp-text);
+}
+
+.warn {
+  margin-top: 16rpx;
+  padding: 16rpx 20rpx;
+  background: #fff4e5;
+  color: #a05a00;
+  font-size: 24rpx;
+  line-height: 1.5;
+  border-radius: 12rpx;
+}
+
+.list {
+  margin-top: 16rpx;
+}
+
+.row {
+  padding: 16rpx 0;
+  border-top: 1rpx solid var(--cp-line);
+}
+
+.row.bad .rname,
+.row.bad .rwhere {
+  color: var(--cp-danger);
+}
+
+.row-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.rname {
+  font-size: 28rpx;
+  color: var(--cp-text);
+  flex: 1;
+  margin-right: 16rpx;
+}
+
+.rteacher {
+  font-size: 24rpx;
+  color: var(--cp-text-weak);
+  flex-shrink: 0;
+}
+
+.row-sub {
+  display: flex;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: var(--cp-text-weak);
+}
+
+.rwhere {
+  margin-left: 20rpx;
+  color: var(--cp-text);
+}
+
+.rweeks {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.unsched {
+  margin-top: 20rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid var(--cp-line);
+}
+
+.unsched-title {
+  font-size: 24rpx;
+  color: var(--cp-text-weak);
+}
+
+.unsched-row {
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  color: var(--cp-text);
+}
+
+.foot {
+  margin-top: 32rpx;
+}
+
+.import-btn {
+  background: var(--cp-brand);
+  color: #fff;
+  font-size: 30rpx;
+  border-radius: 16rpx;
+}
+
+.import-btn.off {
+  background: #d8d8dd;
+  color: #fff;
+}

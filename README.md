@@ -40,10 +40,14 @@ ClassPath/
 │   ├── pages/times                     上课时间编辑（固定时长联动、增删节次）
 │   ├── pages/courses                   课程管理列表
 │   ├── pages/route                     去教室页（长按课程进入，等地图引擎接入）
+│   ├── pages/import                    导入课表（从聊天选 .xls/.xlsx，预览确认后写入）
+│   ├── libs/xlsx.full.min.js           SheetJS 0.18.5 完整包，只在导入页按需加载
 │   ├── data/courses.js                 内置课表种子（由 schedule/ 下的 JSON 生成）
-│   ├── data/timetable.js               1-13 小节默认时间
+│   ├── data/rooms.js                   E 栋 226 个教室节点 id（由地图 JSON 生成）
+│   ├── data/timetable.js               1-13 小节默认时间与种子学期开学日
 │   ├── utils/storage.js               本地存储统一入口（课表 / 设置 / 周次三组键，带版本号）
 │   ├── utils/schedule.js             课表查询与网格布局纯函数
+│   ├── utils/parseSchedule.js         课表表格解析（纯函数，不碰文件系统）
 │   ├── utils/timetable.js            作息时间与开学日期推周次
 │   └── pkgMap/                         地图分包（楼层图与画布页面，B 线维护）
 ├── project.config.json                 开发者工具项目配置（miniprogramRoot 指向 miniprogram/）

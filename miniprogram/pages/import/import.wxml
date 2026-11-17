@@ -1,0 +1,46 @@
+<view class="page">
+  <view class="lead">
+    <view class="lead-title">从教务系统导出的课表文件导入</view>
+    <view class="lead-text">在教务系统里点导出，把 .xls 文件发到微信任意聊天（包括发给文件传输助手），再从这里选进来。课程名、教师、周次、教室都是自动读的，读到什么就显示什么。</view>
+  </view>
+
+  <button class="pick" bindtap="onChooseFile">选择课表文件</button>
+  <view class="cp-hint tip">支持 .xls 和 .xlsx，单个文件即可</view>
+
+  <view wx:if="{{error}}" class="err">{{error}}</view>
+
+  <view wx:if="{{parsed}}" class="cp-card result">
+    <view class="file">{{fileName}}</view>
+    <view wx:if="{{metaText}}" class="meta">{{metaText}}</view>
+    <view class="stat">读到 {{courses.length}} 门课{{unscheduled.length ? '，另有 ' + unscheduled.length + ' 门无排课' : ''}}</view>
+
+    <view wx:if="{{unmapped.length}}" class="warn">
+      有 {{unmapped.length}} 个教室不在地图里：{{unmapped}}。这些课点进去画不出路线，建议先确认教室号，改好再导入。
+    </view>
+
+    <view class="list">
+      <view wx:for="{{courses}}" wx:key="id" class="row {{item.bad ? 'bad' : ''}}">
+        <view class="row-main">
+          <text class="rname">{{item.name}}</text>
+          <text class="rteacher">{{item.teacher}}</text>
+        </view>
+        <view class="row-sub">
+          <text>{{item.when}}</text>
+          <text class="rwhere">{{item.where}}{{item.bad ? ' 未命中' : ''}}</text>
+          <text class="rweeks">{{item.weeks}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{unscheduled.length}}" class="unsched">
+      <view class="unsched-title">无排课课程（没有时间地点，只做记录）</view>
+      <view wx:for="{{unscheduled}}" wx:key="index" class="unsched-row">{{item.name}} · {{item.teacher}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{parsed}}" class="foot">
+    <button class="import-btn {{canImport ? '' : 'off'}}" bindtap="onImport" disabled="{{!canImport}}">
+      {{canImport ? '导入这 ' + courses.length + ' 门课' : '有教室没命中，先改好再导入'}}
+    </button>
+  </view>
+</view>

@@ -162,6 +162,10 @@ Page({
     wx.navigateTo({ url: '/pages/edit/edit?day=' + day + '&block=' + block });
   },
 
+  goImport() {
+    wx.navigateTo({ url: '/pages/import/import' });
+  },
+
   // 长按课程：直接跳去教室那一页
   onLongPressCourse(e) {
     wx.navigateTo({ url: '/pages/route/route?id=' + e.currentTarget.dataset.id });
