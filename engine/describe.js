@@ -261,6 +261,62 @@ function createDescribe(graph) {
     return { steps, summary: keyPoints.join(' → ') };
   }
 
+  /**
+   * 对应 app.py:build_route_segments()。
+   *
+   * 与 A 侧契约的对应关系（docs/接口契约.md 第二节）：
+   *   walk     = { type, floor, points:[{x,y,nodeId}], startLabel, endLabel, text }
+   *   elevator = { type, elevatorName, fromFloor, toFloor }
+   * Python 版额外给了 startNode / endNode / fromNode / toNode，
+   * 契约里没有，但 A 侧 routeView 只用 startLabel/endLabel，多给无害，保留以便对照。
+   */
+  function buildRouteSegments(path) {
+    const segments = [];
+    let i = 0;
+
+    while (i < path.length - 1) {
+      if (isVerticalMove(path[i], path[i + 1])) {
+        let j = i + 1;
+        while (j < path.length - 1 && isVerticalMove(path[j], path[j + 1])) {
+          j += 1;
+        }
+        segments.push({
+          type: 'elevator',
+          elevatorName: elevatorName(path[i], false),
+          fromFloor: getFloor(path[i]),
+          toFloor: getFloor(path[j]),
+          fromNode: path[i],
+          toNode: path[j],
+        });
+        i = j;
+      } else {
+        let j = i + 1;
+        while (j < path.length - 1 && !isVerticalMove(path[j], path[j + 1])) {
+          j += 1;
+        }
+        const block = path.slice(i, j + 1);
+        const floor = getFloor(block[0]) || getFloor(block[block.length - 1]);
+        segments.push({
+          type: 'walk',
+          floor,
+          startNode: block[0],
+          endNode: block[block.length - 1],
+          startLabel: nodeName(block[0]),
+          endLabel: nodeName(block[block.length - 1]),
+          text: describeWalk(block, i === 0),
+          points: block.map((nid) => ({
+            nodeId: nid,
+            x: pos.get(nid)[0],
+            y: pos.get(nid)[1],
+          })),
+        });
+        i = j;
+      }
+    }
+
+    return segments;
+  }
+
   return {
     getFloor,
     isElevator,
@@ -274,6 +330,7 @@ function createDescribe(graph) {
     directionText,
     describeWalk,
     buildReadableRoute,
+    buildRouteSegments,
   };
 }
 
