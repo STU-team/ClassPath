@@ -5,6 +5,9 @@ node_modules/
 *.xls
 *.xlsx
 
+# 教学楼导视图 PDF：版权归校区管委会，仅作本地参考，不入库
+*.pdf
+
 # 中间产物与系统文件
 __pycache__/
 *.pyc
