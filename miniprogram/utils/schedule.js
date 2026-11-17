@@ -15,16 +15,21 @@ const BLOCK_ROWS = [
   [11, 13]
 ];
 
-// 课程块配色，按课名散列，同一门课每次显示同一颜色
+// 课程块配色。同一门课固定同色；同一列里紧挨着的两块如果撞色，
+// 会沿调色板往后挪一位，保证上下相邻的课一眼能分开。
 const COLORS = [
-  '#e8838f',
-  '#7aa7f0',
-  '#66c2aa',
-  '#a98bdc',
-  '#efb46a',
-  '#7fbf7a',
-  '#e08bc0',
-  '#8fa6c4'
+  '#e05252',
+  '#e8883c',
+  '#c9a227',
+  '#5ba55b',
+  '#3aa58f',
+  '#3aa0c0',
+  '#4a7fe0',
+  '#6a5acd',
+  '#a05acd',
+  '#d05a9a',
+  '#8a6a54',
+  '#546a8a'
 ];
 
 const WEEK_MIN = 1;
@@ -102,23 +107,63 @@ function coursesOfDay(list, day, week) {
     .map(decorate);
 }
 
+// 同一列内排下来，相邻两块不许同色：撞了就往调色板下一位挪，
+// 尽量再避开本列已经用过的颜色，整列颜色最好互不相同。
+function fixAdjacentColors(blocks) {
+  const used = [];
+  return blocks.map((b, i) => {
+    let color = b.color || colorOf(b.name);
+    if (i > 0 && color === used[i - 1]) {
+      const from = COLORS.indexOf(color);
+      let picked = '';
+      for (let k = 1; k <= COLORS.length; k++) {
+        const cand = COLORS[(from + k) % COLORS.length];
+        if (cand !== used[i - 1] && used.indexOf(cand) < 0) {
+          picked = cand;
+          break;
+        }
+      }
+      if (!picked) {
+        picked = COLORS[(from + 1) % COLORS.length];
+      }
+      color = picked;
+    }
+    used.push(color);
+    return b.color === color ? b : Object.assign({}, b, { color });
+  });
+}
+
 // 网格视图：左侧时间行 + 每天一列，课程块用绝对定位跨行
 function buildGrid(list, week, opts) {
   const times = opts.times;
   const rowH = opts.rowH;
   const dayCount = opts.showWeekend ? 7 : 5;
   const rows = times.map((t) => ({ no: t.no, start: t.start, end: t.end }));
-  const cols = [];
 
+  // 按课名排序后依次取色，课表里每门课各占一种颜色，不会互相撞色
+  const names = [];
+  list.forEach((c) => {
+    if (names.indexOf(c.name) < 0) {
+      names.push(c.name);
+    }
+  });
+  names.sort();
+  const colorByName = {};
+  names.forEach((name, i) => {
+    colorByName[name] = COLORS[i % COLORS.length];
+  });
+
+  const cols = [];
   for (let d = 1; d <= dayCount; d++) {
     const blocks = coursesOfDay(list, d, week).map((c) => {
       const span = parseSections(c);
       return Object.assign({}, c, {
+        color: colorByName[c.name] || colorOf(c.name),
         top: (span.start - 1) * rowH,
         height: (span.end - span.start + 1) * rowH
       });
     });
-    cols.push({ day: d, label: DAY_LABEL[d - 1], blocks });
+    cols.push({ day: d, label: DAY_LABEL[d - 1], blocks: fixAdjacentColors(blocks) });
   }
 
   return { rows, cols };
@@ -151,6 +196,7 @@ module.exports = {
   DAY_LABEL,
   BLOCK_LABEL,
   BLOCK_ROWS,
+  COLORS,
   WEEK_MIN,
   WEEK_MAX,
   activeInWeek,
