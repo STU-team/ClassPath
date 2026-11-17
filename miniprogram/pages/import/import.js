@@ -1,0 +1,486 @@
+const storage = require('../../utils/storage');
+const rooms = require('../../data/rooms');
+const parseSchedule = require('../../utils/parseSchedule');
+const timetable = require('../../data/timetable');
+const schedule = require('../../utils/schedule');
+
+const DAY_LABEL = schedule.DAY_LABEL;
+
+// 文件头判类型：老版 xls 是 OLE 复合文档，xlsx 是 zip，教务系统还常用「假 xls」（其实是 HTML 表格）
+function sniff(bytes) {
+  const head = Array.prototype.slice.call(bytes, 0, 8);
+  const hex = head.map((b) => (b < 16 ? '0' : '') + b.toString(16)).join(' ');
+  const ascii = Array.prototype.slice.call(bytes, 0, 400).map((b) => (b < 32 || b > 126 ? ' ' : String.fromCharCode(b))).join('');
+  const lower = ascii.toLowerCase();
+
+  if (head[0] === 0xd0 && head[1] === 0xcf && head[2] === 0x11 && head[3] === 0xe0) {
+    return { kind: 'ole', label: '老版 xls 二进制（OLE）', hex };
+  }
+  if (head[0] === 0x50 && head[1] === 0x4b) {
+    return { kind: 'zip', label: 'xlsx 压缩包（zip）', hex };
+  }
+  if (lower.indexOf('<table') >= 0 || lower.indexOf('<html') >= 0) {
+    return { kind: 'html', label: '其实是 HTML 表格（教务系统常见）', hex };
+  }
+  return { kind: 'unknown', label: '认不出文件类型', hex };
+}
+
+Page({
+  data: {
+    mode: 'file', // file / paste
+    pasteText: '',
+    status: 'idle', // idle / parsed / failed
+    steps: [],
+    fileName: '',
+    fileSize: '',
+    filePath: '',
+    formatLabel: '',
+    metaText: '',
+    sheetName: '',
+    rowCount: 0,
+    rawPreview: [],
+    courses: [],
+    unscheduled: [],
+    unmapped: [],
+    error: '',
+    canImport: false,
+    expandedId: ''
+  },
+
+  // 每一步都记下来，界面上逐条显示，出问题能看出卡在哪一步
+  step(label, ok, msg) {
+    this.setData({ steps: this.data.steps.concat([{ label, ok, msg: msg || '' }]) });
+  },
+
+  resetSteps() {
+    this.setData({ steps: [], status: 'idle', error: '', courses: [], canImport: false });
+  },
+
+  // 粘贴文字：同样交给 SheetJS 按文本解析，制表符（Excel 复制）和逗号（CSV）都认
+  onPasteInput(e) {
+    this.setData({ pasteText: e.detail.value });
+  },
+
+  switchMode(e) {
+    const mode = e.currentTarget.dataset.mode;
+    if (mode === this.data.mode) {
+      return;
+    }
+    this.resetSteps();
+    this.setData({
+      mode,
+      status: 'idle',
+      error: '',
+      courses: [],
+      canImport: false,
+      fileName: '',
+      filePath: '',
+      fileSize: '',
+      formatLabel: '',
+      sheetName: '',
+      rowCount: 0,
+      rawPreview: []
+    });
+  },
+
+  onParsePaste() {
+    const text = String(this.data.pasteText || '').trim();
+    this.resetSteps();
+    this.setData({ fileName: '', filePath: '', fileSize: '', formatLabel: '' });
+    if (!text) {
+      this.step('读取文字', false, '粘贴框是空的');
+      this.setData({ status: 'failed', error: '先在粘贴框里贴上从表格复制的文字' });
+      return;
+    }
+    this.step('读取文字', true, text.length + ' 字符');
+    this.setData({ formatLabel: '纯文本（制表符或逗号分隔）' });
+    let XLSX;
+    try {
+      XLSX = require('../../libs/xlsx.full.min.js');
+      this.step('加载解析库', true, '');
+    } catch (err) {
+      this.step('加载解析库', false, err && err.message ? err.message : '加载失败');
+      this.setData({ status: 'failed', error: '解析库没加载起来，重新编译项目再试' });
+      return;
+    }
+    let wb;
+    try {
+      // 从 Excel 复制出来是制表符分隔，从网页或记事本复制多是逗号，显式告诉它用哪个分隔符
+      const fs = text.indexOf('\t') >= 0 ? '\t' : ',';
+      wb = XLSX.read(text, { type: 'string', FS: fs });
+    } catch (err) {
+      this.step('识别表格', false, (err && err.message) || '读不了');
+      this.setData({ status: 'failed', error: '这段文字读不成表格：' + ((err && err.message) || '未知原因') });
+      return;
+    }
+    this.handleWorkbook(XLSX, wb);
+  },
+
+  onChooseFile() {
+    this.resetSteps();
+    wx.chooseMessageFile({
+      count: 1,
+      type: 'file',
+      extension: ['xls', 'xlsx', 'csv'],
+      success: (res) => {
+        const file = res.tempFiles && res.tempFiles[0];
+        if (!file) {
+          this.step('选择文件', false, '没拿到文件');
+          this.setData({ status: 'failed', error: '没拿到文件，重选一次' });
+          return;
+        }
+        this.setData({
+          fileName: file.name || '',
+          fileSize: file.size ? Math.round(file.size / 1024) + ' KB' : '',
+          filePath: file.path || ''
+        });
+        this.step('选择文件', true, (file.name || '') + (file.size ? ' · ' + Math.round(file.size / 1024) + ' KB' : ''));
+        this.readFile(file);
+      },
+      fail: (err) => {
+        const msg = (err && err.errMsg) || '未知原因';
+        if (msg.indexOf('cancel') >= 0) {
+          this.setData({ steps: [] });
+          return;
+        }
+        this.step('选择文件', false, msg);
+        this.setData({ status: 'failed', error: '选不到文件：' + msg });
+      }
+    });
+  },
+
+  // 文本文件按 utf8 读，二进制按 base64 读再还原成字节数组：
+  // 直接让 readFile 吐 ArrayBuffer 时，不同机型拿到的东西不一样，容易被当成文本
+  readFile(file) {
+    const isText = /\.(csv|txt)$/i.test(file.name || '');
+    wx.getFileSystemManager().readFile({
+      filePath: file.path,
+      encoding: isText ? 'utf8' : 'base64',
+      success: (res) => {
+        if (isText) {
+          this.step('读取文件', true, '拿到 ' + String(res.data).length + ' 字符');
+          this.parseText(file, res.data);
+          return;
+        }
+        let bytes;
+        try {
+          const ab = wx.base64ToArrayBuffer(res.data);
+          bytes = new Uint8Array(ab);
+        } catch (err) {
+          this.step('读取文件', false, '还原二进制失败');
+          this.setData({ status: 'failed', error: '文件读出来还原失败，换个文件或重新发一次再试' });
+          return;
+        }
+        if (!bytes.length) {
+          this.step('读取文件', false, '内容为空');
+          this.setData({ status: 'failed', error: '这个文件是空的' });
+          return;
+        }
+        this.step('读取文件', true, '拿到 ' + bytes.length + ' 字节');
+        this.parseBytes(file, bytes);
+      },
+      fail: (err) => {
+        const msg = (err && err.errMsg) || '未知原因';
+        this.step('读取文件', false, msg);
+        this.setData({ status: 'failed', error: '文件读不出来：' + msg });
+      }
+    });
+  },
+
+  // 点开文件，用系统自带的表格预览看里面到底是什么，和微信里点开文件一样
+  onOpenFile() {
+    const p = this.data.filePath;
+    if (!p) {
+      return;
+    }
+    const m = /\.([a-zA-Z0-9]+)$/.exec(this.data.fileName || '');
+    const fileType = m ? m[1].toLowerCase() : '';
+    wx.openDocument({
+      filePath: p,
+      fileType: fileType,
+      showMenu: true,
+      success: () => {},
+      fail: (err) => {
+        const msg = (err && err.errMsg) || '未知原因';
+        wx.showModal({
+          title: '打开预览失败',
+          content: msg + '。可以先看下面的表格原文，或者把文件重新发一次到聊天里再选',
+          showCancel: false
+        });
+      }
+    });
+  },
+
+  onCopyPath() {
+    if (!this.data.filePath) {
+      return;
+    }
+    wx.setClipboardData({ data: this.data.filePath });
+  },
+
+  // 二进制文件：先看文件头，HTML 假 xls 单独处理，其余交给 SheetJS
+  parseBytes(file, bytes) {
+    const info = sniff(bytes);
+    this.setData({ formatLabel: info.label });
+    this.step('识别文件格式', info.kind !== 'unknown', info.label + ' 头 ' + info.hex);
+    if (info.kind === 'unknown') {
+      this.setData({ status: 'failed', error: '这个文件既不是 Excel，也不是 HTML 表格，可能是别的格式改了扩展名' });
+      return;
+    }
+
+    let XLSX;
+    try {
+      XLSX = require('../../libs/xlsx.full.min.js');
+      this.step('加载解析库', true, '');
+    } catch (err) {
+      this.step('加载解析库', false, err && err.message ? err.message : '加载失败');
+      this.setData({ status: 'failed', error: '解析库没加载起来，重新编译项目再试' });
+      return;
+    }
+
+    let wb;
+    try {
+      if (info.kind === 'html') {
+        // 教务系统导出的假 xls，内容是 HTML 表格，先解码成文本再交给 SheetJS
+        const text = this.decodeText(bytes);
+        wb = XLSX.read(text, { type: 'string' });
+      } else {
+        wb = XLSX.read(bytes, { type: 'array' });
+      }
+    } catch (err) {
+      this.step('识别表格', false, (err && err.message) || '读不了');
+      this.setData({ status: 'failed', error: '这个表格打不开：' + ((err && err.message) || '未知原因') });
+      return;
+    }
+    this.handleWorkbook(XLSX, wb);
+  },
+
+  // 纯文本（csv / txt / 解出来的 html）
+  parseText(file, text) {
+    let XLSX;
+    try {
+      XLSX = require('../../libs/xlsx.full.min.js');
+      this.step('加载解析库', true, '');
+    } catch (err) {
+      this.step('加载解析库', false, err && err.message ? err.message : '加载失败');
+      this.setData({ status: 'failed', error: '解析库没加载起来，重新编译项目再试' });
+      return;
+    }
+    let wb;
+    try {
+      wb = XLSX.read(String(text), { type: 'string' });
+    } catch (err) {
+      this.step('识别表格', false, (err && err.message) || '读不了');
+      this.setData({ status: 'failed', error: '这个文件打不开：' + ((err && err.message) || '未知原因') });
+      return;
+    }
+    this.handleWorkbook(XLSX, wb);
+  },
+
+  // UTF-8 手工解码，避免依赖 TextDecoder 在部分基础库下不存在
+  decodeText(bytes) {
+    let out = '';
+    for (let i = 0; i < bytes.length; i++) {
+      const c = bytes[i];
+      if (c < 0x80) {
+        out += String.fromCharCode(c);
+      } else if (c < 0xe0 && i + 1 < bytes.length) {
+        out += String.fromCharCode(((c & 0x1f) << 6) | (bytes[i + 1] & 0x3f));
+        i += 1;
+      } else if (c < 0xf0 && i + 2 < bytes.length) {
+        out += String.fromCharCode(((c & 0x0f) << 12) | ((bytes[i + 1] & 0x3f) << 6) | (bytes[i + 2] & 0x3f));
+        i += 2;
+      } else {
+        out += ' ';
+      }
+    }
+    return out;
+  },
+
+  // 工作簿 -> 找到含「星期X」表头的那张工作表 -> 课程列表
+  handleWorkbook(XLSX, wb) {
+    const names = (wb && wb.SheetNames) || [];
+    this.step('识别表格', names.length > 0, names.length ? names.join(' / ') : '没有工作表');
+    if (!names.length) {
+      this.setData({ status: 'failed', error: '表格里没有工作表，可能文件是空的' });
+      return;
+    }
+
+    let picked = null;
+    let pickedRows = null;
+    const sheetStats = [];
+    for (let i = 0; i < names.length; i++) {
+      let rows;
+      try {
+        rows = XLSX.utils.sheet_to_json(wb.Sheets[names[i]], { header: 1, blankrows: true, defval: '' });
+      } catch (err) {
+        sheetStats.push(names[i] + '(读不出)');
+        continue;
+      }
+      sheetStats.push(names[i] + ' ' + rows.length + ' 行');
+      const hasHeader = rows.some((r) => r.some((c) => parseSchedule.WEEKDAY[String(c).trim()]));
+      if (hasHeader && !picked) {
+        picked = names[i];
+        pickedRows = rows;
+      }
+    }
+    this.step('工作表检查', !!picked, sheetStats.join('，'));
+
+    const rawPreview = ((pickedRows || []).slice(0, 8) || []).map((r) => {
+      const cells = r.map((c) => String(c).replace(/\s+/g, ' ').trim()).filter(Boolean);
+      return cells.length ? cells.join(' | ') : '(空行)';
+    });
+
+    if (!picked) {
+      const first = names[0];
+      let rows0 = [];
+      try {
+        rows0 = XLSX.utils.sheet_to_json(wb.Sheets[first], { header: 1, blankrows: true, defval: '' });
+      } catch (err) {
+        rows0 = [];
+      }
+      this.setData({
+        status: 'failed',
+        error: this.data.formatLabel.indexOf('HTML') >= 0
+          ? '这张表里没有「星期一」到「星期日」的表头，可能不是教务系统导出的那张课表'
+          : '表格里没有「星期一」到「星期日」的表头。如果文件确实是对的，把下面「表格原文」截图发我，我按实际格式适配',
+        sheetName: first,
+        rowCount: rows0.length,
+        rawPreview: rows0.slice(0, 8).map((r) => {
+          const cells = r.map((c) => String(c).replace(/\s+/g, ' ').trim()).filter(Boolean);
+          return cells.length ? cells.join(' | ') : '(空行)';
+        })
+      });
+      return;
+    }
+
+    let result;
+    try {
+      result = parseSchedule.parseRows(pickedRows, rooms.ROOM_IDS);
+    } catch (err) {
+      const m = (err && err.message) || '解析失败';
+      this.step('识别课表结构', false, m);
+      this.setData({ status: 'failed', error: m, sheetName: picked, rowCount: pickedRows.length, rawPreview });
+      return;
+    }
+    this.step('识别课表结构', result.courses.length > 0, result.courses.length + ' 门课');
+
+    if (!result.courses.length) {
+      this.setData({
+        status: 'failed',
+        error: '这张表里有星期表头，但没读到带教室的课程，把「表格原文」截图发我',
+        sheetName: picked,
+        rowCount: pickedRows.length,
+        rawPreview
+      });
+      return;
+    }
+
+    this.applyParsed(result, picked, pickedRows.length, rawPreview);
+  },
+
+  applyParsed(result, sheetName, rowCount, rawPreview) {
+    const courses = result.courses.map((c) => ({
+      id: c.id,
+      name: c.name,
+      teacher: c.teacher,
+      day: c.day,
+      block: c.block,
+      sections: c.sections,
+      weeks: c.weeks,
+      weekStart: c.weekStart,
+      weekEnd: c.weekEnd,
+      roomRaw: c.roomRaw,
+      roomId: c.roomId,
+      floor: c.floor,
+      roomType: c.roomType,
+      rawText: c.rawText,
+      mapped: c.mapped
+    }));
+
+    const view = courses.map((c) => ({
+      id: c.id,
+      name: c.name,
+      teacher: c.teacher,
+      when: '周' + DAY_LABEL[c.day - 1] + ' 第' + c.block + '大节',
+      where: 'E教' + c.roomId + (c.roomType ? '-' + c.roomType : ''),
+      weeks: c.weekStart === c.weekEnd ? '第' + c.weekStart + '周' : '第' + c.weekStart + '-' + c.weekEnd + '周',
+      rawText: c.rawText,
+      mapped: c.mapped,
+      bad: !c.mapped
+    }));
+
+    const unmapped = parseSchedule.unmappedOf(courses);
+    this.parsedCourses = courses;
+    this.parsedMeta = result.meta;
+
+    const metaParts = [];
+    if (result.meta['学年学期']) {
+      metaParts.push(result.meta['学年学期']);
+    }
+    if (result.meta['班级']) {
+      metaParts.push(result.meta['班级']);
+    }
+
+    this.setData({
+      status: 'parsed',
+      sheetName,
+      rowCount,
+      rawPreview,
+      metaText: metaParts.join(' · '),
+      courses: view,
+      unscheduled: result.unscheduled,
+      unmapped,
+      error: '',
+      canImport: courses.length > 0 && unmapped.length === 0
+    });
+  },
+
+  // 点课程行展开原始单元格原文，用来看字段有没有被读歪
+  onToggleRaw(e) {
+    const id = e.currentTarget.dataset.id;
+    this.setData({ expandedId: this.data.expandedId === id ? '' : id });
+  },
+
+  onImport() {
+    if (!this.data.canImport) {
+      return;
+    }
+    wx.showModal({
+      title: '导入课程',
+      content: '会覆盖当前课表，换成这 ' + this.data.courses.length + ' 门课',
+      confirmText: '导入',
+      success: (res) => {
+        if (!res.confirm) {
+          return;
+        }
+        if (!storage.setCourses(this.parsedCourses)) {
+          wx.showModal({ title: '存不进去', content: '本地存储写入失败，先清一下手机存储再试', showCancel: false });
+          return;
+        }
+        const patch = {};
+        const meta = this.parsedMeta || {};
+        if (meta['学年学期']) {
+          patch.term = meta['学年学期'];
+        }
+        if (meta['班级']) {
+          patch.className = meta['班级'];
+        }
+        if (meta['专业']) {
+          patch.major = meta['专业'];
+        }
+        // 第一次导入时把开学日期按种子学期补上，当前周立刻能算出来
+        if (!storage.getSettings().termStart) {
+          patch.termStart = timetable.SEED_TERM_START;
+        }
+        if (Object.keys(patch).length) {
+          storage.setSettings(patch);
+        }
+        wx.showToast({ title: '已导入', icon: 'success' });
+        setTimeout(() => {
+          wx.navigateBack();
+        }, 600);
+      }
+    });
+  }
+});

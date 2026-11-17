@@ -5,7 +5,8 @@
     "pages/edit/edit",
     "pages/times/times",
     "pages/courses/courses",
-    "pages/route/route"
+    "pages/route/route",
+    "pages/import/import"
   ],
   "subPackages": [
     {
