@@ -1,6 +1,45 @@
 <view class="page">
-  <view class="empty">
-    <view class="empty-title">还没有课表</view>
-    <view class="empty-desc">导入课表后，点一门课就能看到从 1 楼入口到教室的路线</view>
+  <view class="bar">
+    <view class="nav" data-delta="-1" bindtap="changeWeek">‹</view>
+    <view class="week">第 {{weekNow}} 周</view>
+    <view class="nav" data-delta="1" bindtap="changeWeek">›</view>
+  </view>
+
+  <view class="seg">
+    <view class="seg-item {{tab === 'today' ? 'on' : ''}}" data-tab="today" bindtap="switchTab">今日</view>
+    <view class="seg-item {{tab === 'week' ? 'on' : ''}}" data-tab="week" bindtap="switchTab">本周</view>
+  </view>
+
+  <view class="pane">
+    <view wx:if="{{usingSeed}}" class="cp-hint seed">当前显示内置课表，导入后会替换成你自己的</view>
+
+    <block wx:if="{{tab === 'today'}}">
+      <view class="daytitle">{{dayLabel}}</view>
+      <view wx:if="{{todayCourses.length === 0}}" class="blank cp-hint">{{dayLabel}}没有课</view>
+      <view wx:for="{{todayCourses}}" wx:key="id" class="cp-card course">
+        <view class="main">
+          <view class="name">{{item.name}}</view>
+          <view class="sub">{{item.teacher}} · {{item.blockLabel}} {{item.sections}}节</view>
+        </view>
+        <view class="room">{{item.room}}</view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view wx:if="{{weekEmpty}}" class="blank cp-hint">第 {{weekNow}} 周没有课</view>
+      <view wx:for="{{weekDays}}" wx:key="day" class="day">
+        <view class="dayhead">
+          <text class="dow {{item.isToday ? 'today' : ''}}">{{item.label}}</text>
+          <text wx:if="{{item.courses.length === 0}}" class="cp-hint">无课</text>
+        </view>
+        <view wx:for="{{item.courses}}" wx:for-item="c" wx:key="id" class="cp-card course">
+          <view class="main">
+            <view class="name">{{c.name}}</view>
+            <view class="sub">{{c.teacher}} · {{c.blockLabel}}</view>
+          </view>
+          <view class="room">{{c.room}}</view>
+        </view>
+      </view>
+    </block>
   </view>
 </view>

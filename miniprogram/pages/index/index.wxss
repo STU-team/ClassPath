@@ -1,19 +1,119 @@
 .page {
   min-height: 100vh;
+  padding-bottom: 40rpx;
 }
 
-.empty {
-  padding: 140rpx var(--cp-gap) 0;
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24rpx 0 8rpx;
+}
+
+.nav {
+  width: 96rpx;
+  text-align: center;
+  font-size: 40rpx;
+  color: var(--cp-brand);
+  line-height: 1;
+}
+
+.week {
+  font-size: 30rpx;
+  font-weight: 600;
+  min-width: 180rpx;
   text-align: center;
 }
 
-.empty-title {
-  font-size: 36rpx;
+.seg {
+  display: flex;
+  margin: 16rpx var(--cp-gap) 0;
+  background: var(--cp-card);
+  border-radius: var(--cp-radius);
+  padding: 6rpx;
+}
+
+.seg-item {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 0;
+  font-size: 28rpx;
+  color: var(--cp-text-weak);
+  border-radius: 12rpx;
+}
+
+.seg-item.on {
+  color: var(--cp-brand);
+  background: #eef3ff;
   font-weight: 600;
 }
 
-.empty-desc {
-  margin-top: 20rpx;
+.pane {
+  padding: var(--cp-gap);
+}
+
+.seed {
+  margin-bottom: 16rpx;
+}
+
+.daytitle {
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+}
+
+.blank {
+  padding: 80rpx 0;
+  text-align: center;
+}
+
+.course {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.sub {
+  margin-top: 8rpx;
+  font-size: 24rpx;
   color: var(--cp-text-weak);
-  line-height: 1.7;
+}
+
+.room {
+  flex-shrink: 0;
+  margin-left: 20rpx;
+  font-size: 26rpx;
+  color: var(--cp-brand);
+}
+
+.day {
+  margin-bottom: 28rpx;
+}
+
+.dayhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12rpx;
+}
+
+.dow {
+  font-size: 26rpx;
+  color: var(--cp-text-weak);
+}
+
+.dow.today {
+  color: var(--cp-text);
+  font-weight: 600;
 }
