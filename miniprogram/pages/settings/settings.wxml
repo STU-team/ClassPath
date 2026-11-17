@@ -71,6 +71,12 @@
         <view class="value">{{radiusPick[radiusIndex]}}</view>
       </picker>
     </view>
+    <view class="row">
+      <text class="label">课程字号</text>
+      <picker class="picker" range="{{fontPick}}" value="{{fontIndex}}" bindchange="changeFont">
+        <view class="value">{{fontPick[fontIndex]}}</view>
+      </picker>
+    </view>
   </view>
 
   <view class="foot cp-hint">当前周次 {{weekNow}} · 共 {{courseCount}} 门课</view>

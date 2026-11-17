@@ -36,7 +36,7 @@ ClassPath/
 │   ├── app.js / app.json / app.wxss    全局入口、页面注册、公共样式变量
 │   ├── pages/index                     课表首页（今日列表 / 本周网格）
 │   ├── pages/edit                      课程编辑页（新增、修改、删除）
-│   ├── pages/settings                  课表配置（名称、开学时间、起始日、周次、外观）
+│   ├── pages/settings                  课表配置（名称、开学时间、起始日、周次、行高、圆角、字号）
 │   ├── pages/times                     上课时间编辑（固定时长联动、增删节次）
 │   ├── pages/courses                   课程管理列表
 │   ├── pages/route                     去教室页（长按课程进入，等地图引擎接入）

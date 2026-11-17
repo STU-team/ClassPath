@@ -185,7 +185,9 @@ function buildGrid(list, week, opts) {
       return Object.assign({}, c, {
         color: colorByName[c.name] || colorOf(c.name),
         top: (span.start - 1) * rowH + Math.round(gap / 2),
-        height: (span.end - span.start + 1) * rowH - gap
+        height: (span.end - span.start + 1) * rowH - gap,
+        // 只占一行又压得很矮时不塞教室号，免得挤成一条缝
+        short: (span.end - span.start + 1) * rowH - gap < 84
       });
     });
     cols.push({ day: d, label: DAY_LABEL[d - 1], blocks: fixAdjacentColors(blocks) });

@@ -4,6 +4,8 @@ const timetableUtil = require('../../utils/timetable');
 const FIRST_DAY_PICK = ['周一', '周日'];
 const ROW_PICK = ['72', '84', '96', '108', '120'];
 const RADIUS_PICK = ['0', '4', '8', '12', '16'];
+const FONT_PICK = ['18', '20', '22'];
+const FONT_LABEL = ['小', '标准', '大'];
 const PERIOD_PICK = [];
 for (let i = 1; i <= 13; i++) {
   PERIOD_PICK.push(i + ' 节');
@@ -30,6 +32,8 @@ Page({
     rowIndex: 2,
     radiusPick: RADIUS_PICK,
     radiusIndex: 2,
+    fontPick: FONT_LABEL,
+    fontIndex: 1,
     periodPick: PERIOD_PICK,
     periodIndex: 12,
     totalWeekPick: TOTAL_WEEK_PICK,
@@ -60,6 +64,7 @@ Page({
       firstDayIndex: s.firstDay === 7 ? 1 : 0,
       rowIndex: indexOfValue(ROW_PICK, s.rowHeight, 2),
       radiusIndex: indexOfValue(RADIUS_PICK, s.radius, 2),
+      fontIndex: indexOfValue(FONT_PICK, s.fontSize, 1),
       periodIndex: indexOfValue(PERIOD_PICK.map((t) => t.replace(' 节', '')), s.periodsPerDay, 12),
       totalWeekIndex: totalWeeks - 1,
       showSaturday: s.showSaturday !== false,
@@ -133,6 +138,12 @@ Page({
     const radius = Number(e.detail.value);
     storage.setSettings({ radius });
     this.setData({ radiusIndex: Number(e.detail.value) });
+  },
+
+  changeFont(e) {
+    const index = Number(e.detail.value);
+    storage.setSettings({ fontSize: Number(FONT_PICK[index]) });
+    this.setData({ fontIndex: index });
   },
 
   toggleSaturday(e) {

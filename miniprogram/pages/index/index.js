@@ -44,11 +44,18 @@ Page({
 
   loadSettings() {
     const settings = storage.getSettings();
+    const fs = settings.fontSize || 20;
     this.settings = settings;
     this.times = timetableUtil.normalizeTimes(settings.times, settings.periodsPerDay || timetable.DEFAULT_TIMES.length);
     this.setData({
       rowH: settings.rowHeight,
       radius: settings.radius,
+      fontSize: fs,
+      fontSizeNo: fs + 2,
+      fontSizeTime: Math.max(14, fs - 2),
+      fontSizeRoom: Math.max(16, fs - 2),
+      // 行高压到 72 时，左侧三行小字放不下，只留节次和开始时间
+      dense: (settings.rowHeight || 96) < 88,
       gridHeight: (settings.periodsPerDay || this.times.length) * settings.rowHeight,
       weekMax: settings.totalWeeks || schedule.WEEK_MAX
     });

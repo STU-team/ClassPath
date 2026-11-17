@@ -35,6 +35,7 @@ const SPEC = {
       totalWeeks: 20,
       rowHeight: 96,
       radius: 8,
+      fontSize: 20,
       fixedDuration: true,
       periodMinutes: 45,
       times: []
