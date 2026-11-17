@@ -18,8 +18,8 @@ const { execFileSync } = require('child_process');
 const { buildGraph } = require('../mapData');
 const { aStar } = require('../astar');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const MAP_FILE = path.join(ROOT, 'backend', 'building_E_simplified_map.json');
+const ROOT = path.resolve(__dirname, '..', '..', '..');
+const MAP_FILE = path.join(ROOT, 'miniprogram', 'engine', 'data', 'map.js');
 
 // 20 组起终点：含两个入口、跨 3 层以上、1 楼→8 楼、同层、反向
 const PAIRS = [
@@ -76,7 +76,7 @@ function pythonBaseline(pairs, randomCount) {
  * @param {number} randomCount 额外追加的随机起终点对数，用固定种子，便于复现
  */
 function main(randomCount = 200) {
-  const data = JSON.parse(fs.readFileSync(MAP_FILE, 'utf8'));
+  const data = require(MAP_FILE);
   const graph = buildGraph(data);
 
   // 结构自检：节点、边数量应与 Python 侧一致
