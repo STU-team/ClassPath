@@ -157,11 +157,13 @@ function fixAdjacentColors(blocks) {
 function buildGrid(list, week, opts) {
   const times = opts.times;
   const rowH = opts.rowH;
+  const gap = Math.max(6, Math.round(rowH / 12)); // 相邻课程块之间的空隙
   const showSat = opts.showWeekend === false ? false : opts.showSaturday !== false;
   const showSun = opts.showWeekend === false ? false : opts.showSunday !== false;
   const order = opts.firstDay === 7 ? [7, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 7];
   const days = order.filter((d) => (d === 6 ? showSat : true) && (d === 7 ? showSun : true));
-  const rows = times.map((t) => ({ no: t.no, start: t.start, end: t.end }));
+  // 每小节一行，top 用来画同一条横向分割线，左右两侧共用，保证线永远对得上
+  const rows = times.map((t, i) => ({ no: t.no, start: t.start, end: t.end, top: i * rowH }));
 
   // 按课名排序后依次取色，课表里每门课各占一种颜色，不会互相撞色
   const names = [];
@@ -182,8 +184,8 @@ function buildGrid(list, week, opts) {
       const span = parseSections(c);
       return Object.assign({}, c, {
         color: colorByName[c.name] || colorOf(c.name),
-        top: (span.start - 1) * rowH,
-        height: (span.end - span.start + 1) * rowH
+        top: (span.start - 1) * rowH + Math.round(gap / 2),
+        height: (span.end - span.start + 1) * rowH - gap
       });
     });
     cols.push({ day: d, label: DAY_LABEL[d - 1], blocks: fixAdjacentColors(blocks) });

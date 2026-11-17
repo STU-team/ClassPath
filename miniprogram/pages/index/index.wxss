@@ -130,10 +130,23 @@
 
 .body {
   display: flex;
+  position: relative;
+}
+
+.hline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1rpx;
+  background: var(--cp-line);
+  z-index: 1;
 }
 
 .timecol {
   width: 84rpx;
+  box-sizing: border-box;
+  border-right: 1rpx solid var(--cp-line);
+  z-index: 2;
 }
 
 .tcell {
@@ -141,7 +154,6 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-top: 1rpx solid var(--cp-line);
   box-sizing: border-box;
 }
 
@@ -160,27 +172,31 @@
 .cols {
   display: flex;
   flex: 1;
+  z-index: 2;
 }
 
 .col {
   flex: 1;
   position: relative;
+}
+
+.col + .col {
   border-left: 1rpx solid var(--cp-line);
 }
 
 .slot {
-  border-top: 1rpx solid var(--cp-line);
   box-sizing: border-box;
 }
 
 .blk {
   position: absolute;
-  left: 2rpx;
-  right: 2rpx;
+  left: 4rpx;
+  right: 4rpx;
   border-radius: 8rpx;
   padding: 6rpx 4rpx;
   overflow: hidden;
   color: #ffffff;
+  box-shadow: 0 1rpx 4rpx rgba(0, 0, 0, 0.08);
 }
 
 .bname {

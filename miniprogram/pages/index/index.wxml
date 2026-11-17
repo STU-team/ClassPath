@@ -42,7 +42,15 @@
           <view class="head-time"></view>
           <view class="head-day" wx:for="{{cols}}" wx:key="day" wx:for-item="col">{{col.label}}</view>
         </view>
-        <view class="body">
+        <view class="body" style="height:{{gridHeight}}rpx">
+          <view
+            class="hline"
+            wx:for="{{rows}}"
+            wx:key="no"
+            wx:for-item="r"
+            style="top:{{r.top}}rpx"
+          ></view>
+          <view class="hline" style="top:{{gridHeight}}rpx"></view>
           <view class="timecol">
             <view class="tcell" wx:for="{{rows}}" wx:key="no" wx:for-item="r" style="height:{{rowH}}rpx">
               <text class="tno">{{r.no}}</text>
