@@ -36,6 +36,7 @@ ClassPath/
 │   ├── app.js / app.json / app.wxss    全局入口、页面注册、公共样式变量
 │   ├── pages/index                     课表首页
 │   ├── pages/settings                  设置页
+│   ├── utils/storage.js               本地存储统一入口（课表 / 设置 / 周次三组键，带版本号）
 │   └── pkgMap/                         地图分包（楼层图与画布页面，B 线维护）
 ├── project.config.json                 开发者工具项目配置（miniprogramRoot 指向 miniprogram/）
 ├── 分工.md                             开发任务拆分、对接约定与验收标准
