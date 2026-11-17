@@ -403,11 +403,12 @@ Page({
       name: c.name,
       teacher: c.teacher,
       when: '周' + DAY_LABEL[c.day - 1] + ' 第' + c.block + '大节',
-      where: 'E教' + c.roomId + (c.roomType ? '-' + c.roomType : ''),
+      // 不在 E 栋的场地（体育馆等）直接显示原始地点，不当成教室号
+      where: c.roomId ? 'E教' + c.roomId + (c.roomType ? '-' + c.roomType : '') : String(c.roomRaw || '').replace(/^东海岸-/, ''),
       weeks: c.weekStart === c.weekEnd ? '第' + c.weekStart + '周' : '第' + c.weekStart + '-' + c.weekEnd + '周',
       rawText: c.rawText,
       mapped: c.mapped,
-      bad: !c.mapped
+      bad: !c.mapped && !!c.roomId
     }));
 
     const unmapped = parseSchedule.unmappedOf(courses);

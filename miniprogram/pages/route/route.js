@@ -49,6 +49,16 @@ Page({
       floor: course.floor
     });
     wx.setNavigationBarTitle({ title: course.name });
+
+    // 体育馆、操场这类场地不在 E 栋，没有室内路线可走，直接给说明
+    if (!course.roomId) {
+      this.setData({
+        state: 'missing',
+        tip: '这间课的地点是「' + String(course.roomRaw || '').replace(/^东海岸-/, '') + '」，不在 E 栋教学楼，没有室内路线'
+      });
+      return;
+    }
+
     this.compute();
   },
 

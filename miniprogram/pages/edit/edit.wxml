@@ -10,7 +10,7 @@
     </view>
     <view class="row" bindtap="openRoomPicker">
       <text class="label">教室</text>
-      <view class="value link">{{room ? 'E教' + room : '点这里选教室'}}<text wx:if="{{floorHint}}" class="hint-inline">{{floorHint}}</text></view>
+      <view class="value link">{{room ? 'E教' + room : (offCampus ? placeHint : '点这里选教室')}}<text wx:if="{{floorHint}}" class="hint-inline">{{floorHint}}</text></view>
     </view>
   </view>
 

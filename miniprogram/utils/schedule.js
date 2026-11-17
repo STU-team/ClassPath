@@ -35,7 +35,29 @@ const COLORS = [
 const WEEK_MIN = 1;
 const WEEK_MAX = 20;
 
+// 分段周次也能判断，如 3-5,8-18
+function weekRanges(weeks) {
+  const text = String(weeks || '');
+  if (text.indexOf(',') < 0) {
+    return null;
+  }
+  const out = [];
+  text.split(',').forEach((part) => {
+    const nums = part.match(/\d+/g) || [];
+    if (nums.length >= 2) {
+      out.push([parseInt(nums[0], 10), parseInt(nums[1], 10)]);
+    } else if (nums.length === 1) {
+      out.push([parseInt(nums[0], 10), parseInt(nums[0], 10)]);
+    }
+  });
+  return out.length ? out : null;
+}
+
 function activeInWeek(course, week) {
+  const ranges = weekRanges(course.weeks);
+  if (ranges) {
+    return ranges.some((r) => r[0] <= week && week <= r[1]);
+  }
   return course.weekStart <= week && week <= course.weekEnd;
 }
 
@@ -50,12 +72,14 @@ function colorOf(name) {
 
 // 卡片要用的字段在这里一次算好，页面不再做判断
 function decorate(course) {
+  const place = String(course.roomRaw || '').replace(/^东海岸-/, '');
   return {
     id: course.id,
     name: course.name,
     teacher: course.teacher,
-    room: 'E教' + course.roomId,
-    roomId: course.roomId,
+    // 不含 E 栋教室号的课（体育馆、操场等）直接显示原始场地名
+    room: course.roomId ? 'E教' + course.roomId : place,
+    roomId: course.roomId || '',
     block: course.block,
     blockLabel: BLOCK_LABEL[course.block - 1] || '',
     day: course.day,

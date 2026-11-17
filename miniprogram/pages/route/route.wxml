@@ -3,11 +3,11 @@
     <view class="name">{{course.name}}</view>
     <view class="row">
       <text class="label">教室</text>
-      <text class="value">{{course.roomRaw}}</text>
+      <text class="value">{{course.roomRaw || '未填写'}}</text>
     </view>
     <view class="row">
       <text class="label">楼层</text>
-      <text class="value">{{floor}} 楼</text>
+      <text class="value">{{floor ? floor + ' 楼' : '不在 E 栋'}}</text>
     </view>
     <view class="row">
       <text class="label">周次</text>
