@@ -29,28 +29,68 @@
   padding: 20rpx 24rpx;
 }
 
-.row-line {
+.file-open {
   display: flex;
-  align-items: flex-start;
-  padding: 8rpx 0;
-  font-size: 26rpx;
+  align-items: center;
+  padding: 8rpx 0 16rpx;
 }
 
-.row-label {
-  width: 130rpx;
+.file-icon {
+  width: 64rpx;
+  height: 64rpx;
   flex-shrink: 0;
-  color: var(--cp-text-weak);
+  border-radius: 10rpx;
+  background: #eaf1ff;
+  color: var(--cp-brand);
+  font-size: 28rpx;
+  line-height: 64rpx;
+  text-align: center;
 }
 
-.row-value {
+.file-main {
   flex: 1;
+  min-width: 0;
+  margin-left: 16rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.file-name {
+  font-size: 28rpx;
   color: var(--cp-text);
   word-break: break-all;
 }
 
-.row-value.path {
+.file-sub {
+  margin-top: 6rpx;
   font-size: 22rpx;
   color: var(--cp-text-weak);
+}
+
+.file-arrow {
+  margin-left: 12rpx;
+  font-size: 32rpx;
+  color: var(--cp-text-weak);
+}
+
+.file-path {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 12rpx;
+  border-top: 1rpx solid var(--cp-line);
+  font-size: 22rpx;
+}
+
+.path-label {
+  width: 120rpx;
+  flex-shrink: 0;
+  color: var(--cp-text-weak);
+}
+
+.path-value {
+  flex: 1;
+  color: var(--cp-text-weak);
+  word-break: break-all;
 }
 
 .copy {

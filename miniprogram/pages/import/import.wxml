@@ -7,19 +7,19 @@
   <button class="pick" bindtap="onChooseFile">{{status === 'parsed' ? '重新选择文件' : '选择课表文件'}}</button>
 
   <view wx:if="{{fileName}}" class="cp-card file-card">
-    <view class="row-line">
-      <text class="row-label">文件</text>
-      <text class="row-value">{{fileName}}</text>
+    <view class="file-open" bindtap="onOpenFile">
+      <view class="file-icon">表</view>
+      <view class="file-main">
+        <text class="file-name">{{fileName}}</text>
+        <text class="file-sub">{{fileSize}}{{fileSize ? ' · ' : ''}}点开预览文件内容</text>
+      </view>
+      <text class="file-arrow">›</text>
     </view>
-    <view wx:if="{{fileSize}}" class="row-line">
-      <text class="row-label">大小</text>
-      <text class="row-value">{{fileSize}}</text>
+    <view class="file-path">
+      <text class="path-label">临时路径</text>
+      <text class="path-value">{{filePath}}</text>
     </view>
-    <view class="row-line">
-      <text class="row-label">临时路径</text>
-      <text class="row-value path">{{filePath}}</text>
-    </view>
-    <view class="copy" bindtap="onCopyPath">复制路径</view>
+    <view class="copy" catchtap="onCopyPath">复制路径</view>
   </view>
 
   <view wx:if="{{steps.length}}" class="cp-card steps">

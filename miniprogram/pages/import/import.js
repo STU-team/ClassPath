@@ -70,10 +70,15 @@ Page({
 
   readFile(file) {
     const isText = /\.(csv|txt)$/i.test(file.name || '');
-    wx.getFileSystemManager().readFile({
+    // 二进制文件不能带 encoding 参数，带上了会被解成文本，SheetJS 再拿去当表格读就是一堆乱码
+    const opt = {
       filePath: file.path,
-      encoding: isText ? 'utf8' : undefined,
       success: (res) => {
+        if (!isText && typeof res.data === 'string') {
+          this.step('读取文件', false, '读成了文本，没拿到二进制内容');
+          this.setData({ status: 'failed', error: '文件被当成文本读了，解析出来的会是乱码。把这条报错发我，我改读取方式' });
+          return;
+        }
         const size = typeof res.data === 'string' ? res.data.length : res.data.byteLength;
         this.step('读取文件', true, '拿到 ' + (size || 0) + ' ' + (isText ? '字符' : '字节'));
         this.parse(file, res.data, isText);
@@ -82,6 +87,34 @@ Page({
         const msg = (err && err.errMsg) || '未知原因';
         this.step('读取文件', false, msg);
         this.setData({ status: 'failed', error: '文件读不出来：' + msg });
+      }
+    };
+    if (isText) {
+      opt.encoding = 'utf8';
+    }
+    wx.getFileSystemManager().readFile(opt);
+  },
+
+  // 点开文件，用系统自带的表格预览看里面到底是什么，和微信里点开文件一样
+  onOpenFile() {
+    const p = this.data.filePath;
+    if (!p) {
+      return;
+    }
+    const m = /\.([a-zA-Z0-9]+)$/.exec(this.data.fileName || '');
+    const fileType = m ? m[1].toLowerCase() : '';
+    wx.openDocument({
+      filePath: p,
+      fileType: fileType,
+      showMenu: true,
+      success: () => {},
+      fail: (err) => {
+        const msg = (err && err.errMsg) || '未知原因';
+        wx.showModal({
+          title: '打开预览失败',
+          content: msg + '。可以先看下面的表格原文，或者把文件重新发一次到聊天里再选',
+          showCancel: false
+        });
       }
     });
   },
