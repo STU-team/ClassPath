@@ -268,6 +268,27 @@ check('起点=终点时返回单点路径', () => {
   }
 });
 
+console.log('\n4.6 报告');
+
+check('输出规模统计', () => {
+  // 统计最远教室（按从北门出发的路径节点数），便于人工抽查
+  let farthest = null;
+  let maxSteps = -1;
+  for (const room of classrooms) {
+    const path = aStar(graph, 'entrance_north', room.id);
+    if (path && path.length > maxSteps) {
+      maxSteps = path.length;
+      farthest = room.id;
+    }
+  }
+  const horizontal = allEdges.filter((e) => e.kind === 'horizontal').length;
+  const vertical = allEdges.filter((e) => e.kind === 'vertical').length;
+  console.log(`      节点 ${pos.size}（教室 ${classrooms.length} / 走廊 ${corridors.length} / 电梯 ${elevators.length} / 入口 ${entrances.length}）`);
+  console.log(`      边 ${allEdges.length}（水平 ${horizontal} / 竖向 ${vertical}）`);
+  console.log(`      从北门出发节点数最多的教室：${farthest}（${maxSteps} 个节点）`);
+  assert.ok(farthest, '应能统计出最远教室');
+});
+
 console.log(`\n通过 ${passed} 项`);
 if (failures.length > 0) {
   console.error(`失败 ${failures.length} 项：`);
