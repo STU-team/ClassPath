@@ -24,9 +24,82 @@
   border-radius: 16rpx;
 }
 
-.tip {
-  text-align: center;
-  margin-top: 16rpx;
+.file-card {
+  margin-top: 24rpx;
+  padding: 20rpx 24rpx;
+}
+
+.row-line {
+  display: flex;
+  align-items: flex-start;
+  padding: 8rpx 0;
+  font-size: 26rpx;
+}
+
+.row-label {
+  width: 130rpx;
+  flex-shrink: 0;
+  color: var(--cp-text-weak);
+}
+
+.row-value {
+  flex: 1;
+  color: var(--cp-text);
+  word-break: break-all;
+}
+
+.row-value.path {
+  font-size: 22rpx;
+  color: var(--cp-text-weak);
+}
+
+.copy {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: var(--cp-brand);
+}
+
+.steps {
+  margin-top: 24rpx;
+  padding: 20rpx 24rpx;
+}
+
+.steps-title {
+  font-size: 26rpx;
+  color: var(--cp-text-weak);
+}
+
+.step-row {
+  display: flex;
+  align-items: baseline;
+  margin-top: 12rpx;
+  font-size: 25rpx;
+}
+
+.dot {
+  width: 72rpx;
+  flex-shrink: 0;
+  font-size: 22rpx;
+}
+
+.dot.ok {
+  color: var(--cp-ok);
+}
+
+.dot.bad {
+  color: var(--cp-danger);
+}
+
+.step-label {
+  width: 180rpx;
+  flex-shrink: 0;
+  color: var(--cp-text);
+}
+
+.step-msg {
+  flex: 1;
+  color: var(--cp-text-weak);
+  word-break: break-all;
 }
 
 .err {
@@ -35,8 +108,40 @@
   background: #fdeceb;
   color: var(--cp-danger);
   font-size: 26rpx;
-  line-height: 1.5;
+  line-height: 1.6;
   border-radius: 12rpx;
+}
+
+.raw {
+  margin-top: 24rpx;
+  padding: 20rpx 24rpx;
+}
+
+.raw-title {
+  font-size: 26rpx;
+  color: var(--cp-text);
+}
+
+.raw-sub {
+  margin-left: 12rpx;
+  font-size: 22rpx;
+  color: var(--cp-text-weak);
+}
+
+.raw-scroll {
+  margin-top: 12rpx;
+  white-space: nowrap;
+}
+
+.raw-lines {
+  display: inline-block;
+}
+
+.raw-line {
+  padding: 6rpx 0;
+  font-size: 22rpx;
+  color: var(--cp-text-weak);
+  border-bottom: 1rpx solid var(--cp-line);
 }
 
 .result {
@@ -44,20 +149,13 @@
   padding: 24rpx;
 }
 
-.file {
-  font-size: 28rpx;
-  color: var(--cp-text);
-  word-break: break-all;
-}
-
 .meta {
-  margin-top: 8rpx;
   font-size: 24rpx;
   color: var(--cp-text-weak);
 }
 
 .stat {
-  margin-top: 12rpx;
+  margin-top: 8rpx;
   font-size: 26rpx;
   color: var(--cp-text);
 }
@@ -120,6 +218,17 @@
 .rweeks {
   margin-left: auto;
   flex-shrink: 0;
+}
+
+.row-raw {
+  margin-top: 10rpx;
+  padding: 12rpx 16rpx;
+  background: var(--cp-bg);
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: var(--cp-text-weak);
+  white-space: pre-wrap;
+  word-break: break-all;
 }
 
 .unsched {

@@ -121,7 +121,7 @@ function parseMeta(lines) {
 function parseRows(rows, roomIds) {
   const headerIdx = rows.findIndex((r) => r.some((c) => WEEKDAY[String(c).trim()]));
   if (headerIdx < 0) {
-    throw new Error('找不到星期表头行，导出格式可能变了');
+    throw new Error('这张表里没有「星期一」到「星期日」的表头，可能不是教务系统导出的那张课表');
   }
 
   const colDay = {};
@@ -164,6 +164,7 @@ function parseRows(rows, roomIds) {
       }
       one.block = block;
       one.id = 'p' + String(courses.length + 1).padStart(2, '0');
+      one.rawText = String(rows[r][Number(col)] || '').trim();
       one.mapped = known[one.roomId] === true;
       one.floor = one.mapped ? Number(one.roomId.charAt(0)) : null;
       courses.push(one);

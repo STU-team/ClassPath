@@ -1,25 +1,60 @@
 <view class="page">
   <view class="lead">
     <view class="lead-title">从教务系统导出的课表文件导入</view>
-    <view class="lead-text">在教务系统里点导出，把 .xls 文件发到微信任意聊天（包括发给文件传输助手），再从这里选进来。课程名、教师、周次、教室都是自动读的，读到什么就显示什么。</view>
+    <view class="lead-text">在教务系统点导出，把 .xls 文件先发到微信任意聊天（发给「文件传输助手」最方便），再从这里选进来。</view>
   </view>
 
-  <button class="pick" bindtap="onChooseFile">选择课表文件</button>
-  <view class="cp-hint tip">支持 .xls 和 .xlsx，单个文件即可</view>
+  <button class="pick" bindtap="onChooseFile">{{status === 'parsed' ? '重新选择文件' : '选择课表文件'}}</button>
+
+  <view wx:if="{{fileName}}" class="cp-card file-card">
+    <view class="row-line">
+      <text class="row-label">文件</text>
+      <text class="row-value">{{fileName}}</text>
+    </view>
+    <view wx:if="{{fileSize}}" class="row-line">
+      <text class="row-label">大小</text>
+      <text class="row-value">{{fileSize}}</text>
+    </view>
+    <view class="row-line">
+      <text class="row-label">临时路径</text>
+      <text class="row-value path">{{filePath}}</text>
+    </view>
+    <view class="copy" bindtap="onCopyPath">复制路径</view>
+  </view>
+
+  <view wx:if="{{steps.length}}" class="cp-card steps">
+    <view class="steps-title">处理过程</view>
+    <view wx:for="{{steps}}" wx:key="index" class="step-row">
+      <text class="dot {{item.ok ? 'ok' : 'bad'}}">{{item.ok ? '通过' : '失败'}}</text>
+      <text class="step-label">{{item.label}}</text>
+      <text class="step-msg">{{item.msg}}</text>
+    </view>
+  </view>
 
   <view wx:if="{{error}}" class="err">{{error}}</view>
 
-  <view wx:if="{{parsed}}" class="cp-card result">
-    <view class="file">{{fileName}}</view>
+  <view wx:if="{{rawPreview.length}}" class="cp-card raw">
+    <view class="raw-head">
+      <text class="raw-title">表格原文（{{sheetName}}，共 {{rowCount}} 行）</text>
+      <text class="raw-sub">前 8 行，用来核对是不是导对了文件</text>
+    </view>
+    <scroll-view class="raw-scroll" scroll-x>
+      <view class="raw-lines">
+        <view wx:for="{{rawPreview}}" wx:key="index" class="raw-line">{{item}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{status === 'parsed'}}" class="cp-card result">
     <view wx:if="{{metaText}}" class="meta">{{metaText}}</view>
     <view class="stat">读到 {{courses.length}} 门课{{unscheduled.length ? '，另有 ' + unscheduled.length + ' 门无排课' : ''}}</view>
 
     <view wx:if="{{unmapped.length}}" class="warn">
-      有 {{unmapped.length}} 个教室不在地图里：{{unmapped}}。这些课点进去画不出路线，建议先确认教室号，改好再导入。
+      有 {{unmapped.length}} 个教室不在地图里：{{unmapped}}。这些课点进去画不出路线，先确认教室号再导入。
     </view>
 
     <view class="list">
-      <view wx:for="{{courses}}" wx:key="id" class="row {{item.bad ? 'bad' : ''}}">
+      <view wx:for="{{courses}}" wx:key="id" class="row {{item.bad ? 'bad' : ''}}" data-id="{{item.id}}" bindtap="onToggleRaw">
         <view class="row-main">
           <text class="rname">{{item.name}}</text>
           <text class="rteacher">{{item.teacher}}</text>
@@ -29,6 +64,7 @@
           <text class="rwhere">{{item.where}}{{item.bad ? ' 未命中' : ''}}</text>
           <text class="rweeks">{{item.weeks}}</text>
         </view>
+        <view wx:if="{{expandedId === item.id}}" class="row-raw">{{item.rawText}}</view>
       </view>
     </view>
 
@@ -38,7 +74,7 @@
     </view>
   </view>
 
-  <view wx:if="{{parsed}}" class="foot">
+  <view wx:if="{{status === 'parsed'}}" class="foot">
     <button class="import-btn {{canImport ? '' : 'off'}}" bindtap="onImport" disabled="{{!canImport}}">
       {{canImport ? '导入这 ' + courses.length + ' 门课' : '有教室没命中，先改好再导入'}}
     </button>
