@@ -115,6 +115,60 @@ function createDescribe(graph) {
     return nodeId;
   }
 
+  /**
+   * 对应 app.py:edge_direction()。
+   * 两个方向分量都小于 min_len 的短边返回 null（视为原地小挪动，不报方向）。
+   * 取绝对值较大的分量作为主方向；相等时优先东西向，与 Python 的 >= 一致。
+   */
+  function edgeDirection(a, b, minLen = 30) {
+    const [x1, y1] = pos.get(a);
+    const [x2, y2] = pos.get(b);
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    if (Math.abs(dx) < minLen && Math.abs(dy) < minLen) {
+      return null;
+    }
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      return dx > 0 ? '东' : '西';
+    }
+    return dy > 0 ? '南' : '北';
+  }
+
+  /**
+   * 对应 app.py:get_walk_directions()。
+   * 竖向移动（电梯→电梯跨层）跳过；连续同向只保留第一个。
+   */
+  function getWalkDirections(block) {
+    const directions = [];
+    for (let i = 0; i < block.length - 1; i += 1) {
+      if (isVerticalMove(block[i], block[i + 1])) {
+        continue;
+      }
+      const d = edgeDirection(block[i], block[i + 1]);
+      if (d && (directions.length === 0 || directions[directions.length - 1] !== d)) {
+        directions.push(d);
+      }
+    }
+    return directions;
+  }
+
+  /**
+   * 对应 app.py:direction_text()。三种句式，标点用全角逗号。
+   */
+  function directionText(directions) {
+    if (directions.length === 0) {
+      return '沿地图标出的路线前进';
+    }
+    if (directions.length === 1) {
+      return `向${directions[0]}前进`;
+    }
+    if (directions.length === 2) {
+      return `先向${directions[0]}，再向${directions[1]}前进`;
+    }
+    const middle = directions.slice(1, -1).map((d) => `再向${d}`).join('，');
+    return `先向${directions[0]}，${middle}，最后向${directions[directions.length - 1]}前进`;
+  }
+
   return {
     getFloor,
     isElevator,
@@ -123,6 +177,9 @@ function createDescribe(graph) {
     isVerticalMove,
     elevatorName,
     nodeName,
+    edgeDirection,
+    getWalkDirections,
+    directionText,
   };
 }
 
