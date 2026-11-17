@@ -50,7 +50,9 @@ Page({
     floorPickIndex: 0,
     roomList: [],
     roomPickerVisible: false,
-    roomSearch: ''
+    roomSearch: '',
+    offCampus: false,
+    placeHint: ''
   },
 
   onLoad(query) {
@@ -59,6 +61,25 @@ Page({
     if (query.id) {
       const course = this.list.filter((c) => c.id === query.id)[0];
       if (course) {
+        this.course = course;
+        if (!course.roomId) {
+          // 体育馆、操场这类场地：不在 E 栋，教室选择器里没有它，保留原场地文字
+          this.setData({
+            isNew: false,
+            id: course.id,
+            name: course.name,
+            teacher: course.teacher,
+            room: '',
+            floorHint: '不在 E 栋',
+            placeHint: String(course.roomRaw || ''),
+            offCampus: true,
+            dayIndex: course.day - 1,
+            blockIndex: course.block - 1,
+            startIndex: course.weekStart - schedule.WEEK_MIN,
+            endIndex: course.weekEnd - schedule.WEEK_MIN
+          });
+          return;
+        }
         this.setData({
           isNew: false,
           id: course.id,
@@ -146,11 +167,12 @@ Page({
       return;
     }
     const roomId = this.data.room;
-    if (!roomId) {
+    const keepPlace = !roomId && this.data.offCampus;
+    if (!roomId && !keepPlace) {
       wx.showToast({ title: '先选一间教室', icon: 'none' });
       return;
     }
-    if (!ROOM_SET[roomId]) {
+    if (roomId && !ROOM_SET[roomId]) {
       wx.showToast({ title: 'E 栋没有 ' + roomId + ' 这间教室', icon: 'none' });
       return;
     }
@@ -172,9 +194,9 @@ Page({
       weeks: weekStart + '-' + weekEnd,
       weekStart,
       weekEnd,
-      roomRaw: '东海岸-E教' + roomId,
-      roomId,
-      floor: Number(roomId.charAt(0))
+      roomRaw: roomId ? '东海岸-E教' + roomId : (this.data.placeHint || ''),
+      roomId: roomId || null,
+      floor: roomId ? Number(roomId.charAt(0)) : null
     };
 
     const list = this.list.slice();

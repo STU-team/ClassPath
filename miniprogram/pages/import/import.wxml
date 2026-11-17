@@ -10,7 +10,13 @@
       <view class="lead-text">在教务系统点导出，把 .xls 文件先发到微信任意聊天（发给「文件传输助手」最方便），再从这里选进来。</view>
     </view>
 
-    <button class="pick" bindtap="onChooseFile">{{status === 'parsed' ? '重新选择文件' : '选择课表文件'}}</button>
+    <view class="dropzone {{fileName ? 'picked' : ''}}" bindtap="onChooseFile">
+      <view class="dz-icon">{{fileName ? '表' : '＋'}}</view>
+      <view class="dz-title">{{fileName ? '重新选择文件' : '点这里选择课表文件'}}</view>
+      <view wx:if="{{fileName}}" class="dz-file">{{fileName}}{{fileSize ? ' · ' + fileSize : ''}}</view>
+      <view wx:else class="dz-sub">支持 .xls / .xlsx / .csv，一次一个文件</view>
+      <view class="dz-tip">小程序没有把文件拖进页面的能力；在电脑版微信里把文件拖进任意聊天窗口，再从这里选出来即可</view>
+    </view>
   </block>
 
   <block wx:else>
@@ -37,15 +43,10 @@
       <view class="file-icon">表</view>
       <view class="file-main">
         <text class="file-name">{{fileName}}</text>
-        <text class="file-sub">{{fileSize}}{{fileSize ? ' · ' : ''}}点开预览文件内容</text>
+        <text class="file-sub">{{fileSize}}{{fileSize ? ' · ' : ''}}点开看文件内容</text>
       </view>
       <text class="file-arrow">›</text>
     </view>
-    <view class="file-path">
-      <text class="path-label">临时路径</text>
-      <text class="path-value">{{filePath}}</text>
-    </view>
-    <view class="copy" catchtap="onCopyPath">复制路径</view>
   </view>
 
   <view wx:if="{{steps.length}}" class="cp-card steps">

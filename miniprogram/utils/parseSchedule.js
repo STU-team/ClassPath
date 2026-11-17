@@ -15,59 +15,91 @@ const WEEKDAY = {
 };
 const BLOCK_NUM = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5 };
 
-// 一个单元格 -> 一条课程记录。单元格里是若干行文本，按内容识别，不依赖行顺序
-function parseCell(raw, day) {
+// 一个单元格 -> 若干条课程记录。单元格里可能塞着多门课（例如同一时段不同周次不同老师的体育课），
+// 按「课程名 / 教师 / 周次节次 / 地点」的重复块切开，不依赖行顺序
+function parseCellBlocks(raw, day) {
   const lines = String(raw)
     .split(/\r?\n/)
     .map((s) => s.trim())
     .filter(Boolean);
-  if (!lines.length) {
-    return null;
-  }
 
-  let weeks = null;
-  let sections = null;
-  let roomRaw = null;
-  let roomId = null;
-  let roomType = null;
-  const others = [];
+  const blocks = [];
+  let cur = null;
+  const ensure = () => {
+    if (!cur) {
+      cur = {};
+      blocks.push(cur);
+    }
+  };
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    // 周次 + 节次，兼容 4-18(周)(01-02节) 与 3【周】【06-07节】
-    const wk = line.match(/(\d+(?:-\d+)?(?:\s*(?:单|双)周)?)[^\d]{0,4}周/);
+    // 周次 + 节次，兼容 4-18(周)(01-02节)、3【周】【06-07节】、3-5,8-18([周])[03-04节]
+    const wk = line.match(/((?:\d+(?:-\d+)?)(?:,\d+(?:-\d+)?)*[^\d]{0,4})周/);
     const sec = line.match(/(\d{2}(?:-\d{2})+|\d{2})\s*节/);
     if (wk && sec) {
-      weeks = wk[1].replace(/\s/g, '');
-      sections = sec[1];
+      ensure();
+      cur.weeks = wk[1].replace(/[^0-9,.\-单双]/g, '');
+      cur.sections = sec[1];
       continue;
     }
-    // 地点，如 东海岸-E教120-阶梯 / E教104-阶梯录播教室 / D教201
+    // 教室，如 东海岸-E教120-阶梯 / E教104-阶梯录播教室 / D教201
     const rm = line.match(/([A-Za-z]?教)\s*(\d{3})((?:-\S+)*)/);
-    if (rm && !roomId) {
-      roomRaw = line;
-      roomId = rm[2];
-      roomType = rm[3].replace(/^-/, '') || '';
+    if (rm) {
+      ensure();
+      if (!cur.roomRaw) {
+        cur.roomRaw = line;
+        cur.roomId = rm[2];
+        cur.roomType = rm[3].replace(/^-/, '') || '';
+      }
       continue;
     }
-    others.push(line);
+    // 非教学楼的场地，如 东海岸-B栋综合楼-健身房；这类课没有 E 栋路线，但要在课表里显示
+    if (/^东海岸|校区|体育馆|操场|运动场/.test(line)) {
+      ensure();
+      if (!cur.roomRaw) {
+        cur.roomRaw = line;
+        cur.roomId = null;
+        cur.roomType = '';
+      }
+      continue;
+    }
+    // 其余行按「先课程名、再教师」填；两个都填满说明下一门课开始了
+    if (!cur || (cur.name && cur.teacher)) {
+      cur = { name: line };
+      blocks.push(cur);
+    } else if (!cur.name) {
+      cur.name = line;
+    } else {
+      cur.teacher = line;
+    }
   }
 
-  if (!roomId) {
-    return null;
-  }
-  const name = others[0] || '';
-  if (!name) {
-    return null;
-  }
-  const teacher = others[1] || '';
+  return blocks
+    // 只有课名、既没有周次也没有地点的，多半是表头残留或说明文字，不当课程
+    .filter((b) => b.name && (b.roomRaw || b.weeks))
+    .map((b) => {
+      const weeks = b.weeks || null;
+      const weekStart = weeks ? weekFirst(weeks) : null;
+      const weekEnd = weeks ? weekLast(weeks) : null;
+      return {
+        name: b.name,
+        teacher: b.teacher || '',
+        day,
+        weeks,
+        sections: b.sections || null,
+        weekStart,
+        weekEnd,
+        roomRaw: b.roomRaw || '',
+        roomId: b.roomId || null,
+        roomType: b.roomType || ''
+      };
+    });
+}
 
-  const weekStart = weeks ? parseInt(weeks, 10) : null;
-  const weekEnd = weeks
-    ? (weeks.indexOf('-') >= 0 ? parseInt(weeks.split('-')[1], 10) : parseInt(weeks, 10))
-    : null;
-
-  return { name, teacher, day, weeks, sections, weekStart, weekEnd, roomRaw, roomId, roomType };
+// 单课程场景的解析入口：一格多条时只取第一条
+function parseCell(raw, day) {
+  return parseCellBlocks(raw, day)[0] || null;
 }
 
 // 表尾备注行 -> 无固定时间地点的课程，例如「高级算法原理实践 陈银冬,廖海泳 1-2周;」
@@ -114,6 +146,17 @@ function parseMeta(lines) {
   return meta;
 }
 
+// 周次可能是 3-18，也可能是 3-5,8-18 这种分段；取首尾各一个数字兜底给卡片用
+function weekFirst(weeks) {
+  const m = String(weeks).match(/\d+/);
+  return m ? parseInt(m[0], 10) : null;
+}
+
+function weekLast(weeks) {
+  const all = String(weeks).match(/\d+/g) || [];
+  return all.length ? Math.max.apply(null, all.map((n) => parseInt(n, 10))) : null;
+}
+
 /**
  * rows: XLSX.utils.sheet_to_json 的结果（header:1）
  * roomIds: 地图里的教室节点 id 数组，用来判断教室是否命中
@@ -158,16 +201,15 @@ function parseRows(rows, roomIds) {
     }
     const block = BLOCK_NUM[bm[1]];
     for (const col of Object.keys(colDay)) {
-      const one = parseCell(rows[r][Number(col)], colDay[col]);
-      if (!one) {
-        continue;
-      }
-      one.block = block;
-      one.id = 'p' + String(courses.length + 1).padStart(2, '0');
-      one.rawText = String(rows[r][Number(col)] || '').trim();
-      one.mapped = known[one.roomId] === true;
-      one.floor = one.mapped ? Number(one.roomId.charAt(0)) : null;
-      courses.push(one);
+      const cellRaw = String(rows[r][Number(col)] || '').trim();
+      parseCellBlocks(cellRaw, colDay[col]).forEach((one) => {
+        one.block = block;
+        one.id = 'p' + String(courses.length + 1).padStart(2, '0');
+        one.rawText = cellRaw;
+        one.mapped = one.roomId ? known[one.roomId] === true : false;
+        one.floor = one.mapped ? Number(String(one.roomId).charAt(0)) : null;
+        courses.push(one);
+      });
     }
   }
 
@@ -177,11 +219,16 @@ function parseRows(rows, roomIds) {
 function unmappedOf(courses) {
   const out = [];
   (courses || []).forEach((c) => {
-    if (c.mapped === false) {
+    if (c.mapped === false && c.roomId) {
       out.push(c.roomRaw);
     }
   });
   return out;
 }
 
-module.exports = { parseRows, parseCell, parseNotes, parseMeta, unmappedOf, WEEKDAY, BLOCK_NUM };
+// 不在 E 栋教学楼、没有室内路线的课（体育馆、操场等）
+function offCampusOf(courses) {
+  return (courses || []).filter((c) => !c.roomId && c.roomRaw);
+}
+
+module.exports = { parseRows, parseCell, parseCellBlocks, parseNotes, parseMeta, unmappedOf, offCampusOf, WEEKDAY, BLOCK_NUM };

@@ -49,6 +49,16 @@ Page({
       floor: course.floor
     });
     wx.setNavigationBarTitle({ title: course.name });
+
+    // 体育馆、操场这类场地不在 E 栋，没有室内路线可走，直接给说明
+    if (!course.roomId) {
+      this.setData({
+        state: 'missing',
+        tip: '这间课的地点是「' + String(course.roomRaw || '').replace(/^东海岸-/, '') + '」，不在 E 栋教学楼，没有室内路线'
+      });
+      return;
+    }
+
     this.compute();
   },
 
@@ -85,7 +95,7 @@ Page({
     }
     const result = engine.computeRoute({ roomId: course.roomId, from: this.data.fromId });
 
-    // 引擎还没接上时，用 Python 版离线算出的样例路线把画布先跑起来，页面上明确标注是示例
+    // 引擎还没接上时先用离线示例路线渲染，页面上标注示例
     if (!result.ok && result.code === 'ENGINE_MISSING') {
       const sample = sampleRoute[course.roomId];
       if (sample) {
@@ -99,7 +109,7 @@ Page({
           floors,
           floorIndex: 0,
           currentFloor: floors[0],
-          legendStart: (sample.segments[0] || {}).startLabel || '',
+          legendStart: this.data.fromLabel,
           legendEnd: sample.segments.reduce((acc, seg) => (seg.endLabel ? seg.endLabel : acc), '')
         });
         this.draw();
@@ -133,7 +143,7 @@ Page({
       floors,
       floorIndex: 0,
       currentFloor: floors[0],
-      legendStart: (result.segments && result.segments[0] && result.segments[0].startLabel) || '',
+      legendStart: this.data.fromLabel,
       legendEnd: (result.segments || []).reduce((acc, seg) => (seg.endLabel ? seg.endLabel : acc), '')
     });
     this.draw();
@@ -158,6 +168,28 @@ Page({
     this.draw();
   },
 
+  // 底图按需加载：先画折线，图到了再重画一次，不阻塞首屏
+  ensureFloorImage(floor) {
+    this.floorImages = this.floorImages || {};
+    this.floorImgState = this.floorImgState || {};
+    if (this.floorImgState[floor] || !this.canvas || !this.canvas.createImage) {
+      return;
+    }
+    this.floorImgState[floor] = 'pending';
+    const img = this.canvas.createImage();
+    img.onload = () => {
+      this.floorImgState[floor] = 'ok';
+      this.floorImages[floor] = img;
+      if (this.data.currentFloor === floor) {
+        this.draw();
+      }
+    };
+    img.onerror = () => {
+      this.floorImgState[floor] = 'fail';
+    };
+    img.src = floorsData.FLOOR_IMG(floor);
+  },
+
   draw() {
     const ctx = this.canvasCtx;
     if (!ctx || this.data.state === 'missing' || this.data.state === 'error') {
@@ -165,10 +197,18 @@ Page({
     }
     const w = this.canvasWidth;
     const h = this.canvasHeight;
-    const layer = routeView.layerOf(this.route, this.data.currentFloor, w, h);
+    const floor = this.data.currentFloor;
+    const box = routeView.fitBox(floor, w, h);
+    const layer = routeView.layerOf(this.route, floor, w, h);
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#f5f6f8';
-    ctx.fillRect(0, 0, w, h);
+    const img = this.floorImages && this.floorImages[floor];
+    if (img) {
+      ctx.drawImage(img, box.offsetX, box.offsetY, box.width * box.scale, box.height * box.scale);
+    } else {
+      ctx.fillStyle = '#f5f6f8';
+      ctx.fillRect(0, 0, w, h);
+      this.ensureFloorImage(floor);
+    }
     if (layer.points.length < 2) {
       return;
     }

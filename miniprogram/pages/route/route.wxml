@@ -3,11 +3,11 @@
     <view class="name">{{course.name}}</view>
     <view class="row">
       <text class="label">教室</text>
-      <text class="value">{{course.roomRaw}}</text>
+      <text class="value">{{course.roomRaw || '未填写'}}</text>
     </view>
     <view class="row">
       <text class="label">楼层</text>
-      <text class="value">{{floor}} 楼</text>
+      <text class="value">{{floor ? floor + ' 楼' : '不在 E 栋'}}</text>
     </view>
     <view class="row">
       <text class="label">周次</text>
@@ -31,7 +31,7 @@
       </picker>
     </view>
 
-    <view wx:if="{{state === 'sample'}}" class="sample-tip">示例路线：由 Python 版算法离线算出，引擎接入后换成实时结果</view>
+    <view wx:if="{{state === 'sample'}}" class="sample-tip">示例路线：先用离线数据展示效果，实时路线接入后自动替换</view>
 
     <view wx:if="{{state === 'ready' || state === 'sample'}}" class="summary">{{summary}}</view>
 
@@ -53,6 +53,7 @@
         <text class="dot end"></text>
         <text class="legend-text">{{legendEnd || '终点'}}</text>
       </view>
+      <view class="canvas-note">路线按楼层图等比缩放绘制，换层不跑位</view>
     </view>
 
     <view wx:if="{{state === 'ready' || state === 'sample'}}" class="steps">

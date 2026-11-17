@@ -190,8 +190,7 @@
 
 .blk {
   position: absolute;
-  left: 4rpx;
-  right: 4rpx;
+  box-sizing: border-box;
   border-radius: 8rpx;
   padding: 6rpx 4rpx;
   overflow: hidden;
@@ -209,7 +208,53 @@
   display: block;
   margin-top: 4rpx;
   font-size: 18rpx;
-  opacity: 0.9;
+  line-height: 1.2;
+  opacity: 0.92;
+}
+
+.bteach {
+  display: block;
+  margin-top: 2rpx;
+  font-size: 16rpx;
+  line-height: 1.2;
+  opacity: 0.82;
+}
+
+/* 只占一行的矮块：课名和地点都要塞进去，压紧行高、超出打省略号 */
+.blk.compact {
+  padding: 2rpx 4rpx;
+}
+
+.blk.compact .bname {
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.blk.compact .broom {
+  margin-top: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 同格三四门课并排时，只留课名和地点，去掉教师行 */
+.blk.narrow {
+  padding: 4rpx 2rpx;
+}
+
+.blk.narrow .bname {
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.blk.narrow .broom {
+  font-size: 16rpx;
+}
+
+.blk.narrow .bteach {
+  display: none;
 }
 
 /* 单击课程弹出的底部详情面板 */

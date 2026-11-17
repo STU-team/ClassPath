@@ -8,14 +8,6 @@
     "pages/route/route",
     "pages/import/import"
   ],
-  "subPackages": [
-    {
-      "root": "pkgMap",
-      "pages": [
-        "pages/map/map"
-      ]
-    }
-  ],
   "window": {
     "backgroundTextStyle": "light",
     "navigationBarBackgroundColor": "#ffffff",

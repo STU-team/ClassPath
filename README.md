@@ -46,6 +46,7 @@ ClassPath/
 │   ├── data/rooms.js                   E 栋 226 个教室节点 id（由地图 JSON 生成）
 │   ├── data/floors.js                  各层图片像素尺寸与 1 楼北门/南门入口节点
 │   ├── data/sampleRoute.js             引擎接入前用的离线样例路线（Python 版算出，可删）
+│   ├── assets/floors/                  八张楼层底图 webp（宽 1240，合计约 217KB）
 │   ├── data/timetable.js               1-13 小节默认时间与种子学期开学日
 │   ├── utils/storage.js               本地存储统一入口（课表 / 设置 / 周次三组键，带版本号）
 │   ├── utils/schedule.js             课表查询与网格布局纯函数
@@ -53,7 +54,6 @@ ClassPath/
 │   ├── utils/timetable.js            作息时间与开学日期推周次
 │   ├── utils/engine.js                地图引擎适配层（转发 B 线 computeRoute，缺实现时降级）
 │   ├── utils/routeView.js             路线数据到画布的几何换算（按层取折线、等比适配画布）
-│   ├── assets/floors/                 楼层底图 webp（宽 1240，八张合计约 217KB）
 │   └── engine/                         地图引擎（B 线维护）
 │       ├── index.js                    引擎出口，导出 computeRoute
 │       ├── astar.js                    A* 寻路（含跨层电梯边）
@@ -141,7 +141,7 @@ node schedule/parse_schedule_xls.cjs <课表文件路径> schedule/courses_2026a
 - 课表只存在本地缓存，换手机或清缓存需重新导入
 - 仅覆盖 E 栋教学楼，不含其他楼栋与校园室外路径
 - OCR 自动识别未接入：依赖服务市场插件或认证主体，本轮只做识别结果的编辑确认页
-- 楼层图合计约 3MB，超出单包上限，发布前需压缩为 webp 并分包
+- 楼层图原图合计约 2.94MB，已压成宽 1240 的 webp（八张 217KB）随主包发布，当前主包约 1.2MB，未超 2MB 上限；B-8 若给更高清版本需重新核算包体
 - SheetJS 读取 `.xls`（BIFF 格式）已在 Node 环境验证通过，小程序端仍需在开发者工具内实测确认
 
 ## 相关文档

@@ -65,6 +65,61 @@
   border-radius: 16rpx;
 }
 
+/* 上传区：整块可点，虚线框示意“放文件的地方”，选过之后变实线并显示文件名 */
+.dropzone {
+  margin-top: 24rpx;
+  padding: 40rpx 32rpx 32rpx;
+  border: 2rpx dashed #b9c6e6;
+  border-radius: 20rpx;
+  background: #f7f9ff;
+  text-align: center;
+}
+
+.dropzone.picked {
+  border-style: solid;
+  border-color: var(--cp-brand);
+  background: #eef3ff;
+}
+
+.dz-icon {
+  width: 88rpx;
+  height: 88rpx;
+  margin: 0 auto 16rpx;
+  line-height: 88rpx;
+  font-size: 40rpx;
+  color: var(--cp-brand);
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 4rpx 12rpx rgba(47, 107, 255, 0.12);
+}
+
+.dz-title {
+  font-size: 30rpx;
+  color: var(--cp-text);
+}
+
+.dz-file {
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  color: var(--cp-brand);
+  word-break: break-all;
+}
+
+.dz-sub {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: var(--cp-text-weak);
+}
+
+.dz-tip {
+  margin-top: 20rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #e5eaf5;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: var(--cp-text-weak);
+}
+
 .file-card {
   margin-top: 24rpx;
   padding: 20rpx 24rpx;
@@ -112,32 +167,6 @@
   margin-left: 12rpx;
   font-size: 32rpx;
   color: var(--cp-text-weak);
-}
-
-.file-path {
-  display: flex;
-  align-items: flex-start;
-  padding-top: 12rpx;
-  border-top: 1rpx solid var(--cp-line);
-  font-size: 22rpx;
-}
-
-.path-label {
-  width: 120rpx;
-  flex-shrink: 0;
-  color: var(--cp-text-weak);
-}
-
-.path-value {
-  flex: 1;
-  color: var(--cp-text-weak);
-  word-break: break-all;
-}
-
-.copy {
-  margin-top: 8rpx;
-  font-size: 24rpx;
-  color: var(--cp-brand);
 }
 
 .steps {

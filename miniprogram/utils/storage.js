@@ -104,7 +104,29 @@ function write(key, data) {
 
 // 补齐缺失字段，防止旧数据少键时页面取到 undefined
 function mergeSettings(saved) {
-  return Object.assign(SPEC[KEYS.settings].fallback(), saved);
+  return repairSettings(Object.assign(SPEC[KEYS.settings].fallback(), saved));
+}
+
+// 早期设置页把选择器下标直接当数值存了（选「120」存成 4），
+// 读出来会把整张网格压成一条缝，这里统一按合法值修一遍
+function repairSettings(s) {
+  if (s.rowHeight < 48 || s.rowHeight > 200) {
+    const list = [72, 84, 96, 108, 120];
+    s.rowHeight = list[s.rowHeight] || 96;
+  }
+  // 圆角与字号同理：落库值只可能是 0/4/8/12/16 和 18/20/22，其他值当旧下标还原
+  const radiusList = [0, 4, 8, 12, 16];
+  if (radiusList.indexOf(s.radius) < 0) {
+    s.radius = radiusList[s.radius] !== undefined ? radiusList[s.radius] : 8;
+  }
+  const fontList = [18, 20, 22];
+  if (fontList.indexOf(s.fontSize) < 0) {
+    s.fontSize = fontList[s.fontSize] || 20;
+  }
+  if (s.periodsPerDay < 4 || s.periodsPerDay > 16) {
+    s.periodsPerDay = 13;
+  }
+  return s;
 }
 
 function getCourses() {
