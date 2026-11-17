@@ -1,0 +1,172 @@
+'use strict';
+
+/**
+ * B-3 验收：文案与 A 侧离线样例逐句对齐。
+ *
+ * 样例来自 miniprogram/data/sampleRoute.js（A 侧用 Python 版算法离线算出的
+ * 229 / 120 / 515 三条真实路线，入口均为 entrance_north）。
+ *
+ * 用法：
+ *   node engine/__tests__/parity_text.js <sampleRoute.js 路径>
+ *
+ * 对比项：floors、segments 的 type/floor/points/标签、steps。
+ *
+ * 已知且唯一的预期偏离：summary 与入口起点的首段文案。
+ * Python 的 add_key() 跳过 entrance，样例里的 summary 不含入口；
+ * JS 版把入口计入关键点。A 侧已在 issue #10 确认前保持现状。
+ * 该偏离只允许出现在以 entrance 开头的路线上。
+ */
+
+const fs = require('fs');
+const path = require('path');
+
+const { buildGraph } = require('../mapData');
+const { aStar } = require('../astar');
+const { createDescribe } = require('../describe');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const MAP_FILE = path.join(ROOT, 'backend', 'building_E_simplified_map.json');
+
+function loadSample(file) {
+  delete require.cache[require.resolve(path.resolve(file))];
+  return require(path.resolve(file));
+}
+
+function main() {
+  const sampleFile = process.argv[2];
+  if (!sampleFile) {
+    console.error('用法: node engine/__tests__/parity_text.js <sampleRoute.js>');
+    process.exit(2);
+  }
+
+  const data = JSON.parse(fs.readFileSync(MAP_FILE, 'utf8'));
+  const graph = buildGraph(data);
+  const describe = createDescribe(graph);
+  const sample = loadSample(sampleFile);
+
+  const failures = [];
+  const knownDiffs = [];
+  let checked = 0;
+
+  for (const roomId of Object.keys(sample)) {
+    const expected = sample[roomId];
+    if (!expected || expected.ok !== true) {
+      continue;
+    }
+    checked += 1;
+
+    const routePath = aStar(graph, 'entrance_north', roomId);
+    if (!routePath) {
+      failures.push(`${roomId}: A* 无解，样例却有结果`);
+      continue;
+    }
+
+    const readable = describe.buildReadableRoute(routePath);
+    const segments = describe.buildRouteSegments(routePath);
+    const floors = [];
+    for (const seg of segments) {
+      if (seg.type === 'walk' && !floors.includes(seg.floor)) {
+        floors.push(seg.floor);
+      }
+    }
+
+    // floors：按首次出现顺序，与样例逐项比对
+    if (JSON.stringify(floors) !== JSON.stringify(expected.floors)) {
+      failures.push(
+        `${roomId}: floors 不同 py=${JSON.stringify(expected.floors)} js=${JSON.stringify(floors)}`
+      );
+    }
+
+    // segments 结构
+    if (segments.length !== expected.segments.length) {
+      failures.push(
+        `${roomId}: segments 段数不同 py=${expected.segments.length} js=${segments.length}`
+      );
+    } else {
+      for (let i = 0; i < segments.length; i += 1) {
+        const exp = expected.segments[i];
+        const got = segments[i];
+        if (exp.type !== got.type) {
+          failures.push(`${roomId}: 第 ${i} 段 type 不同 py=${exp.type} js=${got.type}`);
+          continue;
+        }
+        if (exp.type === 'walk') {
+          if (exp.floor !== got.floor) {
+            failures.push(`${roomId}: 第 ${i} 段 floor 不同 py=${exp.floor} js=${got.floor}`);
+          }
+          const expPts = JSON.stringify((exp.points || []).map((p) => [p.x, p.y, p.nodeId]));
+          const gotPts = JSON.stringify(got.points.map((p) => [p.x, p.y, p.nodeId]));
+          if (expPts !== gotPts) {
+            failures.push(`${roomId}: 第 ${i} 段 points 不同`);
+          }
+          // 首段（入口出发）的 startLabel / text 属预期偏离，单独归类
+          const labelOk =
+            exp.startLabel === got.startLabel && exp.endLabel === got.endLabel;
+          const textOk = exp.text === got.text;
+          if (!labelOk || !textOk) {
+            if (i === 0) {
+              knownDiffs.push(`${roomId}: 首段入口文案（预期）py="${exp.text}" js="${got.text}"`);
+            } else {
+              failures.push(
+                `${roomId}: 第 ${i} 段文案不同\n  py=${exp.text}\n  js=${got.text}`
+              );
+            }
+          }
+        } else {
+          if (
+            exp.elevatorName !== got.elevatorName ||
+            exp.fromFloor !== got.fromFloor ||
+            exp.toFloor !== got.toFloor
+          ) {
+            failures.push(
+              `${roomId}: 第 ${i} 段电梯不同 py=${exp.elevatorName} ${exp.fromFloor}->${exp.toFloor} js=${got.elevatorName} ${got.fromFloor}->${got.toFloor}`
+            );
+          }
+        }
+      }
+    }
+
+    // steps：除首句入口措辞外应逐句一致
+    if (readable.steps.length !== expected.steps.length) {
+      failures.push(
+        `${roomId}: steps 条数不同 py=${expected.steps.length} js=${readable.steps.length}`
+      );
+    } else {
+      for (let i = 0; i < readable.steps.length; i += 1) {
+        if (readable.steps[i] !== expected.steps[i]) {
+          if (i === 0) {
+            knownDiffs.push(`${roomId}: 首句入口措辞（预期）py="${expected.steps[i]}" js="${readable.steps[i]}"`);
+          } else {
+            failures.push(
+              `${roomId}: 第 ${i} 句不同\n  py=${expected.steps[i]}\n  js=${readable.steps[i]}`
+            );
+          }
+        }
+      }
+    }
+
+    // summary：样例不含入口，JS 版含入口，属预期偏离
+    if (readable.summary !== expected.summary) {
+      knownDiffs.push(`${roomId}: summary（预期）py="${expected.summary}" js="${readable.summary}"`);
+    }
+  }
+
+  console.log(`对齐 ${checked} 条样例路线`);
+  if (knownDiffs.length > 0) {
+    console.log('\n已知偏离（入口文案，已在 issue #10 确认）：');
+    for (const d of knownDiffs) {
+      console.log(`  ${d}`);
+    }
+  }
+
+  if (failures.length > 0) {
+    console.error('\n不一致：');
+    for (const f of failures) {
+      console.error(`  ${f}`);
+    }
+    process.exit(1);
+  }
+  console.log('\n除入口文案外全部一致');
+}
+
+main();
