@@ -9,8 +9,7 @@ function segmentsOfFloor(route, floor) {
 }
 
 // 同层多段走廊按顺序首尾拼接成一条折线；重复的接点去掉一个
-function polylineOfFloor(route, floor) {
-  const segs = segmentsOfFloor(route, floor);
+function joinSegments(segs) {
   const points = [];
   segs.forEach((seg) => {
     (seg.points || []).forEach((pt, i) => {
@@ -22,6 +21,10 @@ function polylineOfFloor(route, floor) {
     });
   });
   return points;
+}
+
+function polylineOfFloor(route, floor) {
+  return joinSegments(segmentsOfFloor(route, floor));
 }
 
 // 像素坐标等比缩进画布：保持比例、居中留白
@@ -42,21 +45,29 @@ function fitPoints(points, floor, boxWidth, boxHeight) {
   }));
 }
 
+// 该层折线的起终点标签（跨层时首尾不是全局起终点，取本层段落自己的）
+function labelsOfFloor(route, floor) {
+  const segs = segmentsOfFloor(route, floor);
+  if (!segs.length) {
+    return { start: '', end: '' };
+  }
+  return {
+    start: segs[0].startLabel || '',
+    end: segs[segs.length - 1].endLabel || ''
+  };
+}
+
 // 一层的数据：折线 + 起点终点地标，页面直接拿去画
 function layerOf(route, floor, boxWidth, boxHeight) {
   const segs = segmentsOfFloor(route, floor);
-  const raw = polylineOfFloor(route, floor);
-  const points = fitPoints(raw, floor, boxWidth, boxHeight);
+  const points = fitPoints(joinSegments(segs), floor, boxWidth, boxHeight);
+  const labels = labelsOfFloor(route, floor);
   const marks = [];
-  if (segs.length) {
-    const first = segs[0];
-    const last = segs[segs.length - 1];
-    if (first.startLabel) {
-      marks.push({ kind: 'start', text: first.startLabel });
-    }
-    if (last.endLabel) {
-      marks.push({ kind: 'end', text: last.endLabel });
-    }
+  if (labels.start) {
+    marks.push({ kind: 'start', text: labels.start });
+  }
+  if (labels.end) {
+    marks.push({ kind: 'end', text: labels.end });
   }
   return {
     floor,
@@ -67,4 +78,4 @@ function layerOf(route, floor, boxWidth, boxHeight) {
   };
 }
 
-module.exports = { segmentsOfFloor, polylineOfFloor, fitBox, fitPoints, layerOf };
+module.exports = { segmentsOfFloor, polylineOfFloor, fitBox, fitPoints, labelsOfFloor, layerOf };
