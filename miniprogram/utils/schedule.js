@@ -80,6 +80,8 @@ function decorate(course) {
     // 不含 E 栋教室号的课（体育馆、操场等）直接显示原始场地名
     room: course.roomId ? 'E教' + course.roomId : place,
     roomId: course.roomId || '',
+    // 网格里窄块只放得下短标签：E 栋用教室号，其他场地用「B栋综合楼」这种前缀
+    roomShort: course.roomId ? course.roomId : (place.split('-')[0] || ''),
     block: course.block,
     blockLabel: BLOCK_LABEL[course.block - 1] || '',
     day: course.day,
