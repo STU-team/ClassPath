@@ -32,12 +32,6 @@
   font-size: 28rpx;
 }
 
-.room-wrap {
-  flex: 1;
-  display: flex;
-  align-items: center;
-}
-
 .hint-inline {
   margin-left: 12rpx;
   font-size: 24rpx;
@@ -84,7 +78,7 @@
   font-size: 28rpx;
   color: var(--cp-text);
   text-align: center;
- }
+}
 
 .search {
   margin-top: 16rpx;
