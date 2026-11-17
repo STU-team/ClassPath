@@ -1,0 +1,135 @@
+/**
+ * 本地存储统一入口。
+ * 三组键：cp.courses 课表、cp.settings 设置、cp.week 周次。
+ * 页面只通过这里读写，不直接调 wx.getStorageSync，以后换存储方式只改这一个文件。
+ *
+ * 落库格式统一为 { v: 版本号, d: 数据 }，数据外面套一层版本，方便识别旧数据。
+ */
+
+const VERSION = 1;
+
+const KEYS = {
+  courses: 'cp.courses',
+  settings: 'cp.settings',
+  week: 'cp.week'
+};
+
+const SPEC = {
+  [KEYS.courses]: {
+    version: VERSION,
+    fallback: () => [],
+    valid: (d) => Array.isArray(d)
+  },
+  [KEYS.settings]: {
+    version: VERSION,
+    fallback: () => ({ term: '', termStart: '', className: '', major: '' }),
+    valid: (d) => !!d && typeof d === 'object' && !Array.isArray(d)
+  },
+  [KEYS.week]: {
+    version: VERSION,
+    fallback: () => ({ now: 1 }),
+    valid: (d) => !!d && typeof d === 'object' && Number.isInteger(d.now) && d.now >= 1
+  }
+};
+
+// 读取：拿不到、格式不对、版本对不上，都退回落空值，绝不抛错
+function read(key) {
+  const spec = SPEC[key];
+  let raw;
+  try {
+    raw = wx.getStorageSync(key);
+  } catch (err) {
+    return spec.fallback();
+  }
+  if (!raw) {
+    return spec.fallback();
+  }
+
+  // 兼容两种形态：新格式的信封 { v, d }，以及早期直接平铺的数据（版本记 0）
+  let data;
+  let version;
+  if (typeof raw === 'object' && raw.v !== undefined && raw.d !== undefined) {
+    data = raw.d;
+    version = raw.v;
+  } else {
+    data = raw;
+    version = 0;
+  }
+
+  if (!spec.valid(data)) {
+    return spec.fallback();
+  }
+
+  // 旧版本但结构仍然合法：数据一条不丢，只把版本号补成新的
+  if (version !== spec.version) {
+    try {
+      wx.setStorageSync(key, { v: spec.version, d: data });
+    } catch (err) {
+      // 写回失败不影响本次读取，下次再补
+    }
+  }
+  return data;
+}
+
+// 写入：结构不合法的数据直接拒绝，避免把脏数据落库
+function write(key, data) {
+  const spec = SPEC[key];
+  if (!spec.valid(data)) {
+    return false;
+  }
+  try {
+    wx.setStorageSync(key, { v: spec.version, d: data });
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+// 补齐缺失字段，防止旧数据少键时页面取到 undefined
+function mergeSettings(saved) {
+  return Object.assign(SPEC[KEYS.settings].fallback(), saved);
+}
+
+function getCourses() {
+  return read(KEYS.courses);
+}
+
+function setCourses(list) {
+  return write(KEYS.courses, list);
+}
+
+function clearCourses() {
+  return write(KEYS.courses, []);
+}
+
+function getSettings() {
+  return mergeSettings(read(KEYS.settings));
+}
+
+function setSettings(patch) {
+  return write(KEYS.settings, Object.assign(getSettings(), patch || {}));
+}
+
+function getWeek() {
+  return read(KEYS.week);
+}
+
+function setWeek(now) {
+  const n = Number(now);
+  if (!Number.isInteger(n) || n < 1) {
+    return false;
+  }
+  return write(KEYS.week, { now: n });
+}
+
+module.exports = {
+  KEYS,
+  VERSION,
+  getCourses,
+  setCourses,
+  clearCourses,
+  getSettings,
+  setSettings,
+  getWeek,
+  setWeek
+};

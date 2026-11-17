@@ -1,10 +1,12 @@
+const storage = require('./utils/storage');
+
 App({
   globalData: {
-    // 当前学期第几周，A-2 存储层完成后从缓存恢复
+    // 当前学期第几周，启动时从缓存恢复，读写都走 utils/storage
     weekNow: 1
   },
 
   onLaunch() {
-    // A-2 接入 wx.getStorageSync('cp.week') 后在这里初始化
+    this.globalData.weekNow = storage.getWeek().now;
   }
 });
