@@ -113,10 +113,12 @@ Page({
 
     const list = this.list.slice();
     const index = list.findIndex((c) => c.id === item.id);
+    // 保留编辑时没有暴露出来的字段（备注、教室类型），别把用户在详情面板写的东西清掉
+    const merged = Object.assign({}, index >= 0 ? list[index] : {}, item);
     if (index >= 0) {
-      list[index] = item;
+      list[index] = merged;
     } else {
-      list.push(item);
+      list.push(merged);
     }
     if (!storage.setCourses(list)) {
       wx.showToast({ title: '保存失败，请重试', icon: 'none' });

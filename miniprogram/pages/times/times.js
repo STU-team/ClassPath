@@ -36,11 +36,12 @@ Page({
   changeMinutes(e) {
     const index = Number(e.detail.value);
     const minutes = Number(MINUTE_PICK[index]);
-    this.setData({
-      minuteIndex: index,
-      periodMinutes: minutes,
-      times: timetableUtil.applyFixed(this.data.times, minutes)
-    });
+    const patch = { minuteIndex: index, periodMinutes: minutes };
+    // 只有在「固定上课时长」打开时，改时长才顺延整张表
+    if (this.data.fixedDuration) {
+      patch.times = timetableUtil.applyFixed(this.data.times, minutes);
+    }
+    this.setData(patch);
   },
 
   // 固定时长模式下，改一节的时间会把后面的节次一并顺延

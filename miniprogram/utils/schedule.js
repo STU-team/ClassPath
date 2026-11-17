@@ -56,14 +56,12 @@ function decorate(course) {
     teacher: course.teacher,
     room: 'E教' + course.roomId,
     roomId: course.roomId,
-    floor: course.floor,
     block: course.block,
     blockLabel: BLOCK_LABEL[course.block - 1] || '',
-    sections: course.sections,
-    weeks: course.weeks,
+    day: course.day,
     weekStart: course.weekStart,
     weekEnd: course.weekEnd,
-    day: course.day,
+    note: course.note || '',
     color: colorOf(course.name)
   };
 }
@@ -196,37 +194,27 @@ function buildGrid(list, week, opts) {
   return { rows, cols };
 }
 
-// 整周视图：固定七行，没课的当天给空数组
-function buildWeekView(list, week) {
-  return DAY_LABEL.map((label, i) => ({
-    label,
-    day: i + 1,
-    courses: coursesOfDay(list, i + 1, week)
-  }));
-}
-
 // JS 的 getDay 把周日算作 0，课表里周日是 7
 function todayIndex(date) {
   const d = date.getDay();
   return d === 0 ? 7 : d;
 }
 
-function clampWeek(week) {
+function clampWeek(week, max) {
   const n = Number(week);
+  const upper = Number(max) > 0 ? Number(max) : WEEK_MAX;
   if (!Number.isInteger(n)) {
     return WEEK_MIN;
   }
-  return Math.min(WEEK_MAX, Math.max(WEEK_MIN, n));
+  return Math.min(upper, Math.max(WEEK_MIN, n));
 }
 
 module.exports = {
   DAY_LABEL,
   BLOCK_LABEL,
   BLOCK_ROWS,
-  COLORS,
   WEEK_MIN,
   WEEK_MAX,
-  activeInWeek,
   colorOf,
   decorate,
   parseSections,
@@ -236,7 +224,6 @@ module.exports = {
   weekTextOf,
   coursesOfDay,
   buildGrid,
-  buildWeekView,
   todayIndex,
   clampWeek
 };

@@ -18,8 +18,6 @@ Page({
     weekEmpty: true,
     usingSeed: false,
     canJumpToday: false,
-    weekMin: schedule.WEEK_MIN,
-    weekMax: schedule.WEEK_MAX,
     sheetVisible: false,
     sheet: null
   },
@@ -56,8 +54,7 @@ Page({
       fontSizeRoom: Math.max(16, fs - 2),
       // 行高压到 72 时，左侧三行小字放不下，只留节次和开始时间
       dense: (settings.rowHeight || 96) < 88,
-      gridHeight: (settings.periodsPerDay || this.times.length) * settings.rowHeight,
-      weekMax: settings.totalWeeks || schedule.WEEK_MAX
+      gridHeight: (settings.periodsPerDay || this.times.length) * settings.rowHeight
     });
     wx.setNavigationBarTitle({ title: settings.name || 'ClassPath' });
   },
@@ -96,7 +93,8 @@ Page({
   },
 
   changeWeek(e) {
-    const next = schedule.clampWeek(this.data.weekNow + Number(e.currentTarget.dataset.delta));
+    // 上限跟着「学期周数」走，不是写死的 20 周
+    const next = schedule.clampWeek(this.data.weekNow + Number(e.currentTarget.dataset.delta), this.settings.totalWeeks);
     if (next === this.data.weekNow) {
       return;
     }
