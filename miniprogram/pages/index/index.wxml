@@ -2,7 +2,5 @@
   <view class="empty">
     <view class="empty-title">还没有课表</view>
     <view class="empty-desc">导入课表后，点一门课就能看到从 1 楼入口到教室的路线</view>
-    <view class="empty-action">导入课表</view>
-    <view class="cp-hint">导入功能在 A-4 实现，这里先占位</view>
   </view>
 </view>

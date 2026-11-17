@@ -2,10 +2,7 @@
   <view class="cp-card">
     <view class="row">
       <text>当前周次</text>
-      <text class="cp-hint">A-2 完成后可调整</text>
+      <text class="cp-hint">—</text>
     </view>
-  </view>
-  <view class="cp-card note">
-    <view class="cp-hint">设置项占位：班级、学期、数据来源将在这里展示</view>
   </view>
 </view>

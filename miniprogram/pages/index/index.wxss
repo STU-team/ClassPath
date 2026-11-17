@@ -17,8 +17,3 @@
   color: var(--cp-text-weak);
   line-height: 1.7;
 }
-
-.empty-action {
-  margin-top: 56rpx;
-  color: var(--cp-brand);
-}

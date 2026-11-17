@@ -32,7 +32,12 @@ ClassPath/
 ├── schedule/
 │   ├── parse_schedule_xls.cjs          课表解析器（纯 JS，小程序端复用同一逻辑）
 │   └── courses_2026autumn.json         课表数据（由解析器生成）
-├── miniprogram/                        小程序工程（待建）
+├── miniprogram/                        小程序源码（app.json 在此，代码全部内嵌）
+│   ├── app.js / app.json / app.wxss    全局入口、页面注册、公共样式变量
+│   ├── pages/index                     课表首页
+│   ├── pages/settings                  设置页
+│   └── pkgMap/                         地图分包（楼层图与画布页面，B 线维护）
+├── project.config.json                 开发者工具项目配置（miniprogramRoot 指向 miniprogram/）
 ├── 分工.md                             开发任务拆分、对接约定与验收标准
 └── README.md                           本文件
 ```
@@ -70,10 +75,9 @@ ClassPath/
 
 ### 小程序（目标形态）
 
-1. 安装微信开发者工具，导入 `miniprogram/` 目录
+1. 安装微信开发者工具，「导入项目」选**仓库根目录**（`project.config.json` 在根，`miniprogramRoot` 已指向 `miniprogram/`，不要直接选 `miniprogram/`）
 2. AppID 可选"测试号"，无需注册即可在真机预览
-3. 项目设置中勾选"不校验合法域名"（本项目不发网络请求，仅避免误报）
-4. 编译后：导入课表 → 课表首页 → 点课程 → 查看从 1 楼入口到教室的路径
+3. 编译后：导入课表 → 课表首页 → 点课程 → 查看从 1 楼入口到教室的路径
 
 ### 网页版（历史形态，用于对照算法输出）
 
