@@ -218,6 +218,56 @@ check('全图是一个连通分量', () => {
   assert.strictEqual(seen.size, pos.size, `连通 ${seen.size}/${pos.size} 个节点，存在断裂`);
 });
 
+console.log('\n4.5 路径合理性');
+
+// 从每条边建索引，用于验证 A* 输出的相邻节点确实相连
+const edgeSet = new Set();
+for (const edge of allEdges) {
+  edgeSet.add(edge.node1 + '>' + edge.node2);
+  edgeSet.add(edge.node2 + '>' + edge.node1);
+}
+
+check('路径每一步都是图中的边', () => {
+  const samples = [
+    ['entrance_north', '515'],
+    ['entrance_south', '801'],
+    ['101', '806'],
+    ['229', '309'],
+  ];
+  for (const [s, e] of samples) {
+    const path = aStar(graph, s, e);
+    assert.ok(path, `${s} → ${e} 无解`);
+    for (let i = 0; i < path.length - 1; i++) {
+      const key = path[i] + '>' + path[i + 1];
+      assert.ok(edgeSet.has(key), `${s} → ${e} 的第 ${i} 步 ${path[i]} → ${path[i + 1]} 不是图中的边`);
+    }
+  }
+});
+
+check('路径不重复经过同一节点', () => {
+  for (const room of classrooms.slice(0, 30)) {
+    const path = aStar(graph, 'entrance_north', room.id);
+    assert.ok(path, `${room.id} 无解`);
+    assert.strictEqual(new Set(path).size, path.length, `${room.id} 的路径有重复节点`);
+  }
+});
+
+check('路径首尾与请求一致', () => {
+  for (const room of classrooms.slice(0, 20)) {
+    const path = aStar(graph, 'entrance_south', room.id);
+    assert.ok(path);
+    assert.strictEqual(path[0], 'entrance_south');
+    assert.strictEqual(path[path.length - 1], room.id);
+  }
+});
+
+check('起点=终点时返回单点路径', () => {
+  for (const room of classrooms.slice(0, 5)) {
+    const path = aStar(graph, room.id, room.id);
+    assert.deepStrictEqual(path, [room.id]);
+  }
+});
+
 console.log(`\n通过 ${passed} 项`);
 if (failures.length > 0) {
   console.error(`失败 ${failures.length} 项：`);
