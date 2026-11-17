@@ -66,7 +66,31 @@ function createDescribe(graph) {
     return isElevator(a) && isElevator(b) && getFloor(a) !== getFloor(b);
   }
 
-  return { getFloor, isElevator, isClassroom, isEntrance, isVerticalMove };
+  /**
+   * 对应 app.py:elevator_name()。
+   * 前缀决定南北，后缀决定左右；带 withFloor 时把楼层拼在最前面。
+   * 注意拼接顺序是"楼层 + 南北 + 左右 + 电梯"，例如"3楼北侧右电梯"。
+   */
+  function elevatorName(nodeId, withFloor = false) {
+    const side = nodeId.startsWith('North_')
+      ? '北侧'
+      : nodeId.startsWith('South_')
+        ? '南侧'
+        : '';
+    const lr = nodeId.endsWith('_left') ? '左' : nodeId.endsWith('_right') ? '右' : '';
+    const floor = getFloor(nodeId);
+    const floorText = withFloor && floor ? `${floor}楼` : '';
+    return `${floorText}${side}${lr}电梯`;
+  }
+
+  return {
+    getFloor,
+    isElevator,
+    isClassroom,
+    isEntrance,
+    isVerticalMove,
+    elevatorName,
+  };
 }
 
 module.exports = { createDescribe };
