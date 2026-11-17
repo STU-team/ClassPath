@@ -8,13 +8,9 @@
       <text class="label">教师</text>
       <input class="input" value="{{teacher}}" placeholder="可不填" data-field="teacher" bindinput="onInput" />
     </view>
-    <view class="row">
+    <view class="row" bindtap="openRoomPicker">
       <text class="label">教室</text>
-      <view class="room-wrap">
-        <text class="room-prefix">E教</text>
-        <input class="input room-input" value="{{room}}" type="number" maxlength="3" placeholder="229" data-field="room" bindinput="onInput" />
-        <text class="cp-hint">{{floorHint}}</text>
-      </view>
+      <view class="value link">{{room ? 'E教' + room : '点这里选教室'}}<text wx:if="{{floorHint}}" class="hint-inline">{{floorHint}}</text></view>
     </view>
   </view>
 
@@ -48,5 +44,32 @@
   <view class="actions">
     <button class="btn primary" bindtap="save">保存</button>
     <button wx:if="{{!isNew}}" class="btn danger" bindtap="remove">删除</button>
+  </view>
+
+  <view wx:if="{{roomPickerVisible}}" class="mask" bindtap="closeRoomPicker"></view>
+  <view wx:if="{{roomPickerVisible}}" class="sheet" catchtap="noop">
+    <view class="handle"></view>
+    <view class="sheet-title">选教室（E 栋 {{roomList.length}} 间可选）</view>
+
+    <view class="search">
+      <input class="search-input" value="{{roomSearch}}" placeholder="输入教室号过滤，如 20" type="number" maxlength="3" bindinput="onRoomSearch" />
+    </view>
+
+    <picker wx:if="{{!roomSearch}}" class="picker-floor" range="{{floorPick}}" value="{{floorPickIndex}}" bindchange="onPickFloor">
+      <view class="floor-value">{{floorPick[floorPickIndex]}} · 点击换楼层</view>
+    </picker>
+
+    <scroll-view class="room-scroll" scroll-y>
+      <view class="room-grid">
+        <view
+          wx:for="{{roomList}}"
+          wx:key="index"
+          class="room-cell {{item === room ? 'on' : ''}}"
+          data-id="{{item}}"
+          bindtap="onChooseRoom"
+        >{{item}}</view>
+      </view>
+      <view wx:if="{{!roomList.length}}" class="cp-hint empty">没有匹配的教室</view>
+    </scroll-view>
   </view>
 </view>
