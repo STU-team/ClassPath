@@ -24,8 +24,8 @@ const { buildGraph } = require('../mapData');
 const { aStar } = require('../astar');
 const { createDescribe } = require('../describe');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const MAP_FILE = path.join(ROOT, 'backend', 'building_E_simplified_map.json');
+const ROOT = path.resolve(__dirname, '..', '..', '..');
+const MAP_FILE = path.join(ROOT, 'miniprogram', 'engine', 'data', 'map.js');
 
 function loadSample(file) {
   delete require.cache[require.resolve(path.resolve(file))];
@@ -39,7 +39,7 @@ function main() {
     process.exit(2);
   }
 
-  const data = JSON.parse(fs.readFileSync(MAP_FILE, 'utf8'));
+  const data = require(MAP_FILE);
   const graph = buildGraph(data);
   const describe = createDescribe(graph);
   const sample = loadSample(sampleFile);
