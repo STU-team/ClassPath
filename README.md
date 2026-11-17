@@ -54,7 +54,7 @@ ClassPath/
 │   ├── utils/timetable.js            作息时间与开学日期推周次
 │   ├── utils/engine.js                地图引擎适配层（转发 B 线 computeRoute，缺实现时降级）
 │   ├── utils/routeView.js             路线数据到画布的几何换算（按层取折线、等比适配画布）
-│   └── pkgMap/                         地图分包（楼层图与画布页面，B 线维护）
+│   └── assets/floors/                  八张楼层底图 webp（宽 1240，合计约 217KB，随主包发布）
 ├── project.config.json                 开发者工具项目配置（miniprogramRoot 指向 miniprogram/）
 ├── docs/
 │   ├── 接口契约.md                     A/B 双方共同约定的函数名、字段名、常量与坐标口径
@@ -134,7 +134,7 @@ node schedule/parse_schedule_xls.cjs <课表文件路径> schedule/courses_2026a
 - 课表只存在本地缓存，换手机或清缓存需重新导入
 - 仅覆盖 E 栋教学楼，不含其他楼栋与校园室外路径
 - OCR 自动识别未接入：依赖服务市场插件或认证主体，本轮只做识别结果的编辑确认页
-- 楼层图合计约 3MB，超出单包上限，发布前需压缩为 webp 并分包
+- 楼层图原图合计约 2.94MB，已压成宽 1240 的 webp（八张 217KB）随主包发布，当前主包约 1.2MB，未超 2MB 上限；B-8 若给更高清版本需重新核算包体
 - SheetJS 读取 `.xls`（BIFF 格式）已在 Node 环境验证通过，小程序端仍需在开发者工具内实测确认
 
 ## 相关文档

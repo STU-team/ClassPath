@@ -22,5 +22,6 @@
     "include": []
   },
   "appid": "wx778949bc7feafebd",
-  "editorSetting": {}
+  "editorSetting": {},
+  "libVersion": "3.8.12"
 }

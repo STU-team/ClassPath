@@ -46,6 +46,6 @@
 3. B 交压缩楼层图 → A 画布贴底图，再验一次 1 楼与多层路线
 4. 两侧都完成后开 C-2 联调真机
 
-## 待确认：pkgMap 分包占位页
+## 关于分包
 
-miniprogram/pkgMap/pages/map/ 目前只有占位页（一行文字），是早期脚手架带进来的。若 B 线的地图页确实要做成分包，请在这个占位页上填内容；若不做分包，回复一声就删掉分包声明和这个目录，避免多余文件。
+早期脚手架带进来的 `miniprogram/pkgMap/` 占位页已删除，`app.json` 里的 subPackages 声明一并去掉：楼层图压到 217KB 后主包约 1.2MB，不需要分包。B 线的引擎与地图数据按契约放 `miniprogram/engine/`，`utils/engine.js` 已经按这个路径 require。若后续包体超限需要分包，A 侧再加 `app.json` 的 subPackages 并把 `engine/`、`assets/floors/` 迁进去。
