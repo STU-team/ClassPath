@@ -83,6 +83,7 @@ Page({
         self.canvasCtx = self.canvas.getContext('2d');
         self.canvasCtx.scale(dpr, dpr);
         self.draw();
+        self.startAnimation();
       });
   },
 
@@ -96,8 +97,9 @@ Page({
     this.route = result.ok ? result : null;
 
     if (!result.ok) {
+      this.stopAnimation();
       this.setData({
-        state: result.code === 'ENGINE_MISSING' ? 'missing' : 'error',
+        state: 'error',
         tip: result.message || '没有算出路线',
         summary: '',
         steps: [],
@@ -124,6 +126,7 @@ Page({
       legendEnd: labels.end
     });
     this.draw();
+    this.startAnimation();
   },
 
   onPickEntrance(e) {
@@ -140,6 +143,8 @@ Page({
     if (idx === this.data.floorIndex) {
       return;
     }
+    // 切层时先停动画，避免旧楼层的光点残留在新楼层上
+    this.stopAnimation();
     const floor = this.data.floors[idx];
     const labels = routeView.labelsOfFloor(this.route, floor);
     this.setData({
@@ -149,6 +154,25 @@ Page({
       legendEnd: labels.end
     });
     this.draw();
+    this.startAnimation();
+  },
+
+  onShow() {
+    if (this.data.state === 'ready') {
+      this.startAnimation();
+    }
+  },
+
+  onHide() {
+    this.stopAnimation();
+  },
+
+  onUnload() {
+    this.stopAnimation();
+    this.floorImages = null;
+    this.floorImgState = null;
+    this.canvasCtx = null;
+    this.canvas = null;
   },
 
   // 底图按需加载：先画折线，图到了再重画一次，不阻塞首屏
@@ -173,7 +197,7 @@ Page({
     img.src = floorsData.FLOOR_IMG(floor);
   },
 
-  draw() {
+  draw(progress) {
     const ctx = this.canvasCtx;
     if (!ctx || this.data.state !== 'ready') {
       return;
@@ -195,6 +219,9 @@ Page({
     if (layer.points.length < 2) {
       return;
     }
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     ctx.beginPath();
     ctx.strokeStyle = '#2f6bff';
     ctx.lineWidth = 4;
@@ -220,6 +247,26 @@ Page({
       dot(layer.end, '#e2574c');
     }
 
+    // 行进光点：只在动画运行时画，静止时不留残影
+    if (typeof progress === 'number') {
+      const moving = routeView.pointOnPath(layer.points, progress);
+      if (moving) {
+        ctx.save();
+        ctx.shadowColor = '#ffffff';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(moving.x, moving.y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff7cc';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.arc(moving.x, moving.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#ff9c22';
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
     ctx.fillStyle = '#1f2329';
     ctx.font = '12px sans-serif';
     const label = (pt, text, align) => {
@@ -235,5 +282,30 @@ Page({
     if (layer.end) {
       label(layer.end, layer.marks[layer.marks.length - 1] ? layer.marks[layer.marks.length - 1].text : '', 'right');
     }
+  },
+
+  // 光点沿折线匀速走一遍，到终点后从头开始
+  startAnimation() {
+    this.stopAnimation();
+    if (!this.canvas || this.data.state !== 'ready') {
+      return;
+    }
+    const self = this;
+    const duration = 2300;
+    const startedAt = Date.now();
+    const tick = () => {
+      const elapsed = Date.now() - startedAt;
+      const progress = (elapsed % duration) / duration;
+      self.draw(progress);
+      self.animId = self.canvas.requestAnimationFrame(tick);
+    };
+    this.animId = this.canvas.requestAnimationFrame(tick);
+  },
+
+  stopAnimation() {
+    if (this.animId && this.canvas && this.canvas.cancelAnimationFrame) {
+      this.canvas.cancelAnimationFrame(this.animId);
+    }
+    this.animId = null;
   }
 });

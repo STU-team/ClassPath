@@ -3,12 +3,11 @@
 /**
  * B-3 验收：文案与 A 侧离线样例逐句对齐。
  *
- * 样例来自 A 侧原先的离线样例（Python 版算法算出的 229 / 120 / 515 三条路线，
- * 入口均为 entrance_north）。该文件在引擎接入后已删，需要重跑时先用 Python 版
- * 导出同结构 JSON 再传进来。
+ * 样例来自 fixtures_python_routes.js（Python 版算法离线算出的
+ * 229 / 120 / 515 三条真实路线，入口均为 entrance_north）。
  *
  * 用法：
- *   node tests/engine/parity_text.js <样例 JSON 路径>
+ *   node tests/engine/parity_text.js [夹具路径]
  *
  * 对比项：floors、segments 的 type/floor/points/标签、steps。
  *
@@ -34,9 +33,9 @@ function loadSample(file) {
 }
 
 function main() {
-  const sampleFile = process.argv[2];
+  const sampleFile = process.argv[2] || path.join(__dirname, 'fixtures_python_routes.js');
   if (!sampleFile) {
-    console.error('用法: node tests/engine/parity_text.js <sampleRoute.js>');
+    console.error('用法: node tests/engine/parity_text.js [夹具路径]');
     process.exit(2);
   }
 

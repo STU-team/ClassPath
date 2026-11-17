@@ -78,4 +78,54 @@ function layerOf(route, floor, boxWidth, boxHeight) {
   };
 }
 
-module.exports = { segmentsOfFloor, polylineOfFloor, fitBox, fitPoints, labelsOfFloor, layerOf };
+// 折线总长与各段长度，供光点定位复用（避免每帧重算）
+function segmentLengths(points) {
+  const lengths = [];
+  let total = 0;
+  for (let i = 0; i < points.length - 1; i++) {
+    const dx = points[i + 1].x - points[i].x;
+    const dy = points[i + 1].y - points[i].y;
+    const len = Math.sqrt(dx * dx + dy * dy);
+    lengths.push(len);
+    total += len;
+  }
+  return { lengths, total };
+}
+
+// 按进度取折线上的一点，移植自网页版 getPointOnPath，行为保持一致
+function pointOnPath(points, progress) {
+  if (!points || points.length === 0) {
+    return null;
+  }
+  if (points.length === 1) {
+    return { x: points[0].x, y: points[0].y };
+  }
+  const { lengths, total } = segmentLengths(points);
+  if (total === 0) {
+    return { x: points[0].x, y: points[0].y };
+  }
+  let target = total * progress;
+  for (let i = 0; i < lengths.length; i++) {
+    if (target <= lengths[i]) {
+      const ratio = lengths[i] === 0 ? 0 : target / lengths[i];
+      return {
+        x: points[i].x + (points[i + 1].x - points[i].x) * ratio,
+        y: points[i].y + (points[i + 1].y - points[i].y) * ratio
+      };
+    }
+    target -= lengths[i];
+  }
+  const last = points[points.length - 1];
+  return { x: last.x, y: last.y };
+}
+
+module.exports = {
+  segmentsOfFloor,
+  polylineOfFloor,
+  fitBox,
+  fitPoints,
+  labelsOfFloor,
+  layerOf,
+  segmentLengths,
+  pointOnPath
+};
