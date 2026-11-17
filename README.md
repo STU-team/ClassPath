@@ -45,6 +45,7 @@ ClassPath/
 │   ├── data/courses.js                 内置课表种子（由 schedule/ 下的 JSON 生成）
 │   ├── data/rooms.js                   E 栋 226 个教室节点 id（由地图 JSON 生成）
 │   ├── data/floors.js                  各层图片像素尺寸与 1 楼北门/南门入口节点
+│   ├── data/sampleRoute.js             引擎接入前用的离线样例路线（Python 版算出，可删）
 │   ├── data/timetable.js               1-13 小节默认时间与种子学期开学日
 │   ├── utils/storage.js               本地存储统一入口（课表 / 设置 / 周次三组键，带版本号）
 │   ├── utils/schedule.js             课表查询与网格布局纯函数
@@ -55,7 +56,8 @@ ClassPath/
 │   └── pkgMap/                         地图分包（楼层图与画布页面，B 线维护）
 ├── project.config.json                 开发者工具项目配置（miniprogramRoot 指向 miniprogram/）
 ├── docs/
-│   └── 路线引擎契约.md                 A/B 两侧的 computeRoute 契约、坐标口径与验收清单
+│   ├── 接口契约.md                     A/B 双方共同约定的函数名、字段名、常量与坐标口径
+│   └── 与B对接清单.md                  B 要交付什么、A 要配合什么、当前阻塞在哪
 ├── 分工.md                             开发任务拆分、对接约定与验收标准
 └── README.md                           本文件
 ```

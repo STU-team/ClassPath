@@ -4,6 +4,7 @@ const timetableUtil = require('../../utils/timetable');
 const engine = require('../../utils/engine');
 const routeView = require('../../utils/routeView');
 const floorsData = require('../../data/floors');
+const sampleRoute = require('../../data/sampleRoute');
 const seed = require('../../data/courses');
 
 const ENTRANCE_PICK = [
@@ -83,6 +84,29 @@ Page({
       return;
     }
     const result = engine.computeRoute({ roomId: course.roomId, from: this.data.fromId });
+
+    // 引擎还没接上时，用 Python 版离线算出的样例路线把画布先跑起来，页面上明确标注是示例
+    if (!result.ok && result.code === 'ENGINE_MISSING') {
+      const sample = sampleRoute[course.roomId];
+      if (sample) {
+        this.route = sample;
+        const floors = sample.floors.slice();
+        this.setData({
+          state: 'sample',
+          tip: result.message,
+          summary: sample.summary,
+          steps: sample.steps,
+          floors,
+          floorIndex: 0,
+          currentFloor: floors[0],
+          legendStart: (sample.segments[0] || {}).startLabel || '',
+          legendEnd: sample.segments.reduce((acc, seg) => (seg.endLabel ? seg.endLabel : acc), '')
+        });
+        this.draw();
+        return;
+      }
+    }
+
     this.route = result.ok ? result : null;
 
     if (!result.ok) {
@@ -136,7 +160,7 @@ Page({
 
   draw() {
     const ctx = this.canvasCtx;
-    if (!ctx || this.data.state !== 'ready') {
+    if (!ctx || this.data.state === 'missing' || this.data.state === 'error') {
       return;
     }
     const w = this.canvasWidth;

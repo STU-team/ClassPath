@@ -1,0 +1,43 @@
+# 与 B 线对接清单
+
+只列「A 需要 B 给什么、B 需要 A 配合什么、各自卡在哪」。命名规则本身在 `docs/接口契约.md`。
+
+## 一、B 要交给 A 的东西
+
+| 序号 | 交付物 | 位置 | 现状 | A 侧等着它做什么 |
+| --- | --- | --- | --- | --- |
+| 1 | `computeRoute(params)` 实现 | `miniprogram/engine/index.js` | 未提供，`mapPath` 目前只有 `engine/astar.js`、`heap.js`、`mapData.js`（B-2） | 路线页拿到真实路线；现在靠 `data/sampleRoute.js` 的离线样例撑着 |
+| 2 | 引擎自带的地图数据 | `miniprogram/engine/` 或 `pkgMap/` | 未提供 | 真机上没有 `backend/` 目录，数据必须进包 |
+| 3 | 压缩后的楼层图 | `pkgMap/assets/floor_1..8.png` | 未提供，原图合计 3.07MB 超主包上限 | 折线底下贴图；画布换算已按像素坐标预留，图到位直接贴 |
+| 4 | 入口节点定义 | 已提供（B-1，`832bfad`） | `entrance_north`(1089,280)、`entrance_south`(1255,1718) | 路线页「从哪里出发」两个选项已经接上 |
+
+## 二、A 已经给 B 准备好的东西
+
+| 项 | 位置 | 说明 |
+| --- | --- | --- |
+| 课程对象 | `miniprogram/data/courses.js`、`utils/storage.js` 的 `cp.courses` | `roomId` 就是地图教室节点 id，B 直接当目标节点用 |
+| 教室清单 | `miniprogram/data/rooms.js`（226 个 id，`schedule/gen_rooms.cjs` 可重跑） | 想批量跑可达性测试时直接拿这份清单遍历 |
+| 页面消费契约 | `utils/engine.js`（适配层）、`utils/routeView.js`（几何换算） | B 只要按契约返回对象，A 侧不用改代码 |
+| 离线样例路线 | `miniprogram/data/sampleRoute.js` | 用 Python 版算法算出的 229 / 120 / 515 三条真实路线，可作为 B 实现 JS 版时的对照校验样本 |
+
+## 三、需要 B 明确回复的三件事
+
+1. `computeRoute` 是否就叫这个名字、参数是否 `{roomId, from}`（对应契约第一节）
+2. 引擎代码放 `miniprogram/engine/` 是否符合她的计划；若她打算放 `pkgMap/` 子包里，请说明，A 改 `utils/engine.js` 的 require 路径
+3. 楼层图压缩方案与预计体积；A 侧画布不依赖图也能跑，但要真机看到底图必须等这批图
+
+## 四、当前阻塞与可并行的事
+
+| 事项 | 是否需要等 B | 说明 |
+| --- | --- | --- |
+| 路线页页面、楼层条、画布、步骤列表、入口切换 | 不用等 | 已完成，引擎缺失时用样例数据渲染并标注「示例路线」 |
+| 真机上看到真实折线 | 要等（交付物 1） | 拿到 `computeRoute` 后把样例分支删掉即可 |
+| 真机上看到楼层底图 | 要等（交付物 3） | 画布底层贴图，几何逻辑不改 |
+| 课表侧的周次过滤、导入、编辑 | 不用等 | 已合并进 `main` |
+
+## 五、时间顺序建议
+
+1. B 先回上面三件事（命名、目录、图方案），A 按回复微调 `utils/engine.js` 的入口路径
+2. B 交 `computeRoute` 与自带数据 → A 真机复跑一遍路线页，确认折线、步骤、楼层顺序
+3. B 交压缩楼层图 → A 画布贴底图，再验一次 1 楼与多层路线
+4. 两侧都完成后开 C-2 联调真机

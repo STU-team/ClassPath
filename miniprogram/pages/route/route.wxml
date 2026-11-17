@@ -31,9 +31,11 @@
       </picker>
     </view>
 
-    <view wx:if="{{state === 'ready'}}" class="summary">{{summary}}</view>
+    <view wx:if="{{state === 'sample'}}" class="sample-tip">示例路线：由 Python 版算法离线算出，引擎接入后换成实时结果</view>
 
-    <view wx:if="{{state === 'ready'}}" class="floors">
+    <view wx:if="{{state === 'ready' || state === 'sample'}}" class="summary">{{summary}}</view>
+
+    <view wx:if="{{state === 'ready' || state === 'sample'}}" class="floors">
       <view
         wx:for="{{floors}}"
         wx:key="index"
@@ -43,7 +45,7 @@
       >{{item}} 楼</view>
     </view>
 
-    <view wx:if="{{state === 'ready'}}" class="canvas-wrap">
+    <view wx:if="{{state === 'ready' || state === 'sample'}}" class="canvas-wrap">
       <canvas type="2d" id="route-canvas" class="route-canvas"></canvas>
       <view class="legend">
         <text class="dot start"></text>
@@ -53,7 +55,7 @@
       </view>
     </view>
 
-    <view wx:if="{{state === 'ready'}}" class="steps">
+    <view wx:if="{{state === 'ready' || state === 'sample'}}" class="steps">
       <view wx:for="{{steps}}" wx:key="index" class="step-row">
         <text class="step-no">{{index + 1}}</text>
         <text class="step-text">{{item}}</text>
