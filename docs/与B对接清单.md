@@ -24,6 +24,8 @@
 
 （已开 issue #10 挂这三条，等 B 侧回复）
 
+另记一条实现细节：Python 版 `node_name` 不认识 `entrance_north` / `entrance_south`，会把它们说成「1楼走廊」，导致步骤第一句是「从1楼走廊出发」。A 侧样板数据里已手工改口，JS 版引擎请在 `node_name` 里给这两个节点命名，否则真实接入后文案又会退回去。
+
 1. `computeRoute` 是否就叫这个名字、参数是否 `{roomId, from}`（对应契约第一节）
 2. 引擎代码放 `miniprogram/engine/` 是否符合她的计划；若她打算放 `pkgMap/` 子包里，请说明，A 改 `utils/engine.js` 的 require 路径
 3. 楼层图压缩方案与预计体积；A 侧画布不依赖图也能跑，但要真机看到底图必须等这批图

@@ -99,7 +99,7 @@ Page({
           floors,
           floorIndex: 0,
           currentFloor: floors[0],
-          legendStart: (sample.segments[0] || {}).startLabel || '',
+          legendStart: this.data.fromLabel,
           legendEnd: sample.segments.reduce((acc, seg) => (seg.endLabel ? seg.endLabel : acc), '')
         });
         this.draw();
@@ -133,7 +133,7 @@ Page({
       floors,
       floorIndex: 0,
       currentFloor: floors[0],
-      legendStart: (result.segments && result.segments[0] && result.segments[0].startLabel) || '',
+      legendStart: this.data.fromLabel,
       legendEnd: (result.segments || []).reduce((acc, seg) => (seg.endLabel ? seg.endLabel : acc), '')
     });
     this.draw();

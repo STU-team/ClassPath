@@ -120,6 +120,12 @@
   margin-right: 8rpx;
 }
 
+.canvas-note {
+  padding: 8rpx 0 4rpx;
+  font-size: 22rpx;
+  color: var(--cp-text-weak);
+}
+
 .steps {
   padding-top: 8rpx;
 }
