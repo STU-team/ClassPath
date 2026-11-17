@@ -1,7 +1,11 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/settings/settings"
+    "pages/settings/settings",
+    "pages/edit/edit",
+    "pages/times/times",
+    "pages/courses/courses",
+    "pages/route/route"
   ],
   "subPackages": [
     {

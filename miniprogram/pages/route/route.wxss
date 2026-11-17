@@ -1,0 +1,55 @@
+.page {
+  min-height: 100vh;
+  padding: var(--cp-gap);
+  box-sizing: border-box;
+}
+
+.cp-card {
+  padding: 0 var(--cp-gap);
+  margin-bottom: var(--cp-gap);
+}
+
+.name {
+  padding: 28rpx 0;
+  font-size: 34rpx;
+  font-weight: 600;
+  border-bottom: 1rpx solid var(--cp-line);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88rpx;
+  border-bottom: 1rpx solid var(--cp-line);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.label {
+  font-size: 26rpx;
+  color: var(--cp-text-weak);
+}
+
+.value {
+  font-size: 28rpx;
+}
+
+.map-placeholder {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 420rpx;
+  padding: var(--cp-gap);
+  background: var(--cp-card);
+  border-radius: var(--cp-radius);
+  border: 1rpx dashed var(--cp-line);
+}
+
+.ph-title {
+  margin-bottom: 12rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+}

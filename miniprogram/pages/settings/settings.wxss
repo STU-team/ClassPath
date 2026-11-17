@@ -1,14 +1,58 @@
 .page {
-  padding: var(--cp-gap);
+  min-height: 100vh;
+  padding: 0 var(--cp-gap) var(--cp-gap);
+  box-sizing: border-box;
+}
+
+.group-title {
+  padding: 28rpx 8rpx 12rpx;
+  font-size: 24rpx;
+  color: var(--cp-text-weak);
+}
+
+.cp-card {
+  padding: 0 var(--cp-gap);
 }
 
 .row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16rpx 0;
+  min-height: 96rpx;
+  border-bottom: 1rpx solid var(--cp-line);
 }
 
-.divider {
-  border-top: 1rpx solid var(--cp-line);
+.row:last-child {
+  border-bottom: none;
+}
+
+.label {
+  flex-shrink: 0;
+  font-size: 28rpx;
+  color: var(--cp-text);
+}
+
+.value {
+  font-size: 28rpx;
+  color: var(--cp-text-weak);
+}
+
+.value.link {
+  color: var(--cp-brand);
+}
+
+.picker {
+  flex: 1;
+  text-align: right;
+}
+
+.input {
+  flex: 1;
+  text-align: right;
+  font-size: 28rpx;
+}
+
+.foot {
+  padding: 32rpx 8rpx;
+  text-align: center;
 }

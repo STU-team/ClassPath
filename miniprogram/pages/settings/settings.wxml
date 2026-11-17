@@ -1,12 +1,83 @@
 <view class="page">
+  <view class="group-title">课表</view>
   <view class="cp-card">
     <view class="row">
-      <text>当前周次</text>
-      <text class="cp-hint">{{weekNow}}</text>
+      <text class="label">课表名称</text>
+      <input class="input" value="{{name}}" placeholder="我的课表" bindblur="saveName" />
     </view>
-    <view class="row divider">
-      <text>课程条数</text>
-      <text class="cp-hint">{{courseCount}}</text>
+    <view class="row">
+      <text class="label">开学时间</text>
+      <picker class="picker" mode="date" value="{{termStart}}" bindchange="changeTermStart">
+        <view class="value">{{termStart || '未设置'}}</view>
+      </picker>
+    </view>
+    <view class="row">
+      <text class="label">每周起始日</text>
+      <picker class="picker" range="{{firstDayPick}}" value="{{firstDayIndex}}" bindchange="changeFirstDay">
+        <view class="value">{{firstDayPick[firstDayIndex]}}</view>
+      </picker>
+    </view>
+    <view class="row">
+      <text class="label">当前周</text>
+      <picker class="picker" range="{{weekPick}}" value="{{weekIndex}}" bindchange="changeWeek">
+        <view class="value">第 {{weekNow}} 周</view>
+      </picker>
+    </view>
+    <view class="row">
+      <text class="label">学期周数</text>
+      <picker class="picker" range="{{totalWeekPick}}" value="{{totalWeekIndex}}" bindchange="changeTotalWeeks">
+        <view class="value">{{totalWeekIndex + 1}} 周</view>
+      </picker>
     </view>
   </view>
+
+  <view class="group-title">课表数据</view>
+  <view class="cp-card">
+    <view class="row" bindtap="goTimes">
+      <text class="label">上课时间</text>
+      <text class="value link">{{periodIndex + 1}} 节 · 点击修改</text>
+    </view>
+    <view class="row">
+      <text class="label">一天课程节数</text>
+      <picker class="picker" range="{{periodPick}}" value="{{periodIndex}}" bindchange="changePeriods">
+        <view class="value">{{periodPick[periodIndex]}}</view>
+      </picker>
+    </view>
+    <view class="row" bindtap="goCourses">
+      <text class="label">管理已添加课程</text>
+      <text class="value link">{{courseCount}} 门</text>
+    </view>
+  </view>
+
+  <view class="group-title">课表外观</view>
+  <view class="cp-card">
+    <view class="row">
+      <text class="label">显示周六</text>
+      <switch checked="{{showSaturday}}" color="#2f6fed" bindchange="toggleSaturday" />
+    </view>
+    <view class="row">
+      <text class="label">显示周日</text>
+      <switch checked="{{showSunday}}" color="#2f6fed" bindchange="toggleSunday" />
+    </view>
+    <view class="row">
+      <text class="label">课程格子高度</text>
+      <picker class="picker" range="{{rowPick}}" value="{{rowIndex}}" bindchange="changeRowHeight">
+        <view class="value">{{rowPick[rowIndex]}}</view>
+      </picker>
+    </view>
+    <view class="row">
+      <text class="label">格子圆角</text>
+      <picker class="picker" range="{{radiusPick}}" value="{{radiusIndex}}" bindchange="changeRadius">
+        <view class="value">{{radiusPick[radiusIndex]}}</view>
+      </picker>
+    </view>
+    <view class="row">
+      <text class="label">课程字号</text>
+      <picker class="picker" range="{{fontPick}}" value="{{fontIndex}}" bindchange="changeFont">
+        <view class="value">{{fontPick[fontIndex]}}</view>
+      </picker>
+    </view>
+  </view>
+
+  <view class="foot cp-hint">当前周次 {{weekNow}} · {{usingSeed ? '内置课表 ' : '共 '}}{{courseCount}} 门课{{usingSeed ? '（改任意一门就存成你自己的）' : ''}}</view>
 </view>

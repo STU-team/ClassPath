@@ -22,7 +22,24 @@ const SPEC = {
   },
   [KEYS.settings]: {
     version: VERSION,
-    fallback: () => ({ term: '', termStart: '', className: '', major: '' }),
+    fallback: () => ({
+      term: '',
+      termStart: '',
+      className: '',
+      major: '',
+      name: '我的课表',
+      firstDay: 1,
+      showSaturday: true,
+      showSunday: true,
+      periodsPerDay: 13,
+      totalWeeks: 20,
+      rowHeight: 96,
+      radius: 8,
+      fontSize: 20,
+      fixedDuration: true,
+      periodMinutes: 45,
+      times: []
+    }),
     valid: (d) => !!d && typeof d === 'object' && !Array.isArray(d)
   },
   [KEYS.week]: {
@@ -94,6 +111,16 @@ function getCourses() {
   return read(KEYS.courses);
 }
 
+// 键是否存在。用来区分「从没导入过课表」和「用户把课表删空了」，
+// 两者都是空数组，但前者要显示内置种子，后者要显示空课表。
+function hasCourses() {
+  try {
+    return !!wx.getStorageSync(KEYS.courses);
+  } catch (err) {
+    return false;
+  }
+}
+
 function setCourses(list) {
   return write(KEYS.courses, list);
 }
@@ -128,6 +155,7 @@ module.exports = {
   getCourses,
   setCourses,
   clearCourses,
+  hasCourses,
   getSettings,
   setSettings,
   getWeek,

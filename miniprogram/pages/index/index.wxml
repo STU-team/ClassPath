@@ -1,6 +1,132 @@
 <view class="page">
-  <view class="empty">
-    <view class="empty-title">还没有课表</view>
-    <view class="empty-desc">导入课表后，点一门课就能看到从 1 楼入口到教室的路线</view>
+  <view class="bar">
+    <view class="nav" data-delta="-1" bindtap="changeWeek">‹</view>
+    <view class="week" bindtap="jumpToday">
+      <text>第 {{weekNow}} 周</text>
+      <text wx:if="{{canJumpToday}}" class="week-jump">回到本周</text>
+    </view>
+    <view class="nav" data-delta="1" bindtap="changeWeek">›</view>
+  </view>
+
+  <view class="seg">
+    <view class="seg-item {{tab === 'today' ? 'on' : ''}}" data-tab="today" bindtap="switchTab">今日</view>
+    <view class="seg-item {{tab === 'week' ? 'on' : ''}}" data-tab="week" bindtap="switchTab">本周</view>
+  </view>
+
+  <view class="pane">
+    <view wx:if="{{usingSeed}}" class="cp-hint seed">当前显示内置课表 {{seedCount}} 门，点任意课程可修改</view>
+
+    <block wx:if="{{tab === 'today'}}">
+      <view class="daytitle">{{dayLabel}}</view>
+      <view wx:if="{{todayCourses.length === 0}}" class="blank cp-hint">{{dayLabel}}没有课</view>
+      <view
+        wx:for="{{todayCourses}}"
+        wx:key="id"
+        class="cp-card course"
+        data-id="{{item.id}}"
+        bindtap="onTapCourse"
+        bindlongpress="onLongPressCourse"
+      >
+        <view class="main">
+          <view class="name">{{item.name}}</view>
+          <view class="sub">{{item.timeText}} · {{item.teacher}}</view>
+        </view>
+        <view class="room">{{item.room}}</view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view wx:if="{{weekEmpty}}" class="cp-hint seed">第 {{weekNow}} 周没有课</view>
+      <view class="grid">
+        <view class="head">
+          <view class="head-time"></view>
+          <view class="head-day" wx:for="{{cols}}" wx:key="day" wx:for-item="col">{{col.label}}</view>
+        </view>
+        <view class="body" style="height:{{gridHeight}}rpx">
+          <view
+            class="hline"
+            wx:for="{{rows}}"
+            wx:key="no"
+            wx:for-item="r"
+            style="top:{{r.top}}rpx"
+          ></view>
+          <view class="hline" style="top:{{gridHeight}}rpx"></view>
+          <view class="timecol">
+            <view class="tcell" wx:for="{{rows}}" wx:key="no" wx:for-item="r" style="height:{{rowH}}rpx">
+              <text class="tno" style="font-size:{{fontSizeNo}}rpx">{{r.no}}</text>
+              <text class="tt" style="font-size:{{fontSizeTime}}rpx">{{r.start}}</text>
+              <text wx:if="{{!dense}}" class="tt" style="font-size:{{fontSizeTime}}rpx">{{r.end}}</text>
+            </view>
+          </view>
+          <view class="cols" style="height:{{gridHeight}}rpx">
+            <view class="col" wx:for="{{cols}}" wx:key="day" wx:for-item="col">
+              <view
+                class="slot"
+                wx:for="{{rows}}"
+                wx:key="no"
+                wx:for-item="r"
+                style="height:{{rowH}}rpx"
+                data-day="{{col.day}}"
+                data-row="{{r.no}}"
+                bindtap="onTapEmpty"
+              ></view>
+              <view
+                class="blk"
+                wx:for="{{col.blocks}}"
+                wx:key="id"
+                wx:for-item="b"
+                style="top:{{b.top}}rpx;height:{{b.height}}rpx;background:{{b.color}};border-radius:{{radius}}rpx"
+                data-id="{{b.id}}"
+                bindtap="onTapCourse"
+                bindlongpress="onLongPressCourse"
+              >
+                <text class="bname" style="font-size:{{fontSize}}rpx">{{b.name}}</text>
+                <text wx:if="{{!b.short}}" class="broom" style="font-size:{{fontSizeRoom}}rpx">{{b.roomId}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <view wx:if="{{sheetVisible}}" class="mask" bindtap="closeSheet"></view>
+  <view wx:if="{{sheetVisible}}" class="sheet" catchtap="noop">
+    <view class="handle"></view>
+    <view class="s-head">
+      <view class="s-color" style="background:{{sheet.color}}"></view>
+      <text class="s-name">{{sheet.name}}</text>
+    </view>
+    <view class="s-row">
+      <text class="s-label">周次</text>
+      <text class="s-value">{{sheet.weekText}}</text>
+    </view>
+    <view class="s-row">
+      <text class="s-label">时间</text>
+      <text class="s-value">{{sheet.timeText}}</text>
+    </view>
+    <view class="s-row">
+      <text class="s-label">地点</text>
+      <text class="s-value">{{sheet.roomText}}</text>
+    </view>
+    <view class="s-row">
+      <text class="s-label">教师</text>
+      <text class="s-value">{{sheet.teacher}}</text>
+    </view>
+    <view class="s-note">
+      <input
+        class="s-note-input"
+        value="{{sheet.note}}"
+        placeholder="备注（可不填）"
+        bindinput="onNoteInput"
+        bindblur="saveNote"
+      />
+    </view>
+    <view class="s-actions">
+      <view class="s-btn primary" bindtap="sheetEdit">编辑</view>
+      <view class="s-btn" bindtap="sheetCopy">复制</view>
+      <view class="s-btn" bindtap="sheetRoute">去教室</view>
+      <view class="s-btn danger" bindtap="sheetDelete">删除</view>
+    </view>
   </view>
 </view>

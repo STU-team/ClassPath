@@ -1,0 +1,52 @@
+<view class="page">
+  <view class="cp-card">
+    <view class="row">
+      <text class="label">课程名</text>
+      <input class="input" value="{{name}}" placeholder="如 编译原理" data-field="name" bindinput="onInput" />
+    </view>
+    <view class="row">
+      <text class="label">教师</text>
+      <input class="input" value="{{teacher}}" placeholder="可不填" data-field="teacher" bindinput="onInput" />
+    </view>
+    <view class="row">
+      <text class="label">教室</text>
+      <view class="room-wrap">
+        <text class="room-prefix">E教</text>
+        <input class="input room-input" value="{{room}}" type="number" maxlength="3" placeholder="229" data-field="room" bindinput="onInput" />
+        <text class="cp-hint">{{floorHint}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="cp-card">
+    <view class="row">
+      <text class="label">星期</text>
+      <picker class="picker" range="{{dayPick}}" value="{{dayIndex}}" data-field="dayIndex" bindchange="onPick">
+        <view class="value">{{dayPick[dayIndex]}}</view>
+      </picker>
+    </view>
+    <view class="row">
+      <text class="label">大节</text>
+      <picker class="picker" range="{{blockPick}}" value="{{blockIndex}}" data-field="blockIndex" bindchange="onPick">
+        <view class="value">{{blockPick[blockIndex]}}</view>
+      </picker>
+    </view>
+    <view class="row">
+      <text class="label">起始周</text>
+      <picker class="picker" range="{{weekPick}}" value="{{startIndex}}" data-field="startIndex" bindchange="onPick">
+        <view class="value">{{weekPick[startIndex]}}</view>
+      </picker>
+    </view>
+    <view class="row">
+      <text class="label">结束周</text>
+      <picker class="picker" range="{{weekPick}}" value="{{endIndex}}" data-field="endIndex" bindchange="onPick">
+        <view class="value">{{weekPick[endIndex]}}</view>
+      </picker>
+    </view>
+  </view>
+
+  <view class="actions">
+    <button class="btn primary" bindtap="save">保存</button>
+    <button wx:if="{{!isNew}}" class="btn danger" bindtap="remove">删除</button>
+  </view>
+</view>

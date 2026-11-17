@@ -1,19 +1,318 @@
 .page {
   min-height: 100vh;
+  padding-bottom: 40rpx;
 }
 
-.empty {
-  padding: 140rpx var(--cp-gap) 0;
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24rpx 0 8rpx;
+}
+
+.nav {
+  width: 96rpx;
+  text-align: center;
+  font-size: 40rpx;
+  color: var(--cp-brand);
+  line-height: 1;
+}
+
+.week {
+  font-size: 30rpx;
+  font-weight: 600;
+  min-width: 180rpx;
   text-align: center;
 }
 
-.empty-title {
-  font-size: 36rpx;
+.week-jump {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  font-weight: 400;
+  color: var(--cp-brand);
+}
+
+.seg {
+  display: flex;
+  margin: 16rpx var(--cp-gap) 0;
+  background: var(--cp-card);
+  border-radius: var(--cp-radius);
+  padding: 6rpx;
+}
+
+.seg-item {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 0;
+  font-size: 28rpx;
+  color: var(--cp-text-weak);
+  border-radius: 12rpx;
+}
+
+.seg-item.on {
+  color: var(--cp-brand);
+  background: #eef3ff;
   font-weight: 600;
 }
 
-.empty-desc {
-  margin-top: 20rpx;
+.pane {
+  padding: var(--cp-gap);
+}
+
+.seed {
+  margin-bottom: 16rpx;
+}
+
+.daytitle {
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+}
+
+.blank {
+  padding: 80rpx 0;
+  text-align: center;
+}
+
+.course {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.sub {
+  margin-top: 8rpx;
+  font-size: 24rpx;
   color: var(--cp-text-weak);
-  line-height: 1.7;
+}
+
+.room {
+  flex-shrink: 0;
+  margin-left: 20rpx;
+  font-size: 26rpx;
+  color: var(--cp-brand);
+}
+
+/* 本周网格：左侧小节时间列 + 每天一列，课程块绝对定位跨行 */
+.grid {
+  background: var(--cp-card);
+  border-radius: var(--cp-radius);
+  padding: 12rpx 8rpx 8rpx;
+}
+
+.head {
+  display: flex;
+  padding-bottom: 8rpx;
+}
+
+.head-time {
+  width: 84rpx;
+}
+
+.head-day {
+  flex: 1;
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--cp-text-weak);
+}
+
+.body {
+  display: flex;
+  position: relative;
+}
+
+.hline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1rpx;
+  background: var(--cp-line);
+  z-index: 1;
+}
+
+.timecol {
+  width: 84rpx;
+  box-sizing: border-box;
+  border-right: 1rpx solid var(--cp-line);
+  z-index: 2;
+}
+
+.tcell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.tno {
+  font-size: 22rpx;
+  color: var(--cp-text);
+  line-height: 1.2;
+}
+
+.tt {
+  font-size: 18rpx;
+  color: var(--cp-text-weak);
+  line-height: 1.3;
+}
+
+.cols {
+  display: flex;
+  flex: 1;
+  z-index: 2;
+}
+
+.col {
+  flex: 1;
+  position: relative;
+}
+
+.col + .col {
+  border-left: 1rpx solid var(--cp-line);
+}
+
+.slot {
+  box-sizing: border-box;
+}
+
+.blk {
+  position: absolute;
+  left: 4rpx;
+  right: 4rpx;
+  border-radius: 8rpx;
+  padding: 6rpx 4rpx;
+  overflow: hidden;
+  color: #ffffff;
+  box-shadow: 0 1rpx 4rpx rgba(0, 0, 0, 0.08);
+}
+
+.bname {
+  display: block;
+  font-size: 20rpx;
+  line-height: 1.25;
+}
+
+.broom {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  opacity: 0.9;
+}
+
+/* 单击课程弹出的底部详情面板 */
+.mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 10;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 11;
+  background: #ffffff;
+  border-radius: 24rpx 24rpx 0 0;
+  padding: 16rpx var(--cp-gap) calc(var(--cp-gap) + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.handle {
+  width: 72rpx;
+  height: 8rpx;
+  margin: 0 auto 20rpx;
+  background: var(--cp-line);
+  border-radius: 4rpx;
+}
+
+.s-head {
+  display: flex;
+  align-items: center;
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid var(--cp-line);
+}
+
+.s-color {
+  width: 8rpx;
+  height: 36rpx;
+  margin-right: 16rpx;
+  border-radius: 4rpx;
+}
+
+.s-name {
+  font-size: 34rpx;
+  font-weight: 600;
+}
+
+.s-row {
+  display: flex;
+  align-items: center;
+  min-height: 84rpx;
+  border-bottom: 1rpx solid var(--cp-line);
+}
+
+.s-label {
+  width: 110rpx;
+  font-size: 26rpx;
+  color: var(--cp-text-weak);
+}
+
+.s-value {
+  flex: 1;
+  font-size: 28rpx;
+}
+
+.s-note {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--cp-line);
+}
+
+.s-note-input {
+  font-size: 28rpx;
+}
+
+.s-actions {
+  display: flex;
+  margin-top: 24rpx;
+}
+
+.s-btn {
+  flex: 1;
+  margin-right: 16rpx;
+  padding: 20rpx 0;
+  text-align: center;
+  font-size: 28rpx;
+  background: #f2f4f7;
+  border-radius: 12rpx;
+}
+
+.s-btn:last-child {
+  margin-right: 0;
+}
+
+.s-btn.primary {
+  background: var(--cp-brand);
+  color: #ffffff;
+}
+
+.s-btn.danger {
+  color: var(--cp-danger);
 }
