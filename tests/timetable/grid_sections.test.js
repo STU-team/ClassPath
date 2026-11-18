@@ -8,7 +8,9 @@ const path = require('path');
 
 const base = path.join(__dirname, '..', '..', 'miniprogram');
 const schedule = require(path.join(base, 'utils', 'schedule.js'));
-const seed = require(path.join(base, 'data', 'courses.js'));
+// 种子课表放在 schedule/ 下（不进小程序包）。原来 miniprogram/data/courses.js
+// 是它的逐字副本，内容完全一致，删掉副本、测试直接读唯一的一份。
+const seed = require(path.join(__dirname, '..', '..', 'schedule', 'courses_2026autumn.json'));
 const timetable = require(path.join(base, 'data', 'timetable.js'));
 
 const ROW_H = 96;

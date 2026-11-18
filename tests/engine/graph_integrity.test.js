@@ -192,6 +192,54 @@ check('每个入口都能到达全部 226 间教室', () => {
   }
 });
 
+check('竖向边权重高于平均水平边权重', () => {
+  // issue #27：竖向边曾经一律写 10，而水平边平均 51.3。
+  // 「坐一趟电梯」比「走一段走廊」便宜 5 倍，A* 就会安排「上楼横穿再下来」。
+  // 这条断言不检查具体数值（150 是可调的经验值），只守住方向：
+  // 等电梯 + 进出轿厢的固定开销，不该比走一段平均长度的走廊还便宜。
+  const horizontals = allEdges.filter((e) => e.kind === 'horizontal');
+  const verticals = allEdges.filter((e) => e.kind === 'vertical');
+  const avgHorizontal = horizontals.reduce((a, e) => a + e.weight, 0) / horizontals.length;
+  const minVertical = Math.min(...verticals.map((e) => e.weight));
+  assert.ok(
+    minVertical > avgHorizontal,
+    `竖向边权重 ${minVertical} 不高于平均水平边权重 ${avgHorizontal.toFixed(1)}，` +
+      '会让「上楼绕一圈」比「走走廊」便宜'
+  );
+});
+
+check('一楼教室不会被安排上楼再下来', () => {
+  // issue #27 的可见症状：1 楼教室本来同层可达，路线却先上楼、横穿、再下来。
+  // 换了竖向权重后这条必须成立，否则说明权重又退回去了。
+  const firstFloor = classrooms.filter((r) => r.floor === 1);
+  const offenders = [];
+  for (const ent of entrances) {
+    for (const room of firstFloor) {
+      const path = aStar(graph, ent.id, room.id);
+      if (!path) {
+        continue;
+      }
+      const floors = [];
+      for (let i = 0; i < path.length - 1; i += 1) {
+        const a = path[i];
+        const b = path[i + 1];
+        if (typeOfNode.get(a) === 'elevator' && typeOfNode.get(b) === 'elevator' && floorOfNode.get(a) !== floorOfNode.get(b)) {
+          floors.push(floorOfNode.get(b));
+        }
+      }
+      // 上了楼就再没下来 = 终点确实在上面；上去了又回到 1 楼 = 绕路
+      if (floors.length > 0 && floors[floors.length - 1] === 1) {
+        offenders.push(`${ent.id} → ${room.id}`);
+      }
+    }
+  }
+  assert.deepStrictEqual(
+    offenders,
+    [],
+    `一楼教室被安排上楼再下来: ${offenders.slice(0, 5).join('；')}`
+  );
+});
+
 check('全图无孤立节点（度数 > 0）', () => {
   const isolated = [];
   for (const [id, neighbors] of adj) {
@@ -269,6 +317,65 @@ check('起点=终点时返回单点路径', () => {
     const path = aStar(graph, room.id, room.id);
     assert.deepStrictEqual(path, [room.id]);
   }
+});
+
+/**
+ * 上面那条只检查了「路径合法」，不检查「路径最短」。
+ * 启发函数一旦高估（issue #26：曾经用曼哈顿距离配欧氏边权），
+ * A* 会返回一条合法但更长的路径，上面所有断言都仍然通过。
+ * 这里用 Dijkstra 求真值逐条对照，把「最短」也钉住。
+ */
+check('A* 返回的路径确实是最短的（对照 Dijkstra）', () => {
+  const shortest = (start, end) => {
+    const dist = new Map();
+    for (const id of graph.adj.keys()) {
+      dist.set(id, Infinity);
+    }
+    dist.set(start, 0);
+    const queue = [[0, start]];
+    const settled = new Set();
+    while (queue.length > 0) {
+      queue.sort((x, y) => x[0] - y[0] || (x[1] < y[1] ? -1 : 1));
+      const [d, u] = queue.shift();
+      if (settled.has(u)) {
+        continue;
+      }
+      settled.add(u);
+      if (u === end) {
+        return d;
+      }
+      for (const [v, w] of graph.adj.get(u)) {
+        const nd = d + w;
+        if (nd < dist.get(v)) {
+          dist.set(v, nd);
+          queue.push([nd, v]);
+        }
+      }
+    }
+    return Infinity;
+  };
+
+  const costOf = (path) => {
+    let total = 0;
+    for (let i = 0; i < path.length - 1; i += 1) {
+      const edge = graph.adj.get(path[i]).find(([id]) => id === path[i + 1]);
+      total += edge[1];
+    }
+    return total;
+  };
+
+  const worse = [];
+  for (const entrance of entrances) {
+    for (const room of classrooms) {
+      const path = aStar(graph, entrance.id, room.id);
+      assert.ok(path, `${entrance.id} → ${room.id} 无解`);
+      const gap = costOf(path) - shortest(entrance.id, room.id);
+      if (gap > 1e-6) {
+        worse.push(`${entrance.id} → ${room.id} 多走 ${gap.toFixed(1)}`);
+      }
+    }
+  }
+  assert.deepStrictEqual(worse, [], `A* 不是最短: ${worse.slice(0, 5).join('；')}`);
 });
 
 console.log('\n4.6 报告');

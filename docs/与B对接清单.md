@@ -9,22 +9,22 @@
 | 1 | `computeRoute(params)` 实现 | `miniprogram/engine/index.js` | 已交付（B-4，`3661f97`） | 路线页已改为直接调用，示例分支删除 |
 | 2 | 引擎自带的地图数据 | `miniprogram/engine/data/map.js` | 已交付（60KB，随主包） | 真机上没有 `backend/` 目录，数据必须进包 |
 | 3 | 压缩后的楼层图 | `miniprogram/assets/floors/floor_1..8.png` | A 侧先用宽 1240、64 色量化的 PNG 顶着（八张约 602KB），B-8 可交付更高清的正式版本替换同名文件 | 折线底下贴图；画布已按像素坐标贴图并等比缩放，换图不用改代码；webp 在部分安卓机解不出来，已弃用 |
-| 4 | 入口节点定义 | 已提供（B-1，`832bfad`） | `entrance_north`(1089,280)、`entrance_south`(1255,1718) | 路线页「从哪里出发」两个选项已经接上 |
+| 4 | 入口节点定义 | 已提供（B-1 `832bfad`，图书馆侧三入口见 #25） | `entrance_north`(1089,280)、`entrance_south`(1255,1718)、`entrance_library_north`(1790,818)、`entrance_library_middle`(1800,1253)、`entrance_library_south`(1790,1643) | 路线页「从哪里出发」由 `ENTRANCE_LIST` 生成，五个入口已经接上 |
 
 ## 二、A 已经给 B 准备好的东西
 
 | 项 | 位置 | 说明 |
 | --- | --- | --- |
-| 课程对象 | `utils/storage.js` 的 `cp.courses`（导入/编辑后落库；`miniprogram/data/courses.js` 只是测试与解析比对用的种子） | `roomId` 就是地图教室节点 id，B 直接当目标节点用 |
+| 课程对象 | `utils/storage.js` 的 `cp.courses`（导入/编辑后落库；种子课表在仓库根的 `schedule/courses_2026autumn.json`，不进小程序包） | `roomId` 就是地图教室节点 id，B 直接当目标节点用 |
 | 教室清单 | `miniprogram/data/rooms.js`（226 个 id，`schedule/gen_rooms.cjs` 可重跑） | 想批量跑可达性测试时直接拿这份清单遍历 |
 | 页面消费契约 | `utils/engine.js`（适配层）、`utils/routeView.js`（几何换算） | B 只要按契约返回对象，A 侧不用改代码 |
 | 教室可达性与文案校验样本 | 229 / 120 / 515 三条路线的 Python 版结果（已同步给 B，B-3 逐句对齐） | 引擎接入后 A 侧复跑这三条做对照，样例文件已删 |
 
 ## 三、需要 B 明确回复的三件事
 
-（已开 issue #10 挂这三条，等 B 侧回复）
+（issue #10 已关闭，三条均已答复：函数名与目录按契约执行，楼层图沿用 PNG 方案）
 
-另记一条实现细节：Python 版 `node_name` 不认识 `entrance_north` / `entrance_south`，会把它们说成「1楼走廊」，导致步骤第一句是「从1楼走廊出发」。A 侧样板数据里已手工改口，JS 版引擎请在 `node_name` 里给这两个节点命名，否则真实接入后文案又会退回去。
+另记一条实现细节：Python 版 `node_name` 不认识 `entrance_north` / `entrance_south`，会把它们说成「1楼走廊」，导致步骤第一句是「从1楼走廊出发」。这一条已在 `engine/describe.js` 的 `nodeName` 里补上 entrance 分支（含图书馆侧三个入口）。
 
 1. `computeRoute` 是否就叫这个名字、参数是否 `{roomId, from}`（对应契约第一节）
 2. 引擎代码放 `miniprogram/engine/` 是否符合她的计划；若她打算放 `pkgMap/` 子包里，请说明，A 改 `utils/engine.js` 的 require 路径

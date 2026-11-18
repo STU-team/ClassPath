@@ -6966,121 +6966,121 @@
     {
       "from": "North_elevator_1F_left",
       "to": "North_elevator_2F_left",
-      "weight": 10.0
+      "weight": 150.0
     },
     {
       "from": "North_elevator_1F_right",
       "to": "North_elevator_2F_right",
-      "weight": 10.0
+      "weight": 150.0
     },
     {
       "from": "South_elevator_1F_left",
       "to": "South_elevator_2F_left",
-      "weight": 10.0
+      "weight": 150.0
     },
     {
       "from": "South_elevator_1F_right",
       "to": "South_elevator_2F_right",
-      "weight": 10.0
+      "weight": 150.0
     },
     {
       "from": "North_elevator_2F_left",
       "to": "North_elevator_F3_left",
-      "weight": 10.0
+      "weight": 150.0
     },
     {
       "from": "North_elevator_2F_right",
       "to": "North_elevator_F3_right",
-      "weight": 10.0
+      "weight": 150.0
     },
     {
       "from": "South_elevator_2F_left",
       "to": "South_elevator_F3_left",
-      "weight": 10.0
+      "weight": 150.0
     },
     
     {
       "from": "South_elevator_2F_right",
       "to": "South_elevator_F3_right",
-      "weight": 10.0
+      "weight": 150.0
     },
 
     {
       "from": "North_elevator_F3_left",
       "to": "North_elevator_4F_left",
-      "weight": 10.0
+      "weight": 150.0
     },
     {
       "from": "North_elevator_F3_right",
       "to": "North_elevator_4F_right",
-      "weight": 10.0
+      "weight": 150.0
     },
     {
       "from": "South_elevator_F3_left",
       "to": "South_elevator_4F_left",
-      "weight": 10.0
+      "weight": 150.0
     },
     {
       "from": "South_elevator_F3_right",
       "to": "South_elevator_4F_right",
-      "weight": 10.0
+      "weight": 150.0
     },
 
     {
       "from": "North_elevator_4F_left",
       "to": "North_elevator_5F_left",
-      "weight": 10.0
+      "weight": 150.0
     },
     {
       "from": "North_elevator_4F_right",
       "to": "North_elevator_5F_right",
-      "weight": 10.0
+      "weight": 150.0
     },
     {
       "from": "South_elevator_4F_left",
       "to": "South_elevator_5F_left",
-      "weight": 10.0
+      "weight": 150.0
     },
     {
       "from": "South_elevator_4F_right",
       "to": "South_elevator_5F_right",
-      "weight": 10.0
+      "weight": 150.0
     },
 
     
     {
       "from": "South_elevator_5F_left",
       "to": "South_elevator_6F_left",
-      "weight": 10.0
+      "weight": 150.0
     },
     {
       "from": "South_elevator_5F_right",
       "to": "South_elevator_6F_right",
-      "weight": 10.0
+      "weight": 150.0
     },
 
    
     {
       "from": "South_elevator_6F_left",
       "to": "South_elevator_7F_left",
-      "weight": 10.0
+      "weight": 150.0
     },
     {
       "from": "South_elevator_6F_right",
       "to": "South_elevator_7F_right",
-      "weight": 10.0
+      "weight": 150.0
     },
 
     
     {
       "from": "South_elevator_7F_left",
       "to": "South_elevator_8F_left",
-      "weight": 10.0
+      "weight": 150.0
     },
     {
       "from": "South_elevator_7F_right",
       "to": "South_elevator_8F_right",
-      "weight": 10.0
+      "weight": 150.0
     }
 
 
