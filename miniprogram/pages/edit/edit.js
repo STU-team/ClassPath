@@ -4,13 +4,15 @@ const seed = require('../../data/courses');
 const roomsData = require('../../data/rooms');
 
 const DAY_PICK = schedule.DAY_LABEL.map((label) => '周' + label);
-const BLOCK_PICK = schedule.BLOCK_LABEL.map((label, i) => {
-  const rows = schedule.sectionsOfBlock(i + 1).split('-').map((n) => String(parseInt(n, 10)));
-  return label + '（' + rows.join('、') + ' 节）';
-});
-const WEEK_PICK = [];
+// 小节是 1-13 的连续编号，直接按节选起止，不再套「大节」那套固定分组
+const LAST_ROW = schedule.BLOCK_ROWS[schedule.BLOCK_ROWS.length - 1][1];
+const SECTION_NUMS = [];
+for (let i = 1; i <= LAST_ROW; i++) {
+  SECTION_NUMS.push(i);
+}
+const WEEK_NUMS = [];
 for (let i = schedule.WEEK_MIN; i <= schedule.WEEK_MAX; i++) {
-  WEEK_PICK.push('第 ' + i + ' 周');
+  WEEK_NUMS.push(i);
 }
 
 // 教室清单按楼层分组，选择器里先选楼层再点教室
@@ -40,12 +42,25 @@ Page({
     room: '',
     floorHint: '',
     dayIndex: 0,
-    blockIndex: 0,
+    startSec: 1,
+    endSec: 2,
     startIndex: 0,
     endIndex: 17,
     dayPick: DAY_PICK,
-    blockPick: BLOCK_PICK,
-    weekPick: WEEK_PICK,
+    sectionNums: SECTION_NUMS,
+    weekNums: WEEK_NUMS,
+    // 行上显示的文案，由 sync() 按当前选择算出来
+    roomText: '',
+    dayText: DAY_PICK[0],
+    secText: '第 1 - 2 节',
+    weekText: '第 1 - 18 周',
+    slotVisible: false,
+    weekVisible: false,
+    tempDay: 0,
+    tempStartSec: 1,
+    tempEndSec: 2,
+    tempStart: 1,
+    tempEnd: 18,
     floorPick: FLOOR_PICK,
     floorPickIndex: 0,
     roomList: [],
@@ -62,6 +77,8 @@ Page({
       const course = this.list.filter((c) => c.id === query.id)[0];
       if (course) {
         this.course = course;
+        // 已有课程可能只上两三节，按它自己的小节范围回填
+        const span = schedule.parseSections(course);
         if (!course.roomId) {
           // 体育馆、操场这类场地：不在 E 栋，教室选择器里没有它，保留原场地文字
           this.setData({
@@ -74,10 +91,12 @@ Page({
             placeHint: String(course.roomRaw || ''),
             offCampus: true,
             dayIndex: course.day - 1,
-            blockIndex: course.block - 1,
+            startSec: span.start,
+            endSec: span.end,
             startIndex: course.weekStart - schedule.WEEK_MIN,
             endIndex: course.weekEnd - schedule.WEEK_MIN
           });
+          this.sync();
           return;
         }
         this.setData({
@@ -88,18 +107,41 @@ Page({
           room: String(course.roomId),
           floorHint: course.floor + ' 楼',
           dayIndex: course.day - 1,
-          blockIndex: course.block - 1,
+          startSec: span.start,
+          endSec: span.end,
           startIndex: course.weekStart - schedule.WEEK_MIN,
           endIndex: course.weekEnd - schedule.WEEK_MIN
         });
+        this.sync();
         return;
       }
     }
 
-    // 从网格空格进来：预填这一格的星期与大节
+    // 从网格空格进来：预填这一格的星期与大节对应的小节范围
     const day = Number(query.day) || 1;
     const block = Number(query.block) || 1;
-    this.setData({ dayIndex: day - 1, blockIndex: block - 1 });
+    const rows = schedule.BLOCK_ROWS[block - 1] || schedule.BLOCK_ROWS[0];
+    this.setData({ dayIndex: day - 1, startSec: rows[0], endSec: rows[1] });
+    this.sync();
+  },
+
+  // 把当前选择拼成行上显示的文案
+  sync() {
+    const d = this.data;
+    const weekStart = d.startIndex + schedule.WEEK_MIN;
+    const weekEnd = d.endIndex + schedule.WEEK_MIN;
+    let roomText = '';
+    if (d.room) {
+      roomText = 'E教' + d.room + (d.floorHint ? ' · ' + d.floorHint : '');
+    } else if (d.offCampus) {
+      roomText = d.placeHint || '不在 E 栋';
+    }
+    this.setData({
+      roomText,
+      dayText: DAY_PICK[d.dayIndex],
+      secText: d.startSec === d.endSec ? '第 ' + d.startSec + ' 节' : '第 ' + d.startSec + ' - ' + d.endSec + ' 节',
+      weekText: '第 ' + weekStart + ' - ' + weekEnd + ' 周'
+    });
   },
 
   onInput(e) {
@@ -107,11 +149,86 @@ Page({
     this.setData({ [field]: e.detail.value });
   },
 
-  onPick(e) {
-    const field = e.currentTarget.dataset.field;
-    const patch = {};
-    patch[field] = Number(e.detail.value);
-    this.setData(patch);
+  // 上课时间面板：选星期，再选起止小节，确定才写回表单
+  openSlotSheet() {
+    this.setData({
+      slotVisible: true,
+      tempDay: this.data.dayIndex,
+      tempStartSec: this.data.startSec,
+      tempEndSec: this.data.endSec
+    });
+  },
+
+  closeSlot() {
+    this.setData({ slotVisible: false });
+  },
+
+  onPickDay(e) {
+    this.setData({ tempDay: Number(e.currentTarget.dataset.i) });
+  },
+
+  onPickStartSec(e) {
+    const v = Number(e.currentTarget.dataset.v);
+    this.setData({
+      tempStartSec: v,
+      tempEndSec: v > this.data.tempEndSec ? v : this.data.tempEndSec
+    });
+  },
+
+  onPickEndSec(e) {
+    const v = Number(e.currentTarget.dataset.v);
+    this.setData({
+      tempEndSec: v,
+      tempStartSec: v < this.data.tempStartSec ? v : this.data.tempStartSec
+    });
+  },
+
+  confirmSlot() {
+    this.setData({
+      slotVisible: false,
+      dayIndex: this.data.tempDay,
+      startSec: this.data.tempStartSec,
+      endSec: this.data.tempEndSec
+    });
+    this.sync();
+  },
+
+  // 周数面板：起止两个数字条，选反了自动把另一端顺过来
+  openWeekSheet() {
+    this.setData({
+      weekVisible: true,
+      tempStart: this.data.startIndex + schedule.WEEK_MIN,
+      tempEnd: this.data.endIndex + schedule.WEEK_MIN
+    });
+  },
+
+  closeWeek() {
+    this.setData({ weekVisible: false });
+  },
+
+  onPickStart(e) {
+    const v = Number(e.currentTarget.dataset.v);
+    this.setData({
+      tempStart: v,
+      tempEnd: v > this.data.tempEnd ? v : this.data.tempEnd
+    });
+  },
+
+  onPickEnd(e) {
+    const v = Number(e.currentTarget.dataset.v);
+    this.setData({
+      tempEnd: v,
+      tempStart: v < this.data.tempStart ? v : this.data.tempStart
+    });
+  },
+
+  confirmWeek() {
+    this.setData({
+      weekVisible: false,
+      startIndex: this.data.tempStart - schedule.WEEK_MIN,
+      endIndex: this.data.tempEnd - schedule.WEEK_MIN
+    });
+    this.sync();
   },
 
   // 打开教室选择器：默认停在当前教室所在楼层
@@ -158,6 +275,7 @@ Page({
       roomPickerVisible: false,
       roomSearch: ''
     });
+    this.sync();
   },
 
   save() {
@@ -183,14 +301,26 @@ Page({
       return;
     }
 
-    const block = this.data.blockIndex + 1;
+    if (this.data.endSec < this.data.startSec) {
+      wx.showToast({ title: '结束节不能早于开始节', icon: 'none' });
+      return;
+    }
+
+    // 小节按用户选的起止写，不套大节的固定分组；block 只用来标它落在哪个大节
+    const startSec = this.data.startSec;
+    const endSec = this.data.endSec;
+    const secs = [];
+    for (let i = startSec; i <= endSec; i++) {
+      secs.push(i < 10 ? '0' + i : String(i));
+    }
+    const block = schedule.blockOfRow(startSec);
     const item = {
       id: this.data.id || 'u' + Date.now(),
       name,
       teacher: (this.data.teacher || '').trim(),
       day: this.data.dayIndex + 1,
       block,
-      sections: schedule.sectionsOfBlock(block),
+      sections: secs.join('-'),
       weeks: weekStart + '-' + weekEnd,
       weekStart,
       weekEnd,
