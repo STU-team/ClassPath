@@ -218,23 +218,34 @@ Page({
         const dup = storage
           .getImportRecords()
           .filter((r) => r.fileName === (file.name || '') && Number(r.size) === Number(file.size || 0))[0];
-        if (dup) {
-          this.setData({ steps: [] });
-          wx.showModal({
-            title: '这份文件导入过了',
-            content: '「' + file.name + '」已经导入过这套课表，不用再导一次。文件改过内容（大小不一样）才需要重新导入。',
-            showCancel: false
+        const proceed = () => {
+          this.setData({
+            fileName: file.name || '',
+            fileSize: file.size ? Math.round(file.size / 1024) + ' KB' : '',
+            fileBytes: file.size || 0,
+            filePath: file.path || ''
           });
+          this.step('选择文件', true, (file.name || '') + (file.size ? ' · ' + Math.round(file.size / 1024) + ' KB' : ''));
+          this.readFile(file);
+        };
+        if (!dup) {
+          proceed();
           return;
         }
-        this.setData({
-          fileName: file.name || '',
-          fileSize: file.size ? Math.round(file.size / 1024) + ' KB' : '',
-          fileBytes: file.size || 0,
-          filePath: file.path || ''
+        // 只是提醒，不是拦死：确认后照常导入
+        this.setData({ steps: [] });
+        wx.showModal({
+          title: '这份文件导入过了',
+          content: '「' + file.name + '」之前已经导入过这套课表，还要再导入一次吗？',
+          confirmText: '继续导入',
+          cancelText: '不用了',
+          success: (r) => {
+            if (r.confirm) {
+              proceed();
+            }
+          }
         });
-        this.step('选择文件', true, (file.name || '') + (file.size ? ' · ' + Math.round(file.size / 1024) + ' KB' : ''));
-        this.readFile(file);
+      },
       },
       fail: (err) => {
         const msg = (err && err.errMsg) || '未知原因';
