@@ -141,7 +141,7 @@
     </view>
     <view class="wheel" style="height:{{wheelViewPx}}px">
       <view class="wheel-line" style="height:{{wheelItemPx}}px;top:{{wheelPadPx}}px"></view>
-      <view class="wheel-cols">
+      <view class="wheel-cols three">
         <view class="wcol">
         <scroll-view
           class="wheel-col"

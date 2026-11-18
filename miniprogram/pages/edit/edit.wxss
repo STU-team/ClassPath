@@ -420,10 +420,15 @@
   height: 100%;
 }
 
-/* 两列时各占一半，内容严格落在各自中心 */
+/* 列宽按份数写死，不靠剩余空间分配，几列都严格居中 */
 .wheel-cols.two .wcol {
   flex: 0 0 50%;
   width: 50%;
+}
+
+.wheel-cols.three .wcol {
+  flex: 0 0 33.3333%;
+  width: 33.3333%;
 }
 
 .wcol::after {
