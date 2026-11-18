@@ -192,6 +192,40 @@ Page({
       imgH: box.height * box.scale
     });
   },
+  // 底图正常由 image 承载；万一某个机型连 PNG 都读不出来，
+  // 这里兜底让 canvas 自己把同一张图铺在最底层，不至于只剩一条折线
+  onFloorLoad() {
+    this.floorFailed = false;
+  },
+
+  onFloorError() {
+    this.floorFailed = true;
+    this.loadFloorImage();
+  },
+
+  loadFloorImage() {
+    const src = this.data.floorImg;
+    if (!src || !this.canvas || !this.canvas.createImage) {
+      return;
+    }
+    if (this.floorSrc === src && this.floorImage) {
+      return;
+    }
+    const img = this.canvas.createImage();
+    this.floorSrc = src;
+    this.floorImage = img;
+    img.onload = () => {
+      if (this.floorFailed) {
+        this.draw();
+      }
+    };
+    img.onerror = () => {
+      this.floorSrc = '';
+      this.floorImage = null;
+    };
+    img.src = src;
+  },
+
   draw(progress) {
     const ctx = this.canvasCtx;
     if (!ctx || this.data.state !== 'ready') {
@@ -203,6 +237,18 @@ Page({
     const box = routeView.fitBox(floor, w, h);
     const layer = routeView.layerOf(this.route, floor, w, h);
     ctx.clearRect(0, 0, w, h);
+
+    // 兜底模式：image 标签没读出来时，把底图直接画进 canvas 最底层
+    if (this.floorFailed && this.floorImage && this.floorImage.width) {
+      ctx.drawImage(
+        this.floorImage,
+        box.offsetX,
+        box.offsetY,
+        box.width * box.scale,
+        box.height * box.scale
+      );
+    }
+
     if (layer.points.length < 2) {
       return;
     }

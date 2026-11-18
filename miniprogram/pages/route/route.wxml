@@ -51,6 +51,8 @@
           src="{{floorImg}}"
           mode="scaleToFill"
           style="left:{{imgX}}px;top:{{imgY}}px;width:{{imgW}}px;height:{{imgH}}px"
+          bindload="onFloorLoad"
+          binderror="onFloorError"
         ></image>
         <canvas type="2d" id="route-canvas" class="route-canvas"></canvas>
       </view>
