@@ -1,10 +1,4 @@
 <view class="page">
-  <view wx:if="{{ttName}}" class="tt-chip-wrap">
-    <view class="tt-chip" hover-class="tt-chip-on" bindtap="goTimetables">
-      <text class="tt-chip-name">{{ttName}}</text>
-      <text class="tt-chip-arrow">▾</text>
-    </view>
-  </view>
   <view class="bar">
     <view class="nav" hover-class="nav-on" data-delta="-1" bindtap="changeWeek">‹</view>
     <view class="week" bindtap="jumpToday">
@@ -13,7 +7,13 @@
         <text class="week-day">{{dayName}}</text>
         <text wx:if="{{otherWeek}}" class="week-tag">非本周</text>
       </view>
-      <view wx:if="{{dayDate}}" class="week-date">{{dayDate}}</view>
+      <view class="date-row">
+        <view wx:if="{{ttName}}" class="tt-chip" hover-class="tt-chip-on" catchtap="openTtSheet">
+          <text class="tt-chip-name">{{ttName}}</text>
+          <text class="tt-chip-arrow">▾</text>
+        </view>
+        <text wx:if="{{dayDate}}" class="week-date">{{dayDate}}</text>
+      </view>
       <view wx:if="{{otherWeek}}" class="week-jump">回到本周</view>
     </view>
     <view class="nav" hover-class="nav-on" data-delta="1" bindtap="changeWeek">›</view>
@@ -147,6 +147,32 @@
       <view class="s-btn" hover-class="s-btn-on" bindtap="sheetCopy">复制</view>
       <view class="s-btn" hover-class="s-btn-on" bindtap="sheetRoute">去教室</view>
       <view class="s-btn danger" hover-class="s-btn-on" bindtap="sheetDelete">删除</view>
+    </view>
+  </view>
+
+  <view wx:if="{{ttSheetVisible}}" class="mask" bindtap="closeTtSheet"></view>
+  <view wx:if="{{ttSheetVisible}}" class="sheet" catchtap="noop">
+    <view class="handle"></view>
+    <view class="s-head">
+      <text class="s-name">切换课表</text>
+    </view>
+    <view
+      wx:for="{{ttList}}"
+      wx:key="id"
+      class="tt-item {{item.active ? 'on' : ''}}"
+      hover-class="tt-item-on"
+      data-id="{{item.id}}"
+      bindtap="onPickTt"
+    >
+      <view class="tt-item-main">
+        <text class="tt-item-name">{{item.name}}</text>
+        <text class="tt-item-sub">{{item.count}} 门课{{item.term ? ' · ' + item.term : ''}}</text>
+      </view>
+      <text wx:if="{{item.active}}" class="tt-item-tag">当前</text>
+    </view>
+    <view wx:if="{{ttList.length === 0}}" class="tt-item-empty">还没有课表</view>
+    <view class="s-actions">
+      <view class="s-btn" hover-class="s-btn-on" bindtap="goTimetables">管理课表</view>
     </view>
   </view>
 </view>

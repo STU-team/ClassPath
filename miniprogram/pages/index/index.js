@@ -19,7 +19,9 @@ Page({
     canJumpToday: false,
     ttName: '',
     sheetVisible: false,
-    sheet: null
+    sheet: null,
+    ttSheetVisible: false,
+    ttList: []
   },
 
   onShow() {
@@ -168,8 +170,40 @@ Page({
     wx.navigateTo({ url: '/pages/import/import' });
   },
 
-  // 顶部课表名：进课表管理页切换、改名、删除
+  // 顶部课表名：在本页弹浮窗切换，不跳页
+  openTtSheet() {
+    const tt = storage.getTimetables();
+    this.setData({
+      ttList: tt.items.map((t) => Object.assign({}, t, { active: t.id === tt.active })),
+      ttSheetVisible: true
+    });
+  },
+
+  closeTtSheet() {
+    this.setData({ ttSheetVisible: false });
+  },
+
+  onPickTt(e) {
+    const id = e.currentTarget.dataset.id;
+    if (id === storage.getTimetables().active) {
+      this.closeTtSheet();
+      return;
+    }
+    if (!storage.setActiveTimetable(id)) {
+      wx.showToast({ title: '切换失败', icon: 'none' });
+      return;
+    }
+    this.closeTtSheet();
+    this.loadCourses();
+    this.loadSettings();
+    this.setData({ weekNow: this.currentWeek() });
+    this.refresh();
+    wx.showToast({ title: '已切换', icon: 'success' });
+  },
+
+  // 课表管理页：改名、删除、新建
   goTimetables() {
+    this.closeTtSheet();
     wx.navigateTo({ url: '/pages/timetables/timetables' });
   },
 
