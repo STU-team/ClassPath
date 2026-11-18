@@ -1,4 +1,4 @@
-/* 面板与滚筒样式：数值跟编辑页滚筒一致，改这里要两边一起改 */
+/* 面板与滚筒样式：全站唯一一套，页码与行高都在这里 */
 .mask {
   position: fixed;
   left: 0;
@@ -58,6 +58,22 @@
 
 .sheet-x-on {
   background: rgba(255, 255, 255, 0.78);
+}
+
+/* 列标题行：有标题才显示，没标题时不留空 */
+.wheel-head {
+  display: flex;
+  width: 100%;
+  margin-top: 6rpx;
+  padding: 0;
+}
+
+.wheel-col-title {
+  flex: 1 1 0;
+  width: 0;
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--cp-text-weak);
 }
 
 .wheel {

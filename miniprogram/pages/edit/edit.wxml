@@ -134,134 +134,24 @@
     <view class="go" hover-class="go-on" bindtap="confirmWeek">保存</view>
   </view>
 
-  <!-- 上课时间：七天各一行，下面选起止小节 -->
-  <view wx:if="{{slotVisible}}" class="mask" bindtap="closeSlot"></view>
-  <view wx:if="{{slotVisible}}" class="sheet" catchtap="noop">
-    <view class="sheet-top">
-      <text class="sheet-title">选择上课时间</text>
-      <view class="sheet-x" hover-class="sheet-x-on" bindtap="closeSlot">×</view>
-    </view>
-    <view class="wheel-head">
-      <text class="wheel-col-title">星期</text>
-      <text class="wheel-col-title">开始节</text>
-      <text class="wheel-col-title">结束节</text>
-    </view>
-    <view class="wheel" style="height:{{wheelViewPx}}px">
-      <view class="wheel-line" style="height:{{wheelItemPx}}px;top:{{wheelPadPx}}px"></view>
-      <view class="wheel-cols three">
-        <view class="wcol">
-        <scroll-view
-          class="wheel-col"
-          scroll-y
-          show-scrollbar="{{false}}"
-          enhanced="{{true}}"
-          scroll-with-animation
-          scroll-top="{{dayTop}}"
-          data-col="0"
-          bindscroll="onWheelScroll"
-          bindtouchend="onWheelEnd"
-        >
-          <view style="height:{{wheelPadPx}}px"></view>
-          <view class="wheel-item {{item.cls}}" wx:for="{{dayWheel}}" wx:key="i" style="height:{{wheelItemPx}}px;line-height:{{wheelItemPx}}px">{{item.label}}</view>
-          <view style="height:{{wheelPadPx}}px"></view>
-        </scroll-view>
-        </view>
-        <view class="wcol">
-        <scroll-view
-          class="wheel-col"
-          scroll-y
-          show-scrollbar="{{false}}"
-          enhanced="{{true}}"
-          scroll-with-animation
-          scroll-top="{{startTop}}"
-          data-col="1"
-          bindscroll="onWheelScroll"
-          bindtouchend="onWheelEnd"
-        >
-          <view style="height:{{wheelPadPx}}px"></view>
-          <view class="wheel-item {{item.cls}}" wx:for="{{startWheel}}" wx:key="i" style="height:{{wheelItemPx}}px;line-height:{{wheelItemPx}}px">{{item.label}}</view>
-          <view style="height:{{wheelPadPx}}px"></view>
-        </scroll-view>
-        </view>
-        <view class="wcol">
-        <scroll-view
-          class="wheel-col"
-          scroll-y
-          show-scrollbar="{{false}}"
-          enhanced="{{true}}"
-          scroll-with-animation
-          scroll-top="{{endTop}}"
-          data-col="2"
-          bindscroll="onWheelScroll"
-          bindtouchend="onWheelEnd"
-        >
-          <view style="height:{{wheelPadPx}}px"></view>
-          <view class="wheel-item {{item.cls}}" wx:for="{{endWheel}}" wx:key="i" style="height:{{wheelItemPx}}px;line-height:{{wheelItemPx}}px">{{item.label}}</view>
-          <view style="height:{{wheelPadPx}}px"></view>
-        </scroll-view>
-        </view>
-      </view>
-      <view class="wheel-fade top"></view>
-      <view class="wheel-fade bottom"></view>
-    </view>
-    <view class="go" hover-class="go-on" bindtap="confirmSlot">保存</view>
-  </view>
-
-  <!-- 自定义时间：时、分两列滚筒，和上课时间用同一套写法 -->
-  <view wx:if="{{timeVisible}}" class="mask" bindtap="closeTimePicker"></view>
-  <view wx:if="{{timeVisible}}" class="sheet" catchtap="noop">
-    <view class="sheet-top">
-      <text class="sheet-title">{{timeTitle}}</text>
-      <view class="sheet-x" hover-class="sheet-x-on" bindtap="closeTimePicker">×</view>
-    </view>
-    <view class="wheel-head">
-      <text class="wheel-col-title">时</text>
-      <text class="wheel-col-title">分</text>
-    </view>
-    <view class="wheel" style="height:{{wheelViewPx}}px">
-      <view class="wheel-line" style="height:{{wheelItemPx}}px;top:{{wheelPadPx}}px"></view>
-      <view class="wheel-cols two">
-        <view class="wcol">
-          <scroll-view
-            class="wheel-col"
-            scroll-y
-            show-scrollbar="{{false}}"
-            enhanced="{{true}}"
-            scroll-with-animation="{{false}}"
-            scroll-top="{{hourTop}}"
-            data-col="0"
-            bindscroll="onTimeScroll"
-            bindtouchend="onTimeEnd"
-          >
-            <view style="height:{{wheelPadPx}}px"></view>
-            <view class="wheel-item {{item.cls}}" wx:for="{{hourWheel}}" wx:key="i" style="height:{{wheelItemPx}}px;line-height:{{wheelItemPx}}px">{{item.label}}</view>
-            <view style="height:{{wheelPadPx}}px"></view>
-          </scroll-view>
-        </view>
-        <view class="wcol">
-          <scroll-view
-            class="wheel-col"
-            scroll-y
-            show-scrollbar="{{false}}"
-            enhanced="{{true}}"
-            scroll-with-animation="{{false}}"
-            scroll-top="{{minTop}}"
-            data-col="1"
-            bindscroll="onTimeScroll"
-            bindtouchend="onTimeEnd"
-          >
-            <view style="height:{{wheelPadPx}}px"></view>
-            <view class="wheel-item {{item.cls}}" wx:for="{{minWheel}}" wx:key="i" style="height:{{wheelItemPx}}px;line-height:{{wheelItemPx}}px">{{item.label}}</view>
-            <view style="height:{{wheelPadPx}}px"></view>
-          </scroll-view>
-        </view>
-      </view>
-      <view class="wheel-fade top"></view>
-      <view class="wheel-fade bottom"></view>
-    </view>
-    <view class="go" hover-class="go-on" bindtap="confirmTime">确定</view>
-  </view>
-
+  <!-- 上课时间：星期与起止小节三列，组件负责列标题与起止联动 -->
+  <cp-wheel
+    visible="{{slotVisible}}"
+    title="选择上课时间"
+    columns="{{slotColumns}}"
+    confirm-text="保存"
+    bindconfirm="onSlotConfirm"
+    bindcancel="closeSlot"
+  />
+  <!-- 自定义时间：时、分两列，首尾相接由组件 ring 列处理 -->
+  <cp-wheel
+    visible="{{timeVisible}}"
+    title="{{timeTitle}}"
+    columns="{{timeColumns}}"
+    confirm-text="确定"
+    bindconfirm="onTimeConfirm"
+    bindcancel="closeTimePicker"
+  />
   <view wx:if="{{roomPickerVisible}}" class="mask" bindtap="closeRoomPicker"></view>
   <view wx:if="{{roomPickerVisible}}" class="sheet" catchtap="noop">
     <view class="sheet-top">
@@ -297,37 +187,13 @@
     </view>
   </view>
 
-  <!-- 选楼层：一列滚筒，进来只看到当前楼层 -->
-  <view wx:if="{{floorVisible}}" class="mask" bindtap="closeFloorPicker"></view>
-  <view wx:if="{{floorVisible}}" class="sheet" catchtap="noop">
-    <view class="sheet-top">
-      <text class="sheet-title">选择楼层</text>
-      <view class="sheet-x" hover-class="sheet-x-on" bindtap="closeFloorPicker">×</view>
-    </view>
-    <view class="wheel" style="height:{{wheelViewPx}}px">
-      <view class="wheel-line" style="height:{{wheelItemPx}}px;top:{{wheelPadPx}}px"></view>
-      <view class="wheel-cols">
-        <view class="wcol">
-          <scroll-view
-            class="wheel-col"
-            scroll-y
-            show-scrollbar="{{false}}"
-            enhanced="{{true}}"
-            scroll-with-animation
-            scroll-top="{{floorTop}}"
-            data-col="0"
-            bindscroll="onFloorScroll"
-            bindtouchend="onFloorEnd"
-          >
-            <view style="height:{{wheelPadPx}}px"></view>
-            <view class="wheel-item {{item.cls}}" wx:for="{{floorWheel}}" wx:key="i" style="height:{{wheelItemPx}}px;line-height:{{wheelItemPx}}px">{{item.label}}</view>
-            <view style="height:{{wheelPadPx}}px"></view>
-          </scroll-view>
-        </view>
-      </view>
-      <view class="wheel-fade top"></view>
-      <view class="wheel-fade bottom"></view>
-    </view>
-    <view class="go" hover-class="go-on" bindtap="confirmFloor">确定</view>
-  </view>
-</view>
+  <!-- 选楼层：单列滚筒，进来只看到当前楼层 -->
+  <cp-wheel
+    visible="{{floorVisible}}"
+    title="选择楼层"
+    labels="{{floorLabels}}"
+    index="{{floorIndex}}"
+    confirm-text="保存"
+    bindconfirm="onFloorConfirm"
+    bindcancel="closeFloorPicker"
+  /></view>

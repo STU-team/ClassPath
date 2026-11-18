@@ -5,11 +5,10 @@ const roomsData = require('../../data/rooms');
 const DAY_PICK = schedule.DAY_LABEL.map((label) => '周' + label);
 // 小节是 1-13 的连续编号，直接按节选起止，不再套「大节」那套固定分组
 const LAST_ROW = schedule.BLOCK_ROWS[schedule.BLOCK_ROWS.length - 1][1];
-const WHEEL_ITEM_RPX = 120;
 const HOUR_LABELS = Array.from({ length: 24 }, (v, i) => (i < 10 ? '0' + i : '' + i));
 const MIN_LABELS = Array.from({ length: 60 }, (v, i) => (i < 10 ? '0' + i : '' + i));
 const pad2 = (n) => (Number(n) < 10 ? '0' + Number(n) : '' + Number(n));
-const WHEEL_VIEW_RPX = 480;
+const clampIdx = (v, max) => Math.max(0, Math.min(max, Number(v) || 0));
 const SECTION_NUMS = [];
 for (let i = 1; i <= LAST_ROW; i++) {
   SECTION_NUMS.push(i);
@@ -121,28 +120,7 @@ function hexToHsv(hex) {
   }
   return { h, s: max ? d / max : 0, v: max };
 }
-// 时、分这种首尾相接的列：同三份标签铺开，滚到边上也能看见 59 接 00
-// 高亮按环形距离算，第 0 项上面一格就是最后一项
-function ringWheel(labels, real) {
-  const n = labels.length;
-  const out = [];
-  for (let i = 0; i < n * 3; i++) {
-    const r = i % n;
-    let d = Math.abs(r - real);
-    if (d > n / 2) {
-      d = n - d;
-    }
-    out.push({ label: labels[r], i, cls: d === 0 ? 'near' : d === 1 ? 'near1' : 'far' });
-  }
-  return out;
-}
-// 滚轮的远近：居中的那格放大加粗，紧邻的两格略小，再远的更淡更小
-function wheelItems(labels, selected) {
-  return labels.map((label, i) => {
-    const d = Math.abs(i - selected);
-    return { label, i, cls: d === 0 ? 'near' : d === 1 ? 'near1' : 'far' };
-  });
-}
+// 时、分由 cp-wheel 的 ring 列负责首尾相接，这里只管标签与文案
 Page({
   data: {
     id: '',
@@ -171,9 +149,6 @@ Page({
     roomText: '',
     slotVisible: false,
     weekVisible: false,
-    tempDay: 0,
-    tempStartSec: 1,
-    tempEndSec: 2,
     tempStart: 1,
     tempEnd: 18,
     tempMode: 'all',
@@ -181,25 +156,11 @@ Page({
     floorIndex: 0,
     floorLabel: floorLabelOf(0),
     floorVisible: false,
-    floorWheel: [],
-    floorTop: 0,
-    wheelItemPx: 60,
-    wheelViewPx: 240,
-    wheelPadPx: 90,
-    dayTop: 0,
-    startTop: 0,
-    endTop: 0,
-    hourTop: 0,
-    minTop: 0,
-    hourWheel: [],
-    minWheel: [],
+    floorLabels: FLOOR_LABELS,
+    slotColumns: [],
+    timeColumns: [],
     timeVisible: false,
     timeTitle: '',
-    timeHour: 0,
-    timeMin: 0,
-    dayWheel: [],
-    startWheel: [],
-    endWheel: [],
     roomList: [],
     roomPickerVisible: false,
     roomSearch: '',
@@ -341,12 +302,11 @@ Page({
     this.writeSlots(slots);
   },
 
-  // 自定义时间：时、分两列滚筒，写法与上课时间完全一致
+  // 自定义时间：时、分两列，首尾相接由组件的 ring 列负责
   openTimePicker(e) {
     const i = Number(e.currentTarget.dataset.i);
     const target = e.currentTarget.dataset.target === 'end' ? 'end' : 'start';
     const slot = this.data.slots[i];
-    const m = this.wheelMetrics();
     const raw = target === 'end' ? slot.customEnd : slot.customStart;
     let hour;
     let min;
@@ -362,94 +322,28 @@ Page({
     }
     this.timeSlot = i;
     this.timeTarget = target;
-    // 中间那一份的第 hour/min 项前后都有邻居，所以初始位置要加上一份的长度
-    this.hourOffsets = (HOUR_LABELS.length + hour) * m.item;
-    this.minOffsets = (MIN_LABELS.length + min) * m.item;
     this.setData({
       timeVisible: true,
       timeTitle: (target === 'end' ? '结束' : '开始') + '时间',
-      timeHour: hour,
-      timeMin: min,
-      hourWheel: ringWheel(HOUR_LABELS, hour),
-      minWheel: ringWheel(MIN_LABELS, min),
-      hourTop: this.hourOffsets,
-      minTop: this.minOffsets
+      timeColumns: [
+        { labels: HOUR_LABELS, index: hour, ring: true, title: '时' },
+        { labels: MIN_LABELS, index: min, ring: true, title: '分' }
+      ]
     });
   },
 
-  onTimeScroll(e) {
-    if (!this.itemPx) {
-      return;
-    }
-    const col = Number(e.currentTarget.dataset.col);
-    const labels = col === 0 ? HOUR_LABELS : MIN_LABELS;
-    const n = labels.length;
-    const total = n * 3;
-    let idx = Math.max(0, Math.min(total - 1, Math.round(e.detail.scrollTop / this.itemPx)));
-    // 一离开中间那一份就立刻等价平移回中间：三份内容完全一样，
-    // 平移前后像素一模一样，看着不会跳，也永远滚不到空白的边
-    if (idx < n) {
-      idx += n;
-    } else if (idx >= n * 2) {
-      idx -= n;
-    }
-    const real = idx % n;
-    const top = idx * this.itemPx;
-    if (col === 0) {
-      this.hourOffsets = top;
-      if (this.hourNear !== real || Math.abs(e.detail.scrollTop - top) > 1) {
-        this.hourNear = real;
-        this.setData({ hourWheel: ringWheel(labels, real), hourTop: top });
-      }
-    } else {
-      this.minOffsets = top;
-      if (this.minNear !== real || Math.abs(e.detail.scrollTop - top) > 1) {
-        this.minNear = real;
-        this.setData({ minWheel: ringWheel(labels, real), minTop: top });
-      }
-    }
-  },
-
-  onTimeEnd(e) {
-    if (!this.itemPx) {
-      return;
-    }
-    const col = Number(e.currentTarget.dataset.col);
-    const m = this.wheelMetrics();
-    const labels = col === 0 ? HOUR_LABELS : MIN_LABELS;
-    const n = labels.length;
-    const total = n * 3;
-    const off = col === 0 ? this.hourOffsets : this.minOffsets;
-    const idx = Math.max(0, Math.min(total - 1, Math.round((off || 0) / m.item)));
-    const real = idx % n;
-    // 停稳后把卷轴挪回中间那一份：前后三份内容一模一样，跳过去看不出痕迹
-    const recenter = (n + real) * m.item;
-    if (col === 0) {
-      this.hourNear = real;
-      this.hourOffsets = recenter;
-      this.setData({
-        timeHour: real,
-        hourTop: recenter,
-        hourWheel: ringWheel(labels, real)
-      });
-    } else {
-      this.minNear = real;
-      this.minOffsets = recenter;
-      this.setData({
-        timeMin: real,
-        minTop: recenter,
-        minWheel: ringWheel(labels, real)
-      });
-    }
-  },
   closeTimePicker() {
     this.setData({ timeVisible: false });
   },
 
-  confirmTime() {
+  // 组件回的是两个下标：第 0 列是时，第 1 列是分
+  onTimeConfirm(e) {
+    const idx = (e && e.detail && e.detail.indices) || [];
+    const hour = Number(idx[0]) || 0;
+    const min = Number(idx[1]) || 0;
     const slots = this.data.slots.slice();
     const slot = slots[this.timeSlot || 0];
-    const text = pad2(this.data.timeHour) + ':' + pad2(this.data.timeMin);
+    const text = pad2(hour) + ':' + pad2(min);
     if (this.timeTarget === 'end') {
       slot.customEnd = text;
     } else {
@@ -552,112 +446,36 @@ Page({
 
   /* ---------- 上课时间面板：选星期，再选起止小节 ---------- */
 
-  // 一格的像素高度、可视高度、上下留白：三列共用，滚到哪一格中间就是哪一格
-  wheelMetrics() {
-    const win = (wx.getWindowInfo && wx.getWindowInfo()) || (wx.getSystemInfoSync && wx.getSystemInfoSync()) || {};
-    const ratio = (win.windowWidth || 375) / 750;
-    if (!this.itemPx) {
-      this.itemPx = WHEEL_ITEM_RPX * ratio;
-      this.viewPx = WHEEL_VIEW_RPX * ratio;
-      this.padPx = ((WHEEL_VIEW_RPX - WHEEL_ITEM_RPX) / 2) * ratio;
-    }
-    return { item: this.itemPx, view: this.viewPx, pad: this.padPx };
-  },
-
   openSlotSheet(e) {
     const i = Number(e.currentTarget.dataset.i);
     const slot = this.data.slots[i];
-    const m = this.wheelMetrics();
     this.slotIdx = i;
+    // 三列按从小到大联动，结束节不会早于开始节
+    // 开始节与结束节互相推拉，星期不受影响
     this.setData({
       slotVisible: true,
-      wheelItemPx: m.item,
-      wheelViewPx: m.view,
-      wheelPadPx: m.pad
-    });
-    this.applyWheel(slot.dayIndex, slot.startSec - 1, slot.endSec - 1);
-  },
-
-  // 把三列的选中位置写进 data：类名负责远近，top 负责吸附到格子上
-  applyWheel(day, startIdx, endIdx) {
-    const m = this.wheelMetrics();
-    this.offsets = [day * m.item, startIdx * m.item, endIdx * m.item];
-    this.nearIdx = [day, startIdx, endIdx];
-    this.setData({
-      tempDay: day,
-      tempStartSec: startIdx + 1,
-      tempEndSec: endIdx + 1,
-      dayWheel: wheelItems(DAY_PICK, day),
-      startWheel: wheelItems(SECTION_NUMS, startIdx),
-      endWheel: wheelItems(SECTION_NUMS, endIdx),
-      dayTop: this.offsets[0],
-      startTop: this.offsets[1],
-      endTop: this.offsets[2]
+      slotColumns: [
+        { labels: DAY_PICK, index: slot.dayIndex, title: '星期' },
+        { labels: SECTION_NUMS, index: slot.startSec - 1, title: '开始节', link: true },
+        { labels: SECTION_NUMS, index: slot.endSec - 1, title: '结束节', link: true }
+      ]
     });
   },
 
-  // 滚的过程中只更新远近层次，避免每帧都动整个页面
-  onWheelScroll(e) {
-    if (!this.itemPx) {
-      return;
-    }
-    const col = Number(e.currentTarget.dataset.col);
-    const top = e.detail.scrollTop;
-    this.offsets = this.offsets || [0, 0, 0];
-    this.offsets[col] = top;
-    const list = [DAY_PICK, SECTION_NUMS, SECTION_NUMS][col];
-    const idx = Math.max(0, Math.min(list.length - 1, Math.round(top / this.itemPx)));
-    this.nearIdx = this.nearIdx || [0, 0, 0];
-    if (this.nearIdx[col] === idx) {
-      return;
-    }
-    this.nearIdx[col] = idx;
-    const patch = {};
-    patch[['dayWheel', 'startWheel', 'endWheel'][col]] = wheelItems(list, idx);
-    this.setData(patch);
-  },
-
-  // 手一松就吸附到最近的那一格，并把结束节拉回到不早于开始节
-  onWheelEnd(e) {
-    if (!this.itemPx) {
-      return;
-    }
-    const col = Number(e.currentTarget.dataset.col);
-    const list = [DAY_PICK, SECTION_NUMS, SECTION_NUMS][col];
-    const m = this.wheelMetrics();
-    const idx = Math.max(0, Math.min(list.length - 1, Math.round((this.offsets[col] || 0) / m.item)));
-    let day = this.data.tempDay;
-    let start = this.data.tempStartSec - 1;
-    let end = this.data.tempEndSec - 1;
-    if (col === 0) {
-      day = idx;
-    } else if (col === 1) {
-      start = idx;
-      if (end < start) {
-        end = start;
-      }
-    } else {
-      end = idx;
-      if (end < start) {
-        start = end;
-      }
-    }
-    this.applyWheel(day, start, end);
+  // 组件回三个下标：星期、开始节、结束节
+  onSlotConfirm(e) {
+    const idx = (e && e.detail && e.detail.indices) || [];
+    const slots = this.data.slots.slice();
+    const slot = slots[this.slotIdx || 0];
+    slot.dayIndex = clampIdx(idx[0], DAY_PICK.length - 1);
+    slot.startSec = clampIdx(idx[1], SECTION_NUMS.length - 1) + 1;
+    slot.endSec = clampIdx(idx[2], SECTION_NUMS.length - 1) + 1;
+    this.setData({ slotVisible: false });
+    this.writeSlots(slots);
   },
 
   closeSlot() {
     this.setData({ slotVisible: false });
-  },
-
-
-  confirmSlot() {
-    const slots = this.data.slots.slice();
-    const slot = slots[this.slotIdx || 0];
-    slot.dayIndex = this.data.tempDay;
-    slot.startSec = this.data.tempStartSec;
-    slot.endSec = this.data.tempEndSec;
-    this.setData({ slotVisible: false });
-    this.writeSlots(slots);
   },
 
   /* ---------- 周数面板：点第一下是起点，点第二下是终点 ---------- */
@@ -763,52 +581,24 @@ Page({
 
   noop() {},
 
-  // 楼层滚筒：一列，进来直接停当前那层
+  // 楼层：一列滚筒，进来直接停当前那层
   openFloorPicker() {
-    const m = this.wheelMetrics();
-    const idx = this.data.floorIndex;
-    this.floorOffsets = idx * m.item;
-    this.floorNear = idx;
+    this.setData({ floorVisible: true });
+  },
+
+  // 单列组件回的是 { index }
+  onFloorConfirm(e) {
+    const idx = clampIdx(e && e.detail && e.detail.index, FLOOR_LABELS.length - 1);
     this.setData({
-      floorVisible: true,
-      floorWheel: wheelItems(FLOOR_LABELS, idx),
-      floorTop: idx * m.item
+      floorVisible: false,
+      floorIndex: idx,
+      floorLabel: floorLabelOf(idx),
+      roomList: this.data.roomSearch ? this.data.roomList : ROOMS_BY_FLOOR[FLOORS[idx]] || []
     });
-  },
-
-  onFloorScroll(e) {
-    if (!this.itemPx) {
-      return;
-    }
-    this.floorOffsets = e.detail.scrollTop;
-    const idx = Math.max(0, Math.min(FLOOR_LABELS.length - 1, Math.round(e.detail.scrollTop / this.itemPx)));
-    if (this.floorNear !== idx) {
-      this.floorNear = idx;
-      this.setData({ floorWheel: wheelItems(FLOOR_LABELS, idx) });
-    }
-  },
-
-  onFloorEnd() {
-    if (!this.itemPx) {
-      return;
-    }
-    const m = this.wheelMetrics();
-    const idx = Math.max(0, Math.min(FLOOR_LABELS.length - 1, Math.round((this.floorOffsets || 0) / m.item)));
-    this.floorNear = idx;
-    this.setData({ floorIndex: idx, floorTop: idx * m.item, floorWheel: wheelItems(FLOOR_LABELS, idx) });
   },
 
   closeFloorPicker() {
     this.setData({ floorVisible: false });
-  },
-
-  confirmFloor() {
-    const idx = this.data.floorIndex;
-    this.setData({
-      floorVisible: false,
-      floorLabel: floorLabelOf(idx),
-      roomList: this.data.roomSearch ? this.data.roomList : ROOMS_BY_FLOOR[FLOORS[idx]] || []
-    });
   },
 
   // 输入数字时在全部教室里过滤，不输入就看当前楼层
