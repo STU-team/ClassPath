@@ -10,6 +10,7 @@ const calls = [];
 const alerts = [];
 let promptAnswer = null;
 let confirmAnswer = true;
+const saveCalls = [];
 function makeCtx() {
   return new Proxy({}, {
     get(t, k) {
@@ -38,7 +39,13 @@ function mkEl(id) {
     appendChild(c) { this.children.push(c); return c; },
     addEventListener(n, f) { (this.listeners[n] = this.listeners[n] || []).push(f); },
     fire(n, ev) { for (const f of this.listeners[n] || []) f(ev || {}); },
-    classList: { toggle() {} },
+    classList: {
+      _set: new Set(),
+      toggle(cls, on) { if (on === false) this._set.delete(cls); else if (on === true) this._set.add(cls); else if (this._set.has(cls)) this._set.delete(cls); else this._set.add(cls); },
+      add(cls) { this._set.add(cls); },
+      remove(cls) { this._set.delete(cls); },
+      contains(cls) { return this._set.has(cls); },
+    },
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 900, height: 600 }),
   };
   // innerHTML = '' 等价于清空子节点，属性面板每次重绘都靠它
@@ -48,7 +55,7 @@ function mkEl(id) {
   });
   return self;
 }
-for (const id of ['floorTabs','stats','saveBtn','canvasEmpty','inspectorEmpty','inspectorFields','showNodes','showEdges','showLabels','showWeights','verticalFrom','verticalTo','verticalWeight','verticalAdd','verticalList','verticalCount']) boxes[id] = mkEl(id);
+for (const id of ['floorTabs','stats','saveBtn','canvasEmpty','inspectorEmpty','inspectorFields','showNodes','showEdges','showLabels','showWeights','verticalFrom','verticalTo','verticalWeight','verticalAdd','verticalList','verticalCount','checkBanner','checkTitle','checkBody','checkClose']) boxes[id] = mkEl(id);
 boxes.verticalWeight.value = '10';
 boxes.saveBtn.disabled = true;
 boxes.board = canvas;
@@ -76,6 +83,12 @@ const sandbox = {
       ],
       vertical_connections: [{from:'North_elevator_1F_left',to:'North_elevator_2F_left',weight:10}]
     } }) };
+    if (u === '/api/save') {
+      saveCalls.push(1);
+      return { json: async () => ({ ok: true, backup: '.map-backups/x.json',
+        before: { nodes: 619, edges: 653 }, after: { nodes: 620, edges: 653 },
+        checks: { genMap: { ok: true, output: '已生成 map.js' }, integrity: { ok: false, output: '4.4 连通性 FAIL' } } }) };
+    }
     throw new Error('unexpected url ' + u);
   },
   requestAnimationFrame: (f) => f(0),
@@ -91,7 +104,7 @@ function expect(cond, msg) {
   if (!cond) failures.push(msg);
 }
 
-setTimeout(() => {
+setTimeout(async () => {
   const ctxNames = new Set(calls);
   const need = ['arc','fill','stroke','moveTo','lineTo','drawImage','fillText','strokeRect','setLineDash'];
   for (const n of need) expect(ctxNames.has(n), '未调用的绘制方法：' + n);
@@ -304,6 +317,17 @@ setTimeout(() => {
   // 点空白处应取消选中
   click(20, 560);
   expect(sandbox.__state.selection === null, '点空白处未取消选中');
+
+  // 保存链路：dirty 时点保存应提交并显示校验横幅
+  expect(sandbox.__state.dirty === true, '此前编辑应让 dirty 为真');
+  boxes.saveBtn.fire('click');
+  await new Promise((r) => setTimeout(r, 30));
+  expect(saveCalls.length === 1, '保存按钮未发出请求');
+  expect(sandbox.__state.dirty === false, '保存成功后应清除 dirty');
+  expect(!boxes.checkBanner.classList.contains('hidden'), '校验横幅应显示');
+  expect(boxes.checkBanner.classList.contains('bad'), '有检查失败时横幅应标红');
+  console.log('校验横幅：', boxes.checkTitle.textContent);
+  console.log(boxes.checkBody.textContent.split('\n')[0]);
 
   if (failures.length) {
     console.error('\n烟测失败：');

@@ -275,6 +275,58 @@ body {
   display: none;
 }
 
+/* 保存后的校验结果横幅 */
+.check-banner {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  max-height: 46%;
+  overflow: auto;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-left-color: #1a9b5c;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+}
+
+.check-banner.bad {
+  border-left-color: var(--danger);
+}
+
+.check-banner.hidden {
+  display: none;
+}
+
+.check-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.check-close {
+  padding: 0 4px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--weak);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.check-body {
+  margin: 8px 0 0;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  color: #3d4451;
+}
+
 /* 属性面板 */
 .empty {
   font-size: 12px;

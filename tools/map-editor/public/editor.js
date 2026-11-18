@@ -33,7 +33,11 @@ const el = {
   verticalWeight: document.getElementById('verticalWeight'),
   verticalAdd: document.getElementById('verticalAdd'),
   verticalList: document.getElementById('verticalList'),
-  verticalCount: document.getElementById('verticalCount')
+  verticalCount: document.getElementById('verticalCount'),
+  checkBanner: document.getElementById('checkBanner'),
+  checkTitle: document.getElementById('checkTitle'),
+  checkBody: document.getElementById('checkBody'),
+  checkClose: document.getElementById('checkClose')
 };
 
 // 节点按类型取色：与地图语义对应，一眼能分清
@@ -963,17 +967,37 @@ async function saveNow() {
     state.dirty = false;
     state.stats = result.after;
     renderStats();
-    window.alert(
-      `已保存
-备份：${result.backup}
-节点 ${result.before.nodes} → ${result.after.nodes}，边 ${result.before.edges} → ${result.after.edges}`
-    );
+    showChecks(result);
   } catch (err) {
     window.alert('保存失败：' + (err && err.message));
   } finally {
     el.saveBtn.disabled = false;
     el.saveBtn.textContent = '保存';
   }
+}
+
+// 把 gen_map 与完整性校验的结果贴在画布上，失败项一眼可见
+function showChecks(result) {
+  const c = result.checks || {};
+  const gen = c.genMap || { ok: false, output: '未执行' };
+  const integ = c.integrity || { ok: false, output: '未执行' };
+
+  const lines = [
+    `备份：${result.backup}`,
+    `节点 ${result.before.nodes} → ${result.after.nodes}，边 ${result.before.edges} → ${result.after.edges}`,
+    '',
+    `[gen_map] ${gen.ok ? '通过' : gen.skipped ? '跳过' : '失败'}`,
+    gen.output || '',
+    '',
+    `[完整性校验] ${integ.ok ? '通过' : integ.skipped ? '跳过' : '失败'}`,
+    integ.output || ''
+  ];
+
+  const allOk = gen.ok && integ.ok;
+  el.checkTitle.textContent = allOk ? '已保存，同步与校验通过' : '已保存，但有检查未通过';
+  el.checkBody.textContent = lines.join('\n');
+  el.checkBanner.classList.toggle('bad', !allOk);
+  el.checkBanner.classList.remove('hidden');
 }
 
 function setEmptyText(text) {
@@ -1013,6 +1037,7 @@ bindCanvasEvents();
 
 el.verticalAdd.addEventListener('click', addVertical);
 el.saveBtn.addEventListener('click', saveNow);
+el.checkClose.addEventListener('click', () => el.checkBanner.classList.add('hidden'));
 
 window.addEventListener('keydown', (e) => {
   const tag = (e.target && e.target.tagName) || '';

@@ -3,11 +3,14 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..', '..'); // 仓库根目录
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const FLOORS_DIR = path.join(ROOT, 'frontend', 'floors');
 const MAP_PATH = path.join(ROOT, 'backend', 'building_E_simplified_map.json');
+const GEN_MAP = path.join(ROOT, 'schedule', 'gen_map.cjs');
+const INTEGRITY = path.join(ROOT, 'tests', 'engine', 'graph_integrity.test.js');
 const HOST = '127.0.0.1';
 const PORT = process.env.MAP_EDITOR_PORT ? Number(process.env.MAP_EDITOR_PORT) : 5180;
 
@@ -146,6 +149,32 @@ function saveMap(map) {
   };
 }
 
+// 保存后的同步链路：重新生成 map.js，再跑路网完整性校验。
+// 两步都不会抛给前端，失败信息原样回传，由人决定要不要回滚。
+function runStep(scriptPath, args) {
+  if (!fs.existsSync(scriptPath)) {
+    return { ok: false, skipped: true, output: `未找到 ${path.relative(ROOT, scriptPath)}` };
+  }
+  try {
+    const out = execFileSync(process.execPath, [scriptPath, ...(args || [])], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    return { ok: true, output: out.trim() };
+  } catch (err) {
+    const out = ((err && err.stdout) || '') + ((err && err.stderr) || '');
+    return { ok: false, output: (out || (err && err.message) || '执行失败').trim() };
+  }
+}
+
+function syncAfterSave() {
+  return {
+    genMap: runStep(GEN_MAP),
+    integrity: runStep(INTEGRITY)
+  };
+}
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let raw = '';
@@ -190,12 +219,16 @@ function handleApi(req, res, url) {
           json(res, 400, { ok: false, message: '请求体不是合法 JSON' });
           return;
         }
+        let result;
         try {
-          const result = saveMap(map);
-          json(res, 200, { ok: true, ...result });
+          result = saveMap(map);
         } catch (err) {
           json(res, 500, { ok: false, message: (err && err.message) || '保存失败' });
+          return;
         }
+        // 文件已经落盘，同步步骤的失败不影响 ok，但要在页面上明确告警
+        const checks = syncAfterSave();
+        json(res, 200, { ok: true, ...result, checks });
       })
       .catch((err) => {
         json(res, 400, { ok: false, message: (err && err.message) || '读取请求体失败' });
@@ -225,4 +258,4 @@ server.listen(PORT, HOST, () => {
   console.log(`仓库根目录：${ROOT}`);
 });
 
-module.exports = { server, resolveUnder, readFloorInfo, countMap, saveMap };
+module.exports = { server, resolveUnder, readFloorInfo, countMap, saveMap, syncAfterSave };
