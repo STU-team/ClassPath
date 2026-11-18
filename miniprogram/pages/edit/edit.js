@@ -381,20 +381,29 @@ Page({
     }
     const col = Number(e.currentTarget.dataset.col);
     const labels = col === 0 ? HOUR_LABELS : MIN_LABELS;
-    const total = labels.length * 3;
-    const idx = Math.max(0, Math.min(total - 1, Math.round(e.detail.scrollTop / this.itemPx)));
-    const real = idx % labels.length;
+    const n = labels.length;
+    const total = n * 3;
+    let idx = Math.max(0, Math.min(total - 1, Math.round(e.detail.scrollTop / this.itemPx)));
+    // 一离开中间那一份就立刻等价平移回中间：三份内容完全一样，
+    // 平移前后像素一模一样，看着不会跳，也永远滚不到空白的边
+    if (idx < n) {
+      idx += n;
+    } else if (idx >= n * 2) {
+      idx -= n;
+    }
+    const real = idx % n;
+    const top = idx * this.itemPx;
     if (col === 0) {
-      this.hourOffsets = e.detail.scrollTop;
-      if (this.hourNear !== real) {
+      this.hourOffsets = top;
+      if (this.hourNear !== real || Math.abs(e.detail.scrollTop - top) > 1) {
         this.hourNear = real;
-        this.setData({ hourWheel: ringWheel(labels, real) });
+        this.setData({ hourWheel: ringWheel(labels, real), hourTop: top });
       }
     } else {
-      this.minOffsets = e.detail.scrollTop;
-      if (this.minNear !== real) {
+      this.minOffsets = top;
+      if (this.minNear !== real || Math.abs(e.detail.scrollTop - top) > 1) {
         this.minNear = real;
-        this.setData({ minWheel: ringWheel(labels, real) });
+        this.setData({ minWheel: ringWheel(labels, real), minTop: top });
       }
     }
   },
