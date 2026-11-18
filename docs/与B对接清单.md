@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- |
 | 1 | `computeRoute(params)` 实现 | `miniprogram/engine/index.js` | 已交付（B-4，`3661f97`） | 路线页已改为直接调用，示例分支删除 |
 | 2 | 引擎自带的地图数据 | `miniprogram/engine/data/map.js` | 已交付（60KB，随主包） | 真机上没有 `backend/` 目录，数据必须进包 |
-| 3 | 压缩后的楼层图 | `miniprogram/assets/floors/floor_1..8.webp` | A 侧先用宽 1240 的 webp 顶着（八张 217KB），B-8 可交付更高清的正式版本替换同名文件 | 折线底下贴图；画布已按像素坐标贴图并等比缩放，换图不用改代码 |
+| 3 | 压缩后的楼层图 | `miniprogram/assets/floors/floor_1..8.png` | A 侧先用宽 1240、64 色量化的 PNG 顶着（八张约 602KB），B-8 可交付更高清的正式版本替换同名文件 | 折线底下贴图；画布已按像素坐标贴图并等比缩放，换图不用改代码；webp 在部分安卓机解不出来，已弃用 |
 | 4 | 入口节点定义 | 已提供（B-1，`832bfad`） | `entrance_north`(1089,280)、`entrance_south`(1255,1718) | 路线页「从哪里出发」两个选项已经接上 |
 
 ## 二、A 已经给 B 准备好的东西
@@ -48,4 +48,4 @@
 
 ## 关于分包
 
-早期脚手架带进来的 `miniprogram/pkgMap/` 占位页已删除，`app.json` 里的 subPackages 声明一并去掉：楼层图压到 217KB 后主包约 1.2MB，不需要分包。B 线的引擎与地图数据按契约放 `miniprogram/engine/`，`utils/engine.js` 已经按这个路径 require。引擎的 `__tests__/` 已挪到仓库根 `tests/engine/`：小程序包内以 `__` 开头的目录属于保留目录，留在包里开发者工具会报错且内容被忽略。若后续包体超限需要分包，A 侧再加 `app.json` 的 subPackages 并把 `engine/`、`assets/floors/` 迁进去。
+早期脚手架带进来的 `miniprogram/pkgMap/` 占位页已删除，`app.json` 里的 subPackages 声明一并去掉：楼层图换成 602KB 的 PNG 后主包约 1.74MB，仍在 2MB 内，不需要分包。B 线的引擎与地图数据按契约放 `miniprogram/engine/`，`utils/engine.js` 已经按这个路径 require。引擎的 `__tests__/` 已挪到仓库根 `tests/engine/`：小程序包内以 `__` 开头的目录属于保留目录，留在包里开发者工具会报错且内容被忽略。若后续包体超限需要分包，A 侧再加 `app.json` 的 subPackages 并把 `engine/`、`assets/floors/` 迁进去。

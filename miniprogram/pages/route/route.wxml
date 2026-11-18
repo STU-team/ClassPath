@@ -26,9 +26,15 @@
   <view class="cp-card route-card">
     <view class="row">
       <text class="label">从哪里出发</text>
-      <picker class="picker" range="{{entrancePick}}" range-key="label" value="{{entranceIndex}}" bindchange="onPickEntrance">
-        <view class="value">{{entrancePick[entranceIndex].label}}</view>
-      </picker>
+      <view class="seg">
+        <view
+          wx:for="{{entrancePick}}"
+          wx:key="id"
+          class="seg-item {{index === entranceIndex ? 'on' : ''}}"
+          data-index="{{index}}"
+          bindtap="onPickEntrance"
+        >{{item.label}}</view>
+      </view>
     </view>
 
     <view wx:if="{{state === 'ready'}}" class="summary">{{summary}}</view>

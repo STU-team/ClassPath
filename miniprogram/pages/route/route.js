@@ -132,7 +132,8 @@ Page({
   },
 
   onPickEntrance(e) {
-    const idx = Number(e.detail.value);
+    const ds = e.currentTarget && e.currentTarget.dataset;
+    const idx = Number(ds && ds.index !== undefined ? ds.index : e.detail.value);
     this.setData({
       entranceIndex: idx,
       fromId: ENTRANCE_PICK[idx].id

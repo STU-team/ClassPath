@@ -38,9 +38,25 @@
   color: var(--cp-brand);
 }
 
-.picker {
-  flex: 1;
-  text-align: right;
+.seg {
+  display: flex;
+  margin-left: auto;
+  padding: 4rpx;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1rpx solid var(--cp-glass-edge);
+  border-radius: 999rpx;
+}
+
+.seg-item {
+  padding: 10rpx 24rpx;
+  font-size: 26rpx;
+  color: var(--cp-text);
+  border-radius: 999rpx;
+}
+
+.seg-item.on {
+  color: #ffffff;
+  background: var(--cp-brand);
 }
 
 .summary {
