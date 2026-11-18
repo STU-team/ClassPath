@@ -118,7 +118,7 @@
       <view
         wx:for="{{weekChips}}"
         wx:key="n"
-        class="cell {{item.on ? 'on' : ''}}"
+        class="cell {{item.on ? 'on' : ''}} {{item.dim ? 'dim' : ''}}"
         hover-class="cell-on"
         data-v="{{item.n}}"
         bindtap="onPickWeek"
@@ -134,41 +134,22 @@
       <text class="sheet-title">选择上课时间</text>
       <view class="sheet-x" hover-class="sheet-x-on" bindtap="closeSlot">×</view>
     </view>
-    <view class="day-list">
-      <view
-        wx:for="{{dayPick}}"
-        wx:key="*this"
-        class="day-line {{tempDay === index ? 'on' : ''}}"
-        hover-class="day-line-on"
-        data-i="{{index}}"
-        bindtap="onPickDay"
-      >
-        <text class="day-name">{{item}}</text>
-        <text class="day-sec">{{tempStartSec === tempEndSec ? '第 ' + tempStartSec + ' 节' : '第 ' + tempStartSec + ' 节 — 第 ' + tempEndSec + ' 节'}}</text>
-      </view>
+    <view class="wheel-head">
+      <text class="wheel-col-title">星期</text>
+      <text class="wheel-col-title">开始节</text>
+      <text class="wheel-col-title">结束节</text>
     </view>
-    <view class="week-label">开始节</view>
-    <view class="cell-grid small">
-      <view
-        wx:for="{{sectionNums}}"
-        wx:key="*this"
-        class="cell {{tempStartSec === item ? 'on' : ''}}"
-        hover-class="cell-on"
-        data-v="{{item}}"
-        bindtap="onPickStartSec"
-      >{{item}}</view>
-    </view>
-    <view class="week-label">结束节</view>
-    <view class="cell-grid small">
-      <view
-        wx:for="{{sectionNums}}"
-        wx:key="*this"
-        class="cell {{tempEndSec === item ? 'on' : ''}}"
-        hover-class="cell-on"
-        data-v="{{item}}"
-        bindtap="onPickEndSec"
-      >{{item}}</view>
-    </view>
+    <picker-view class="wheel" indicator-style="height: 56px;" value="{{wheelValue}}" bindchange="onWheelChange">
+      <picker-view-column>
+        <view class="wheel-item" wx:for="{{dayPick}}" wx:key="*this">{{item}}</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view class="wheel-item" wx:for="{{sectionNums}}" wx:key="*this">{{item}}</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view class="wheel-item" wx:for="{{sectionNums}}" wx:key="*this">{{item}}</view>
+      </picker-view-column>
+    </picker-view>
     <view class="go" hover-class="go-on" bindtap="confirmSlot">保存</view>
   </view>
 
@@ -183,9 +164,17 @@
       <input class="search-input" value="{{roomSearch}}" placeholder="输入教室号过滤，如 20" type="number" maxlength="3" bindinput="onRoomSearch" />
     </view>
 
-    <picker wx:if="{{!roomSearch}}" class="picker-floor" range="{{floorPick}}" value="{{floorPickIndex}}" bindchange="onPickFloor">
-      <view class="floor-value">{{floorPick[floorPickIndex]}} · 点击换楼层</view>
-    </picker>
+    <scroll-view wx:if="{{!roomSearch}}" class="floor-scroll" scroll-x>
+      <view class="floor-tabs">
+        <view
+          wx:for="{{floorTabs}}"
+          wx:key="f"
+          class="floor-tab {{item.on ? 'on' : ''}}"
+          data-i="{{item.i}}"
+          bindtap="onPickFloorTab"
+        >{{item.label}}<text class="floor-count">{{item.count}}</text></view>
+      </view>
+    </scroll-view>
 
     <scroll-view class="room-scroll" scroll-y>
       <view class="room-grid">

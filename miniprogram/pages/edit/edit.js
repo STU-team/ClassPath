@@ -33,6 +33,11 @@ ROOM_IDS.forEach((id) => {
 });
 const FLOOR_PICK = FLOORS.map((f) => f + ' 楼（' + ROOMS_BY_FLOOR[f].length + '）');
 
+// 教室面板上方用一排楼层标签，取代原生滚轮选择
+function floorTabs(active) {
+  return FLOORS.map((f, i) => ({ i, f, label: f + ' 楼', count: ROOMS_BY_FLOOR[f].length, on: i === active }));
+}
+
 // 一门课可能一周上两次，页面上按「时段」排队，一个时段最后存成一条课程记录
 function makeSlot(dayIndex, startSec, endSec, weekStart, weekEnd, weekMode) {
   const slot = {
@@ -92,6 +97,8 @@ Page({
     tempMode: 'all',
     weekChips: [],
     floorPick: FLOOR_PICK,
+    floorTabs: floorTabs(0),
+    wheelValue: [0, 0, 1],
     floorPickIndex: 0,
     roomList: [],
     roomPickerVisible: false,
@@ -263,7 +270,25 @@ Page({
       slotVisible: true,
       tempDay: slot.dayIndex,
       tempStartSec: slot.startSec,
-      tempEndSec: slot.endSec
+      tempEndSec: slot.endSec,
+      wheelValue: [slot.dayIndex, slot.startSec - 1, slot.endSec - 1]
+    });
+  },
+
+  // 滚轮一起出三列：星期、开始节、结束节；结束节被拉早于开始节时自动跟上
+  onWheelChange(e) {
+    const v = e.detail.value || [];
+    const day = v[0] || 0;
+    let start = (v[1] || 0) + 1;
+    let end = (v[2] || 0) + 1;
+    if (end < start) {
+      end = start;
+    }
+    this.setData({
+      tempDay: day,
+      tempStartSec: start,
+      tempEndSec: end,
+      wheelValue: [day, start - 1, end - 1]
     });
   },
 
@@ -313,7 +338,11 @@ Page({
       tempStart: slot.startIndex + schedule.WEEK_MIN,
       tempEnd: slot.endIndex + schedule.WEEK_MIN,
       tempMode: slot.weekMode || 'all',
-      weekChips: this.weekChips(slot.startIndex + schedule.WEEK_MIN, slot.endIndex + schedule.WEEK_MIN)
+      weekChips: this.weekChips(
+        slot.startIndex + schedule.WEEK_MIN,
+        slot.endIndex + schedule.WEEK_MIN,
+        slot.weekMode || 'all'
+      )
     });
   },
 
@@ -321,8 +350,13 @@ Page({
     this.setData({ weekVisible: false });
   },
 
-  weekChips(start, end) {
-    return WEEK_NUMS.map((n) => ({ n, on: n >= start && n <= end }));
+  // 格子按「区间 + 单双周」一起算：区间外的暗下去，区间内但奇偶不对的淡一档
+  weekChips(start, end, mode) {
+    return WEEK_NUMS.map((n) => {
+      const inRange = n >= start && n <= end;
+      const parityOk = mode === 'odd' ? n % 2 === 1 : mode === 'even' ? n % 2 === 0 : true;
+      return { n, on: inRange && parityOk, dim: inRange && !parityOk };
+    });
   },
 
   onPickWeek(e) {
@@ -338,11 +372,19 @@ Page({
       end = Math.max(this.weekAnchor, v);
       this.weekAnchor = null;
     }
-    this.setData({ tempStart: start, tempEnd: end, weekChips: this.weekChips(start, end) });
+    this.setData({
+      tempStart: start,
+      tempEnd: end,
+      weekChips: this.weekChips(start, end, this.data.tempMode)
+    });
   },
 
   onPickMode(e) {
-    this.setData({ tempMode: e.currentTarget.dataset.mode });
+    const mode = e.currentTarget.dataset.mode;
+    this.setData({
+      tempMode: mode,
+      weekChips: this.weekChips(this.data.tempStart, this.data.tempEnd, mode)
+    });
   },
 
   // 全选：1 到学期最后一周
@@ -352,7 +394,7 @@ Page({
       tempStart: schedule.WEEK_MIN,
       tempEnd: schedule.WEEK_MAX,
       tempMode: 'all',
-      weekChips: this.weekChips(schedule.WEEK_MIN, schedule.WEEK_MAX)
+      weekChips: this.weekChips(schedule.WEEK_MIN, schedule.WEEK_MAX, 'all')
     });
   },
 
@@ -376,6 +418,7 @@ Page({
       roomSearch: '',
       roomPickerVisible: true,
       floorPickIndex: idx,
+      floorTabs: floorTabs(idx),
       roomList: ROOMS_BY_FLOOR[FLOORS[idx]] || []
     });
   },
@@ -390,6 +433,16 @@ Page({
     const idx = Number(e.detail.value);
     this.setData({
       floorPickIndex: idx,
+      floorTabs: floorTabs(idx),
+      roomList: ROOMS_BY_FLOOR[FLOORS[idx]] || []
+    });
+  },
+
+  onPickFloorTab(e) {
+    const idx = Number(e.currentTarget.dataset.i);
+    this.setData({
+      floorPickIndex: idx,
+      floorTabs: floorTabs(idx),
       roomList: ROOMS_BY_FLOOR[FLOORS[idx]] || []
     });
   },

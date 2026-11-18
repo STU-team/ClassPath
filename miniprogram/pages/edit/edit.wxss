@@ -216,50 +216,7 @@
   color: var(--cp-text-weak);
 }
 
-/* 星期各行：选中的一行加深，其余留灰 */
-.day-list {
-  margin-bottom: 8rpx;
-}
 
-.day-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 24rpx 8rpx;
-  border-bottom: 1rpx solid var(--cp-line);
-}
-
-.day-line:last-child {
-  border-bottom: none;
-}
-
-.day-line.on {
-  background: var(--cp-brand-soft);
-  border-radius: 12rpx;
-}
-
-.day-name {
-  font-size: 28rpx;
-  color: var(--cp-text-weak);
-}
-
-.day-sec {
-  font-size: 26rpx;
-  color: rgba(31, 35, 41, 0.22);
-}
-
-.day-line.on .day-name {
-  font-weight: 600;
-  color: var(--cp-text);
-}
-
-.day-line.on .day-sec {
-  color: var(--cp-text);
-}
-
-.day-line-on {
-  background: rgba(255, 255, 255, 0.45);
-}
 
 /* 面板底部的整条保存键 */
 .go {
@@ -279,16 +236,38 @@
   opacity: 0.92;
 }
 
-.picker-floor {
-  margin-top: 12rpx;
+/* 楼层用一排标签切换，不再弹原生滚轮 */
+.floor-scroll {
+  margin-top: 8rpx;
+  white-space: nowrap;
 }
 
-.floor-value {
-  padding: 12rpx 0;
+.floor-tabs {
+  display: flex;
+  padding: 6rpx 0 12rpx;
+}
+
+.floor-tab {
+  flex-shrink: 0;
+  margin-right: 16rpx;
+  padding: 12rpx 24rpx;
   font-size: 26rpx;
   color: var(--cp-brand);
-  text-align: center;
-  border-bottom: 1rpx solid var(--cp-line);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1rpx solid var(--cp-glass-edge);
+  border-radius: 999rpx;
+}
+
+.floor-tab.on {
+  color: #ffffff;
+  background: var(--cp-brand);
+  border-color: var(--cp-brand);
+}
+
+.floor-count {
+  margin-left: 8rpx;
+  font-size: 22rpx;
+  opacity: 0.7;
 }
 
 .search {
@@ -308,15 +287,18 @@
   max-height: 48vh;
 }
 
+/* 教室格子 4 列居中，最后一行不满也居左排齐，不歪 */
 .room-grid {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  padding: 0 4rpx;
 }
 
 .room-cell {
-  width: 20%;
+  width: 23%;
   padding: 16rpx 0;
-  margin-bottom: 12rpx;
+  margin: 0 1% 12rpx;
   text-align: center;
   font-size: 26rpx;
   color: var(--cp-text);
@@ -412,4 +394,36 @@
 .center {
   text-align: center;
   padding: 8rpx 0 4rpx;
+}
+/* 单双周：区间内但奇偶对不上的周留个淡影，一眼看出哪些周不上 */
+.cell.dim {
+  color: rgba(47, 111, 237, 0.42);
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* 上课时间滚轮：三列一起转，中间高亮条由 picker-view 自己画 */
+.wheel-head {
+  display: flex;
+  margin-top: 6rpx;
+  padding: 0 4rpx;
+}
+
+.wheel-col-title {
+  flex: 1;
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--cp-text-weak);
+}
+
+.wheel {
+  height: 380rpx;
+  margin-top: 4rpx;
+}
+
+.wheel-item {
+  line-height: 56px;
+  height: 56px;
+  text-align: center;
+  font-size: 30rpx;
+  color: var(--cp-text);
 }
