@@ -4,7 +4,7 @@
     <view class="li-file">{{lastImport.fileName}}</view>
     <view class="li-sub">{{lastImport.time}} · {{lastImport.count}} 门课 · {{lastImport.mode}}到「{{lastImport.ttName}}」</view>
     <view wx:if="{{lastImport.filePath}}" class="li-open" hover-class="li-open-on" bindtap="openLastFile">查看导入的文件 ›</view>
-    <view wx:else class="li-open weak">这次是用粘贴文字导入的，没有原文件</view>
+    <view wx:else class="li-open weak">这次没留下原文件，重新导入一次就会存下来</view>
   </view>
 
   <view wx:if="{{status !== 'parsed' && hasTt}}" class="cp-card tt-now" bindtap="goTimetables">
