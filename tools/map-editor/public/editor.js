@@ -1,4 +1,4 @@
-// 地图编辑器前端：1-4 阶段只有骨架，负责加载数据与切换楼层，画布暂不绘制内容。
+// 地图编辑器前端：1-5 阶段负责底图渲染与楼层切换，节点与边尚未绘制。
 'use strict';
 
 const state = {
@@ -6,7 +6,10 @@ const state = {
   map: null, // 权威地图 JSON
   stats: { nodes: 0, edges: 0 },
   currentFloor: 1,
-  selection: null // 后续阶段使用
+  selection: null, // 后续阶段使用
+  view: { scale: 1, tx: 0, ty: 0 }, // 图纸像素 → 屏幕像素
+  image: null, // 当前楼层底图（HTMLImageElement）
+  imageLoading: false
 };
 
 const el = {
@@ -51,7 +54,76 @@ function resizeCanvas() {
   el.canvas.width = Math.max(1, Math.round(rect.width * dpr));
   el.canvas.height = Math.max(1, Math.round(rect.height * dpr));
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw();
+}
+
+// 让整层图刚好放进画布并居中
+function fitView() {
+  const size = floorSize(state.currentFloor);
+  if (!size) return;
+  const rect = el.canvas.getBoundingClientRect();
+  const pad = 16;
+  const scale = Math.min(
+    (rect.width - pad * 2) / size.width,
+    (rect.height - pad * 2) / size.height
+  );
+  state.view.scale = scale > 0 ? scale : 1;
+  state.view.tx = (rect.width - size.width * state.view.scale) / 2;
+  state.view.ty = (rect.height - size.height * state.view.scale) / 2;
+}
+
+function loadFloorImage(floor) {
+  const size = floorSize(floor);
+  state.image = null;
+  state.imageLoading = true;
+  draw();
+  if (!size) {
+    state.imageLoading = false;
+    return;
+  }
+  const img = new Image();
+  img.onload = () => {
+    if (state.currentFloor !== floor) return; // 期间又切层了，丢弃
+    state.image = img;
+    state.imageLoading = false;
+    draw();
+  };
+  img.onerror = () => {
+    if (state.currentFloor !== floor) return;
+    state.imageLoading = false;
+    draw();
+  };
+  img.src = size.image;
+}
+
+function draw() {
+  const rect = el.canvas.getBoundingClientRect();
   ctx.clearRect(0, 0, rect.width, rect.height);
+
+  const size = floorSize(state.currentFloor);
+  if (!size) return;
+
+  const { scale, tx, ty } = state.view;
+  const w = size.width * scale;
+  const h = size.height * scale;
+
+  // 图纸底背景，图片没到位时也能看清边界
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(tx, ty, w, h);
+
+  if (state.image) {
+    ctx.drawImage(state.image, tx, ty, w, h);
+  } else if (state.imageLoading) {
+    ctx.fillStyle = '#9aa3b2';
+    ctx.font = '13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('正在加载楼层底图…', tx + w / 2, ty + h / 2);
+  }
+
+  ctx.strokeStyle = '#c8cfdb';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(tx + 0.5, ty + 0.5, w - 1, h - 1);
 }
 
 function switchFloor(floor) {
@@ -61,6 +133,9 @@ function switchFloor(floor) {
   renderFloorTabs();
   renderStats();
   resizeCanvas();
+  fitView();
+  loadFloorImage(floor);
+  draw();
 }
 
 function setEmptyText(text) {
@@ -84,6 +159,9 @@ async function loadAll() {
   renderFloorTabs();
   renderStats();
   resizeCanvas();
+  fitView();
+  loadFloorImage(state.currentFloor);
+  draw();
   setEmptyText('');
   el.saveBtn.disabled = false;
 }
