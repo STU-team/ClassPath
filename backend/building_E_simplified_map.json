@@ -723,6 +723,24 @@
           "x": 1255,
           "y": 1718,
           "type": "entrance"
+        },
+        {
+          "id": "entrance_library_north",
+          "x": 1790,
+          "y": 818,
+          "type": "entrance"
+        },
+        {
+          "id": "entrance_library_middle",
+          "x": 1800,
+          "y": 1253,
+          "type": "entrance"
+        },
+        {
+          "id": "entrance_library_south",
+          "x": 1790,
+          "y": 1643,
+          "type": "entrance"
         }
       ],
       "edges": [
@@ -1360,6 +1378,21 @@
           "node1": "entrance_south",
           "node2": "1N20",
           "weight": 111.13
+        },
+        {
+          "node1": "entrance_library_north",
+          "node2": "1N5",
+          "weight": 69.0
+        },
+        {
+          "node1": "entrance_library_middle",
+          "node2": "1N12",
+          "weight": 63.0
+        },
+        {
+          "node1": "entrance_library_south",
+          "node2": "1N13",
+          "weight": 49.0
         }
       ]
     },

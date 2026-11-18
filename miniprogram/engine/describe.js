@@ -100,6 +100,16 @@ function createDescribe(graph) {
     if (isEntrance(nodeId)) {
       const floor = getFloor(nodeId);
       const floorText = floor ? `${floor}楼` : '';
+      // 图书馆侧入口带库别前缀，必须先判，否则 _north/_south 会把
+      // entrance_library_north 认成「1楼北门」。顺序不能调。
+      if (nodeId.startsWith('entrance_library_')) {
+        const side = nodeId.endsWith('_north')
+          ? '北'
+          : nodeId.endsWith('_south')
+            ? '南'
+            : '中';
+        return `${floorText}图书馆侧${side}门`;
+      }
       if (nodeId.endsWith('_north')) {
         return `${floorText}北门`;
       }
