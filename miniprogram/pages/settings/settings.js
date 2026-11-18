@@ -70,8 +70,11 @@ Page({
 
   load() {
     const s = storage.getSettings();
-    const weekNow = storage.getWeek().now;
     const totalWeeks = s.totalWeeks || 20;
+    // 跟首页同一条规则：没手动翻过就按开学日期算当前周
+    const stored = storage.getWeek();
+    const computed = timetableUtil.weekOfTerm(s.termStart, totalWeeks);
+    const weekNow = stored.auto !== false && computed ? computed : stored.now;
     const weekPick = [];
     for (let i = 1; i <= totalWeeks; i++) {
       weekPick.push('第 ' + i + ' 周');
@@ -114,7 +117,7 @@ Page({
     const weekPick = this.data.weekPick;
     const patch = { termStart };
     if (week) {
-      storage.setWeek(week);
+      storage.setWeek(week, true);
       patch.weekNow = week;
       patch.weekIndex = Math.min(weekPick.length - 1, week - 1);
     }
@@ -161,7 +164,8 @@ Page({
 
   changeWeek(e) {
     const week = Number(e.detail.value) + 1;
-    storage.setWeek(week);
+    // 自己选了周就停在这一周，不再跟着开学日期算
+    storage.setWeek(week, false);
     this.setData({ weekNow: week, weekIndex: Number(e.detail.value) });
   },
 

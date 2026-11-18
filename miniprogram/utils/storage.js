@@ -180,16 +180,19 @@ function setSettings(patch) {
   return write(KEYS.settings, Object.assign(getSettings(), patch || {}));
 }
 
+// 周次带一个「自动」标记：auto 为真表示跟着开学日期算，
+// 用户自己翻到某一周之后 auto 变假，下次进来就停在他看的那一周
 function getWeek() {
-  return read(KEYS.week);
+  const w = read(KEYS.week);
+  return { now: w.now, auto: w.auto !== false };
 }
 
-function setWeek(now) {
+function setWeek(now, auto) {
   const n = Number(now);
   if (!Number.isInteger(n) || n < 1) {
     return false;
   }
-  return write(KEYS.week, { now: n });
+  return write(KEYS.week, { now: n, auto: auto !== false });
 }
 
 module.exports = {

@@ -24,8 +24,15 @@ Page({
   onShow() {
     this.loadCourses();
     this.loadSettings();
-    this.setData({ weekNow: storage.getWeek().now });
+    this.setData({ weekNow: this.currentWeek() });
     this.refresh();
+  },
+
+  // 该看哪一周：没手动翻过就按开学日期算，翻了就停在翻到的那一周
+  currentWeek() {
+    const w = storage.getWeek();
+    const cur = timetableUtil.weekOfTerm(this.settings.termStart, this.settings.totalWeeks);
+    return w.auto !== false && cur ? cur : w.now;
   },
 
   // 新用户本地没有任何课表：不铺示例数据，直接空网格 + 导入引导
@@ -106,7 +113,8 @@ Page({
     if (next === this.data.weekNow) {
       return;
     }
-    storage.setWeek(next);
+    // 手动翻周就不自动跟着开学日期走了
+    storage.setWeek(next, false);
     this.setData({ weekNow: next });
     this.refresh();
   },
@@ -117,7 +125,8 @@ Page({
     if (!target || target === this.data.weekNow) {
       return;
     }
-    storage.setWeek(target);
+    // 回到本周 = 交还给自动，之后按日期算
+    storage.setWeek(target, true);
     this.setData({ weekNow: target });
     this.refresh();
   },
