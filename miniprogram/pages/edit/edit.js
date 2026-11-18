@@ -73,19 +73,54 @@ function fillSlotText(slot) {
 
 // 色盘取色：色相按角度、明度按半径，中心最浅，边缘最饱和，
 // 和 canvas 上画的那一层白色径向渐变完全对应
-function wheelColor(angle, dist, radius) {
-  const hue = ((angle * 180) / Math.PI + 360) % 360;
-  const t = radius ? Math.min(1, dist / radius) : 0;
-  const alpha = t <= 0.55 ? 1 - (t / 0.55) * 0.45 : 0.55 - ((t - 0.55) / 0.45) * 0.55;
-  const hex = schedule.hslToHex(hue / 360, 0.55, 0.62).slice(1);
-  const r = parseInt(hex.slice(0, 2), 16);
-  const g = parseInt(hex.slice(2, 4), 16);
-  const b = parseInt(hex.slice(4, 6), 16);
-  const mix = (v) => {
-    const n = Math.round(v * (1 - alpha) + 255 * alpha);
-    return (n < 16 ? '0' : '') + n.toString(16);
+// HSV 转十六进制，饱和度/明度方块取色用
+function hsvToHex(h, s, v) {
+  const c = v * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = v - c;
+  const rgb = [
+    [c, x, 0],
+    [x, c, 0],
+    [0, c, x],
+    [0, x, c],
+    [x, 0, c],
+    [c, 0, x]
+  ][Math.floor(h / 60) % 6];
+  const hex = (n) => {
+    const v2 = Math.round((n + m) * 255);
+    const s2 = Math.max(0, Math.min(255, v2)).toString(16);
+    return (s2.length < 2 ? '0' : '') + s2;
   };
-  return '#' + mix(r) + mix(g) + mix(b);
+  return '#' + hex(rgb[0]) + hex(rgb[1]) + hex(rgb[2]);
+}
+
+// 已有颜色回填到方块上，重新打开面板时游标停在原地
+function hexToHsv(hex) {
+  const clean = String(hex || '').replace('#', '');
+  if (clean.length !== 6) {
+    return { h: 0, s: 1, v: 1 };
+  }
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  let h = 0;
+  if (d) {
+    if (max === r) {
+      h = ((g - b) / d) % 6;
+    } else if (max === g) {
+      h = (b - r) / d + 2;
+    } else {
+      h = (r - g) / d + 4;
+    }
+    h = Math.round(h * 60);
+    if (h < 0) {
+      h += 360;
+    }
+  }
+  return { h, s: max ? d / max : 0, v: max };
 }
 // 滚轮的远近：居中的那格放大加粗，紧邻的两格略小，再远的更淡更小
 function wheelItems(labels, selected) {
@@ -109,6 +144,13 @@ Page({
     colorDraft: '',
     swatchColor: '',
     colorPickVisible: false,
+    // 调色盘：色相 0-360，饱和度与明度为 0-1，百分比只给游标定位用
+    colorHue: 0,
+    colorSat: 1,
+    colorVal: 1,
+    huePct: 0,
+    satPct: 100,
+    valPct: 0,
     slots: [],
     // 行上显示的文案，由 syncRoom() 与时段文案各自算出来
     roomText: '',
@@ -384,76 +426,119 @@ Page({
 
   openColorPicker() {
     const draft = this.data.color || this.data.swatchColor || schedule.colorOf(this.data.name || '新课程');
-    this.setData({ colorPickVisible: true, colorDraft: draft });
-    // 面板进场后才有 canvas 节点，下一帧再画
-    setTimeout(() => this.drawWheel(), 60);
+    const hsv = hexToHsv(draft);
+    this.setData({
+      colorPickVisible: true,
+      colorDraft: draft,
+      colorHue: hsv.h,
+      colorSat: hsv.s,
+      colorVal: hsv.v,
+      huePct: (hsv.h / 360) * 100,
+      satPct: hsv.s * 100,
+      valPct: (1 - hsv.v) * 100
+    });
+    // canvas 要在面板真正挂上之后才拿得到节点
+    setTimeout(() => {
+      this.drawSv();
+      this.measureHue();
+    }, 80);
   },
 
   closeColorPicker() {
     this.setData({ colorPickVisible: false });
   },
 
-  // 画色盘：360 个色相扇区拼成圆，再盖一层白色径向渐变做明度
-  drawWheel() {
+  // 饱和度/明度方块：横向白→纯色相，纵向叠一层黑色做明度
+  drawSv() {
     const q = wx.createSelectorQuery().in(this);
     q
-      .select('#colorWheel')
-      .fields({ node: true, size: true })
-      .exec((res) => {
+      .select('#svCanvas')
+      .fields({ node: true, size: true });
+    q.select('#svCanvas').boundingClientRect();
+    q.exec((res) => {
         const info = res && res[0];
         if (!info || !info.node) {
           return;
         }
+        const box = res[1] || {};
         const canvas = info.node;
-        const dpr = wx.getWindowInfo ? wx.getWindowInfo().pixelRatio : 2;
-        const w = info.width || 240;
-        const h = info.height || 240;
+        const dpr = (wx.getWindowInfo && wx.getWindowInfo().pixelRatio) || 2;
+        const w = info.width || 220;
+        const h = info.height || 200;
         canvas.width = w * dpr;
         canvas.height = h * dpr;
         const ctx = canvas.getContext('2d');
         ctx.scale(dpr, dpr);
         ctx.clearRect(0, 0, w, h);
-        const cx = w / 2;
-        const cy = h / 2;
-        const radius = Math.min(w, h) / 2 - 2;
-        for (let a = 0; a < 360; a++) {
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.arc(cx, cy, radius, ((a - 90) * Math.PI) / 180, ((a + 1.6 - 90) * Math.PI) / 180);
-          ctx.closePath();
-          ctx.fillStyle = 'hsl(' + a + ',55%,62%)';
-          ctx.fill();
-        }
-        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-        grad.addColorStop(0, 'rgba(255,255,255,1)');
-        grad.addColorStop(0.55, 'rgba(255,255,255,0.55)');
-        grad.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.fill();
-        this.wheelGeom = { cx, cy, radius };
+        const hue = 'hsl(' + Math.round(this.data.colorHue) + ',100%,50%)';
+        const gx = ctx.createLinearGradient(0, 0, w, 0);
+        gx.addColorStop(0, 'rgba(255,255,255,1)');
+        gx.addColorStop(1, hue);
+        ctx.fillStyle = gx;
+        ctx.fillRect(0, 0, w, h);
+        const gy = ctx.createLinearGradient(0, 0, 0, h);
+        gy.addColorStop(0, 'rgba(0,0,0,0)');
+        gy.addColorStop(1, 'rgba(0,0,0,1)');
+        ctx.fillStyle = gy;
+        ctx.fillRect(0, 0, w, h);
+        // 触摸点若给的是相对视口的坐标，用这个位置反推回方块内
+        this.svRect = { w, h, top: box.top || 0, left: box.left || 0 };
       });
   },
 
-  // 点到色盘哪一下：角度算色相、半径算明度
-  onWheelTap(e) {
+  // 方块取色：横轴饱和度，纵轴明度
+  onSvTouch(e) {
     const t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || {};
     const x = t.x !== undefined ? t.x : t.clientX;
     const y = t.y !== undefined ? t.y : t.clientY;
-    const geom = this.wheelGeom;
-    if (!geom || x === undefined || y === undefined) {
+    const rect = this.svRect;
+    if (!rect || x === undefined || y === undefined) {
       return;
     }
-    const dx = x - geom.cx;
-    const dy = y - geom.cy;
-    const dist = Math.sqrt(dx * dx + dy * dy);
-    if (dist > geom.radius) {
-      return;
-    }
-    this.setData({ colorDraft: wheelColor(Math.atan2(dy, dx), dist, geom.radius) });
+    const lx = x - (rect.left || 0);
+    const ly = y - (rect.top || 0);
+    const s = Math.max(0, Math.min(1, lx / rect.w));
+    const v = Math.max(0, Math.min(1, 1 - ly / rect.h));
+    this.setData({
+      colorSat: s,
+      colorVal: v,
+      satPct: s * 100,
+      valPct: (1 - v) * 100,
+      colorDraft: hsvToHex(this.data.colorHue, s, v)
+    });
   },
 
+  // 色相条：纵向拖，换色相后整块方块跟着重画
+  onHueTouch(e) {
+    const t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || {};
+    const y = t.y !== undefined ? t.y : t.clientY;
+    const rect = this.hueRect;
+    if (!rect || y === undefined) {
+      return;
+    }
+    const ly = y - (rect.top || 0);
+    const ratio = Math.max(0, Math.min(1, ly / rect.h));
+    const hue = Math.min(359, Math.round(ratio * 360));
+    this.setData({
+      colorHue: hue,
+      huePct: (hue / 360) * 100,
+      colorDraft: hsvToHex(hue, this.data.colorSat, this.data.colorVal)
+    });
+    this.drawSv();
+  },
+
+  // 色相条的高度也要量一下，拖动时才知道比例
+  measureHue() {
+    wx.createSelectorQuery()
+      .in(this)
+      .select('#hueBar')
+      .boundingClientRect((r) => {
+        if (r) {
+          this.hueRect = { w: r.width, h: r.height, top: r.top, left: r.left };
+        }
+      })
+      .exec();
+  },
   // 恢复按课名自动配色
   resetColor() {
     this.setData({ color: '', colorDraft: '', swatchColor: schedule.colorOf(this.data.name || '新课程') });

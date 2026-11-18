@@ -314,16 +314,56 @@
 }
 
 
-/* 色盘：圆形 canvas 居中，下面一行当前色 + 恢复自动 */
-.wheel-wrap {
+/* 调色盘：左边饱和度/明度方块，右边一条竖色相条 */
+.cp-body {
   display: flex;
-  justify-content: center;
-  padding: 8rpx 0 12rpx;
+  align-items: stretch;
+  padding: 8rpx 8rpx 4rpx;
 }
 
-.color-wheel {
-  width: 460rpx;
-  height: 460rpx;
+.sv-box {
+  position: relative;
+  flex: 1 1 auto;
+  height: 400rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.sv-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.sv-dot {
+  position: absolute;
+  width: 34rpx;
+  height: 34rpx;
+  margin: -17rpx 0 0 -17rpx;
+  border-radius: 50%;
+  border: 3rpx solid #fff;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+.hue-bar {
+  position: relative;
+  width: 48rpx;
+  height: 400rpx;
+  margin-left: 16rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(180deg, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+}
+
+.hue-thumb {
+  position: absolute;
+  left: 50%;
+  width: 60rpx;
+  height: 22rpx;
+  margin: -11rpx 0 0 -30rpx;
+  border-radius: 12rpx;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.22);
+  pointer-events: none;
 }
 
 .color-now {

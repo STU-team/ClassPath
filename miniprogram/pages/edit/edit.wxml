@@ -75,15 +75,21 @@
 
   <view class="go" hover-class="go-on" bindtap="save">保存</view>
 
-  <!-- 颜色：色盘取色，点哪取哪，右下角小窗是当前色 -->
+  <!-- 颜色：饱和度/明度方块 + 色相条，点哪取哪 -->
   <view wx:if="{{colorPickVisible}}" class="mask" bindtap="closeColorPicker"></view>
   <view wx:if="{{colorPickVisible}}" class="sheet" catchtap="noop">
     <view class="sheet-top">
       <text class="sheet-title">课程颜色</text>
       <view class="sheet-x" hover-class="sheet-x-on" bindtap="closeColorPicker">×</view>
     </view>
-    <view class="wheel-wrap">
-      <canvas type="2d" id="colorWheel" class="color-wheel" bindtouchstart="onWheelTap"></canvas>
+    <view class="cp-body">
+      <view class="sv-box">
+        <canvas type="2d" id="svCanvas" class="sv-canvas" bindtouchstart="onSvTouch" bindtouchmove="onSvTouch"></canvas>
+        <view class="sv-dot" style="left:{{satPct}}%;top:{{valPct}}%"></view>
+      </view>
+      <view class="hue-bar" id="hueBar" bindtouchstart="onHueTouch" bindtouchmove="onHueTouch">
+        <view class="hue-thumb" style="top:{{huePct}}%"></view>
+      </view>
     </view>
     <view class="color-now">
       <view class="swatch" style="background:{{colorDraft || swatchColor}}"></view>
