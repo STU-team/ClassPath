@@ -105,7 +105,8 @@ Page({
         time: (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + pad(d.getHours()) + ':' + pad(d.getMinutes()),
         count: last.count || 0,
         ttName: last.ttName || '',
-        mode: last.mode === 'new' ? '新建' : '覆盖'
+        mode: last.mode === 'new' ? '新建' : '覆盖',
+        filePath: last.filePath || ''
       };
     }
     this.setData({
@@ -612,18 +613,61 @@ Page({
     if (Object.keys(patch).length) {
       storage.setSettings(patch);
     }
-    storage.setLastImport({
-      fileName: this.data.fileName || '粘贴的课表文字',
-      count: this.data.courses.length,
-      mode,
-      ttName: storage.getActiveName(),
-      term: meta['学年学期'] || ''
+    // 选文件导入的，把原文件存到本机，之后还能点开看
+    this.keepImportFile((savedPath) => {
+      storage.setLastImport({
+        fileName: this.data.fileName || '粘贴的课表文字',
+        count: this.data.courses.length,
+        mode,
+        ttName: storage.getActiveName(),
+        term: meta['学年学期'] || '',
+        filePath: savedPath
+      });
+      wx.showToast({ title: '已导入', icon: 'success' });
+      this.clearDraft();
+      this.loadTimetables();
+      setTimeout(() => {
+        wx.navigateBack();
+      }, 600);
     });
-    wx.showToast({ title: '已导入', icon: 'success' });
-    this.clearDraft();
-    this.loadTimetables();
-    setTimeout(() => {
-      wx.navigateBack();
-    }, 600);
+  },
+
+  // saveFile 会把临时文件挪到小程序自己的目录，下次进来仍能打开；失败只影响回看不影响导入
+  keepImportFile(cb) {
+    const p = this.data.filePath;
+    if (!p || this.data.mode !== 'file') {
+      cb('');
+      return;
+    }
+    try {
+      wx.getFileSystemManager().saveFile({
+        tempFilePath: p,
+        success: (res) => cb(res.savedFilePath || ''),
+        fail: () => cb('')
+      });
+    } catch (err) {
+      cb('');
+    }
+  },
+
+  openLastFile() {
+    const last = this.data.lastImport;
+    if (!last || !last.filePath) {
+      wx.showModal({
+        title: '看不到了',
+        content: '这次导入没留下原文件（比如是用粘贴文字导入的），重新选一次文件导入时就会存下来',
+        showCancel: false
+      });
+      return;
+    }
+    const m = /\.([a-zA-Z0-9]+)$/.exec(last.fileName || '');
+    wx.openDocument({
+      filePath: last.filePath,
+      fileType: m ? m[1].toLowerCase() : '',
+      showMenu: true,
+      fail: () => {
+        wx.showModal({ title: '打开失败', content: '文件可能被清理了，重新导入一次就会再存一份', showCancel: false });
+      }
+    });
   }
 });
