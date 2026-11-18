@@ -1,10 +1,14 @@
 <view class="page">
-  <view wx:if="{{status !== 'parsed' && lastImport}}" class="cp-card last-import">
-    <view class="li-title">上次导入</view>
-    <view class="li-file">{{lastImport.fileName}}</view>
-    <view class="li-sub">{{lastImport.time}} · {{lastImport.count}} 门课 · {{lastImport.mode}}到「{{lastImport.ttName}}」</view>
-    <view wx:if="{{lastImport.filePath}}" class="li-open" hover-class="li-open-on" bindtap="openLastFile">查看导入的文件 ›</view>
-    <view wx:else class="li-open weak">这次没留下原文件，重新导入一次就会存下来</view>
+  <view wx:if="{{status !== 'parsed' && imports.length}}" class="cp-card last-import">
+    <view class="li-title">这套课表的导入记录</view>
+    <view wx:for="{{imports}}" wx:key="at" class="li-row">
+      <view class="li-main">
+        <text class="li-file">{{item.fileName}}</text>
+        <text class="li-sub">{{item.time}} · {{item.count}} 门课 · {{item.mode}}导入</text>
+      </view>
+      <view wx:if="{{item.filePath}}" class="li-open" hover-class="li-open-on" data-index="{{index}}" catchtap="openLastFile">查看</view>
+      <text wx:else class="li-none">无原文件</text>
+    </view>
   </view>
 
   <view wx:if="{{status !== 'parsed' && hasTt}}" class="cp-card tt-now" bindtap="goTimetables">

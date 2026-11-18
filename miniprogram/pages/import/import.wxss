@@ -551,3 +551,36 @@
 .li-open-on {
   opacity: 0.7;
 }
+.li-row {
+  display: flex;
+  align-items: center;
+  padding-top: 18rpx;
+}
+
+.li-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.li-row .li-file {
+  display: block;
+  margin-top: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.li-none {
+  margin-left: 16rpx;
+  font-size: 22rpx;
+  color: #b0b5bd;
+}
+
+.li-open {
+  margin-left: 16rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  color: #2f6fed;
+  background: rgba(47, 111, 237, 0.08);
+}

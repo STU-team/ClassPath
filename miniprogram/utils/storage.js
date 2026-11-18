@@ -178,7 +178,43 @@ function migrateLegacy(store) {
 }
 
 function readTimetables() {
-  return migrateLegacy(read(KEYS.timetables));
+  return migrateImportRecord(migrateLegacy(read(KEYS.timetables)));
+}
+
+// 旧版把导入记录单独存了一份（cp.import.last），并进当前课表后删掉旧键
+function migrateImportRecord(store) {
+  let legacy;
+  try {
+    legacy = wx.getStorageSync(KEYS.lastImport);
+  } catch (err) {
+    return store;
+  }
+  if (!legacy) {
+    return store;
+  }
+  const data = legacy.d || legacy;
+  const item = store.items.filter((t) => t.id === store.active)[0];
+  if (item && data && data.at) {
+    item.imports = item.imports || [];
+    const dup = item.imports.some((r) => r.at === data.at);
+    if (!dup) {
+      item.imports.push({
+        at: data.at,
+        fileName: data.fileName || '',
+        count: data.count || 0,
+        mode: data.mode || 'new',
+        filePath: data.filePath || ''
+      });
+      saveTimetables(store);
+      item.imports.sort((a, b) => b.at - a.at);
+    }
+  }
+  try {
+    wx.removeStorageSync(KEYS.lastImport);
+  } catch (err) {
+    // 删不掉不影响读取，下次再试
+  }
+  return store;
 }
 
 function saveTimetables(store) {
@@ -311,6 +347,27 @@ function clearCourses() {
   return setCourses([]);
 }
 
+// 导入记录挂在课表上，切到哪套就看哪套导过什么；每套只留最近 5 条
+function addImportRecord(record, timetableId) {
+  const store = readTimetables();
+  const id = timetableId || store.active;
+  const item = store.items.filter((t) => t.id === id)[0];
+  if (!item) {
+    return false;
+  }
+  const entry = Object.assign({}, record, { at: record.at || Date.now() });
+  item.imports = [entry].concat(item.imports || []).slice(0, 5);
+  item.importedAt = entry.at;
+  return saveTimetables(store);
+}
+
+function getImportRecords(timetableId) {
+  const store = readTimetables();
+  const id = timetableId || store.active;
+  const item = store.items.filter((t) => t.id === id)[0];
+  return item ? item.imports || [] : [];
+}
+
 function getLastImport() {
   return read(KEYS.lastImport);
 }
@@ -374,6 +431,8 @@ module.exports = {
   removeTimetable,
   getLastImport,
   setLastImport,
+  addImportRecord,
+  getImportRecords,
   getSettings,
   setSettings,
   getWeek,

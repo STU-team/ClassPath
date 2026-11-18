@@ -53,7 +53,7 @@ Page({
     canImport: false,
     expandedId: '',
     // 上次导入记录与现有课表，进页面就能看到，不用再猜导过什么
-    lastImport: null,
+    imports: [],
     ttName: '',
     ttCount: 0,
     hasTt: false,
@@ -91,26 +91,24 @@ Page({
     this.setData(patch);
   },
 
-  // 现有课表与上次导入记录：导入页重进不再是一张白纸
+  // 现有课表与这套课表的导入记录：导入页重进不再是一张白纸
   loadTimetables() {
     const tt = storage.getTimetables();
     const active = tt.items.filter((t) => t.id === tt.active)[0];
-    const last = storage.getLastImport();
-    let lastView = null;
-    if (last) {
-      const d = new Date(last.at);
-      const pad = (n) => (n < 10 ? '0' + n : '' + n);
-      lastView = {
-        fileName: last.fileName || '课表文件',
+    const pad = (n) => (n < 10 ? '0' + n : '' + n);
+    const records = storage.getImportRecords().map((r) => {
+      const d = new Date(r.at);
+      return {
+        at: r.at,
+        fileName: r.fileName || '课表文件',
         time: (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + pad(d.getHours()) + ':' + pad(d.getMinutes()),
-        count: last.count || 0,
-        ttName: last.ttName || '',
-        mode: last.mode === 'new' ? '新建' : '覆盖',
-        filePath: last.filePath || ''
+        count: r.count || 0,
+        mode: r.mode === 'overwrite' ? '覆盖' : '新建',
+        filePath: r.filePath || ''
       };
-    }
+    });
     this.setData({
-      lastImport: lastView,
+      imports: records,
       hasTt: tt.items.length > 0,
       ttName: active ? active.name : '',
       ttCount: active ? active.count : 0
@@ -628,11 +626,10 @@ Page({
     }
     // 选文件导入的，把原文件存到本机，之后还能点开看
     this.keepImportFile((savedPath) => {
-      storage.setLastImport({
+      storage.addImportRecord({
         fileName: this.data.fileName || '粘贴的课表文字',
         count: this.data.courses.length,
         mode,
-        ttName: storage.getActiveName(),
         term: meta['学年学期'] || '',
         filePath: savedPath
       });
@@ -663,19 +660,19 @@ Page({
     }
   },
 
-  openLastFile() {
-    const last = this.data.lastImport;
-    if (!last || !last.filePath) {
+  openLastFile(e) {
+    const r = this.data.imports[Number(e.currentTarget.dataset.index)];
+    if (!r || !r.filePath) {
       wx.showModal({
         title: '看不到了',
-        content: '这次导入没留下原文件（比如是用粘贴文字导入的），重新选一次文件导入时就会存下来',
+        content: '这条记录没留下原文件（比如是用粘贴文字导入的），重新选文件导入时就会存下来',
         showCancel: false
       });
       return;
     }
-    const m = /\.([a-zA-Z0-9]+)$/.exec(last.fileName || '');
+    const m = /\.([a-zA-Z0-9]+)$/.exec(r.fileName || '');
     wx.openDocument({
-      filePath: last.filePath,
+      filePath: r.filePath,
       fileType: m ? m[1].toLowerCase() : '',
       showMenu: true,
       fail: () => {
