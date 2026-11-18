@@ -1,0 +1,34 @@
+:root {
+  --bg: #f5f6f8;
+  --panel: #ffffff;
+  --line: #e3e6ec;
+  --text: #24292f;
+  --weak: #6b7280;
+  --brand: #2f6fed;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.boot {
+  padding: 48px;
+}
+
+.boot h1 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.boot p {
+  margin: 0;
+  color: var(--weak);
+  font-size: 14px;
+}
