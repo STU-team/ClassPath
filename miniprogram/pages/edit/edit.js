@@ -96,7 +96,6 @@ function wheelItems(labels, selected) {
 }
 Page({
   data: {
-    isNew: true,
     id: '',
     name: '',
     teacher: '',
@@ -108,13 +107,9 @@ Page({
     // 空串代表按课名自动配色，选了就固定用这个颜色
     color: '',
     colorDraft: '',
-    colorPalette: schedule.COLORS,
     swatchColor: '',
     colorPickVisible: false,
     slots: [],
-    slotIdx: 0,
-    dayPick: DAY_PICK,
-    sectionNums: SECTION_NUMS,
     // 行上显示的文案，由 syncRoom() 与时段文案各自算出来
     roomText: '',
     slotVisible: false,
@@ -148,7 +143,6 @@ Page({
     dayWheel: [],
     startWheel: [],
     endWheel: [],
-    floorPickIndex: 0,
     roomList: [],
     roomPickerVisible: false,
     roomSearch: '',
@@ -165,7 +159,6 @@ Page({
         this.course = course;
         const span = schedule.parseSections(course);
         const base = {
-          isNew: false,
           id: course.id,
           name: course.name,
           teacher: course.teacher || '',
@@ -569,25 +562,6 @@ Page({
     this.setData({ slotVisible: false });
   },
 
-  onPickDay(e) {
-    this.setData({ tempDay: Number(e.currentTarget.dataset.i) });
-  },
-
-  onPickStartSec(e) {
-    const v = Number(e.currentTarget.dataset.v);
-    this.setData({
-      tempStartSec: v,
-      tempEndSec: v > this.data.tempEndSec ? v : this.data.tempEndSec
-    });
-  },
-
-  onPickEndSec(e) {
-    const v = Number(e.currentTarget.dataset.v);
-    this.setData({
-      tempEndSec: v,
-      tempStartSec: v < this.data.tempStartSec ? v : this.data.tempStartSec
-    });
-  },
 
   confirmSlot() {
     const slots = this.data.slots.slice();

@@ -68,15 +68,7 @@
   color: var(--cp-text-weak);
 }
 
-.sec-del {
-  padding: 6rpx 10rpx;
-  font-size: 24rpx;
-  color: var(--cp-danger);
-}
 
-.sec-del-on {
-  opacity: 0.6;
-}
 
 .mask {
   position: fixed;
@@ -194,10 +186,6 @@
   box-sizing: border-box;
 }
 
-.cell-grid.small .cell {
-  padding: 14rpx 0;
-  font-size: 26rpx;
-}
 
 .cell.on {
   color: #ffffff;
@@ -210,11 +198,6 @@
   transform: scale(0.96);
 }
 
-.week-label {
-  margin: 10rpx 0 8rpx;
-  font-size: 24rpx;
-  color: var(--cp-text-weak);
-}
 
 
 
@@ -330,10 +313,6 @@
   padding-left: 16rpx;
 }
 
-.grow {
-  flex: 1;
-  text-align: right;
-}
 
 /* 色盘：圆形 canvas 居中，下面一行当前色 + 恢复自动 */
 .wheel-wrap {
@@ -370,10 +349,6 @@
   color: var(--cp-brand);
 }
 
-.center {
-  text-align: center;
-  padding: 8rpx 0 4rpx;
-}
 /* 单双周：区间内但奇偶对不上的周留个淡影，一眼看出哪些周不上 */
 .cell.dim {
   color: rgba(47, 111, 237, 0.42);
