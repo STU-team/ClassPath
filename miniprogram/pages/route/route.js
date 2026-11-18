@@ -5,10 +5,8 @@ const engine = require('../../utils/engine');
 const routeView = require('../../utils/routeView');
 const floorsData = require('../../data/floors');
 
-const ENTRANCE_PICK = [
-  { id: floorsData.ENTRANCE.north.id, label: floorsData.ENTRANCE.north.label },
-  { id: floorsData.ENTRANCE.south.id, label: floorsData.ENTRANCE.south.label }
-];
+// 出发入口下拉直接取 floors.js 的清单，加入口时只改那一处
+const ENTRANCE_PICK = floorsData.ENTRANCE_LIST.map((e) => ({ id: e.id, label: e.label }));
 
 Page({
   data: {
