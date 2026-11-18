@@ -40,6 +40,7 @@ Page({
     steps: [],
     fileName: '',
     fileSize: '',
+    fileBytes: 0,
     filePath: '',
     formatLabel: '',
     metaText: '',
@@ -160,6 +161,7 @@ Page({
       fileName: '',
       filePath: '',
       fileSize: '',
+      fileBytes: 0,
       formatLabel: '',
       sheetName: '',
       rowCount: 0,
@@ -213,9 +215,22 @@ Page({
           this.setData({ status: 'failed', error: '没拿到文件，重选一次' });
           return;
         }
+        const dup = storage
+          .getImportRecords()
+          .filter((r) => r.fileName === (file.name || '') && Number(r.size) === Number(file.size || 0))[0];
+        if (dup) {
+          this.setData({ steps: [] });
+          wx.showModal({
+            title: '这份文件导入过了',
+            content: '「' + file.name + '」已经导入过这套课表，不用再导一次。文件改过内容（大小不一样）才需要重新导入。',
+            showCancel: false
+          });
+          return;
+        }
         this.setData({
           fileName: file.name || '',
           fileSize: file.size ? Math.round(file.size / 1024) + ' KB' : '',
+          fileBytes: file.size || 0,
           filePath: file.path || ''
         });
         this.step('选择文件', true, (file.name || '') + (file.size ? ' · ' + Math.round(file.size / 1024) + ' KB' : ''));
@@ -628,6 +643,7 @@ Page({
     this.keepImportFile((savedPath) => {
       storage.addImportRecord({
         fileName: this.data.fileName || '粘贴的课表文字',
+        size: this.data.fileBytes || 0,
         count: this.data.courses.length,
         mode,
         term: meta['学年学期'] || '',

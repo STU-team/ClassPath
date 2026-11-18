@@ -356,7 +356,8 @@ function addImportRecord(record, timetableId) {
     return false;
   }
   const entry = Object.assign({}, record, { at: record.at || Date.now() });
-  item.imports = [entry].concat(item.imports || []).slice(0, 5);
+  // 覆盖导入等于换了个来源，旧文件的记录不该再留着当"这套课表来自哪"
+  item.imports = record.mode === 'overwrite' ? [entry] : [entry].concat(item.imports || []).slice(0, 5);
   item.importedAt = entry.at;
   return saveTimetables(store);
 }
