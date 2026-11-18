@@ -247,23 +247,25 @@
   top: 0;
   right: 0;
   bottom: 0;
-  width: 16rpx;
+  width: 30rpx;
+  z-index: 2;
   background: #ffffff;
   pointer-events: none;
 }
 
-/* 教室格子 4 列居中，最后一行不满也居左排齐，不歪 */
+/* 教室格子一行四间，宽度按剩余空间均分，两边不留大片空白 */
 .room-grid {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  padding: 0 4rpx;
+  justify-content: flex-start;
+  padding: 0 6rpx;
 }
 
 .room-cell {
-  width: 23%;
+  width: calc((100% - 48rpx) / 4);
+  margin: 0 3rpx 12rpx;
   padding: 16rpx 0;
-  margin: 0 1% 12rpx;
+  box-sizing: border-box;
   text-align: center;
   font-size: 26rpx;
   color: var(--cp-text);
