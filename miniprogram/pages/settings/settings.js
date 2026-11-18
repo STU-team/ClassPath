@@ -17,6 +17,18 @@ for (let i = 1; i <= 30; i++) {
   TOTAL_WEEK_PICK.push(i + ' 周');
 }
 
+// 每一行点开哪一卷：标题、可选项目、当前下标、确定后交给原来那个写入函数，保证校验和联动不变
+const WHEELS = {
+  firstDay: { title: '每周起始日', labels: 'firstDayPick', index: 'firstDayIndex', handler: 'changeFirstDay' },
+  week: { title: '当前周', labels: 'weekPick', index: 'weekIndex', handler: 'changeWeek' },
+  totalWeeks: { title: '学期周数', labels: 'totalWeekPick', index: 'totalWeekIndex', handler: 'changeTotalWeeks' },
+  periods: { title: '一天课程节数', labels: 'periodPick', index: 'periodIndex', handler: 'changePeriods' },
+  rowHeight: { title: '课程格子高度', labels: 'rowPick', index: 'rowIndex', handler: 'changeRowHeight' },
+  radius: { title: '格子圆角', labels: 'radiusPick', index: 'radiusIndex', handler: 'changeRadius' },
+  font: { title: '课程字号', labels: 'fontPick', index: 'fontIndex', handler: 'changeFont' },
+  gridLine: { title: '网格线', labels: 'gridPick', index: 'gridIndex', handler: 'changeGridLine' }
+};
+
 function indexOfValue(options, value, fallback) {
   const i = options.indexOf(String(value));
   return i >= 0 ? i : fallback;
@@ -45,7 +57,11 @@ Page({
     showSaturday: true,
     showSunday: true,
     weekPick: [],
-    weekIndex: 0
+    weekIndex: 0,
+    wheelVisible: false,
+    wheelTitle: '',
+    wheelLabels: [],
+    wheelIndex: 0
   },
 
   onShow() {
@@ -103,6 +119,38 @@ Page({
       patch.weekIndex = Math.min(weekPick.length - 1, week - 1);
     }
     this.setData(patch);
+  },
+
+  // 打开滚筒：按这一行当前的选中项停住
+  openWheel(e) {
+    const key = e.currentTarget.dataset.key;
+    const cfg = WHEELS[key];
+    if (!cfg) {
+      return;
+    }
+    const labels = this.data[cfg.labels] || [];
+    const index = Math.max(0, Math.min(labels.length - 1, Number(this.data[cfg.index]) || 0));
+    this.wheelKey = key;
+    this.setData({
+      wheelVisible: true,
+      wheelTitle: cfg.title,
+      wheelLabels: labels,
+      wheelIndex: index
+    });
+  },
+
+  onWheelCancel() {
+    this.setData({ wheelVisible: false });
+  },
+
+  // 滚筒滚完按确定：转交给原来那套写入函数，保存和联动都跟以前一样
+  onWheelConfirm(e) {
+    const cfg = WHEELS[this.wheelKey];
+    this.setData({ wheelVisible: false });
+    if (!cfg) {
+      return;
+    }
+    this[cfg.handler]({ detail: { value: Number(e.detail.index) } });
   },
 
   changeFirstDay(e) {
