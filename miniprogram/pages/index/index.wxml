@@ -19,7 +19,14 @@
   </view>
 
   <view class="pane">
-    <view wx:if="{{usingSeed}}" class="cp-hint seed" bindtap="goImport">当前显示内置课表 {{seedCount}} 门，点任意课程可修改，点这里导入自己的课表</view>
+    <view wx:if="{{firstRun}}" class="first-run cp-card">
+      <view class="fr-title">还没有课表</view>
+      <view class="fr-text">从教务系统导出的 Excel 导入最快；也可以点空格一节课一节课手动加。</view>
+      <view class="fr-actions">
+        <view class="fr-btn primary" hover-class="fr-btn-on" bindtap="goImport">导入课表</view>
+        <view class="fr-btn" hover-class="fr-btn-on" bindtap="goAdd">手动添加</view>
+      </view>
+    </view>
 
     <block wx:if="{{tab === 'today'}}">
       <view wx:if="{{todayCourses.length === 0}}" class="blank cp-hint">{{dayName}}没有课</view>
@@ -41,7 +48,7 @@
     </block>
 
     <block wx:else>
-      <view wx:if="{{weekEmpty}}" class="cp-hint seed">第 {{weekNow}} 周没有课</view>
+      <view wx:if="{{weekEmpty && !firstRun}}" class="cp-hint seed">第 {{weekNow}} 周没有课</view>
       <view class="grid">
         <view class="head">
           <view class="head-time"></view>

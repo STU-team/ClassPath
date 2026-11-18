@@ -114,6 +114,58 @@
   margin-bottom: 16rpx;
 }
 
+/* 新用户第一次进来的引导卡：说明两句 + 两个入口，其余留白交给空网格 */
+.first-run {
+  margin-bottom: 20rpx;
+  padding: 28rpx 32rpx;
+}
+
+.fr-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--cp-text);
+}
+
+.fr-text {
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: var(--cp-text-weak);
+}
+
+.fr-actions {
+  display: flex;
+  margin-top: 24rpx;
+}
+
+.fr-btn {
+  flex: 1;
+  height: 72rpx;
+  margin-right: 16rpx;
+  line-height: 72rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: var(--cp-text);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1rpx solid var(--cp-glass-edge);
+  border-radius: 12rpx;
+  transition: transform var(--cp-tap) ease-out;
+}
+
+.fr-btn:last-child {
+  margin-right: 0;
+}
+
+.fr-btn.primary {
+  color: #ffffff;
+  background: var(--cp-brand);
+  border-color: var(--cp-brand);
+}
+
+.fr-btn-on {
+  transform: scale(0.97);
+}
+
 /* 今日标题：第几周 + 星期几，非本学期当前周时挂一枚小玻璃签 */
 
 .blank {

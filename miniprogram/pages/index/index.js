@@ -1,12 +1,11 @@
 const storage = require('../../utils/storage');
 const schedule = require('../../utils/schedule');
 const timetableUtil = require('../../utils/timetable');
-const seed = require('../../data/courses');
-const timetable = require('../../data/timetable');
 
 Page({
   data: {
     tab: 'week',
+    firstRun: false,
     weekNow: 1,
     dayLabel: '',
     todayCourses: [],
@@ -17,8 +16,6 @@ Page({
     gridHeight: 1248,
     gridLine: 'none',
     weekEmpty: true,
-    usingSeed: false,
-    seedCount: 0,
     canJumpToday: false,
     sheetVisible: false,
     sheet: null
@@ -27,34 +24,15 @@ Page({
   onShow() {
     this.loadCourses();
     this.loadSettings();
-    this.initSeedTerm();
     this.setData({ weekNow: storage.getWeek().now });
     this.refresh();
   },
 
-  // 内置课表是 2026 秋季学期，第一次进来没设开学日期时补上，
-  // 否则一直停在第 1 周，而课从第 3 周才开始，看起来像空课表
-  initSeedTerm() {
-    if (this.settings.termStart || !this.data.usingSeed) {
-      return;
-    }
-    const week = timetableUtil.weekOfTerm(timetable.SEED_TERM_START, this.settings.totalWeeks);
-    storage.setSettings({ termStart: timetable.SEED_TERM_START });
-    this.settings.termStart = timetable.SEED_TERM_START;
-    if (week) {
-      storage.setWeek(week);
-    }
-  },
-
+  // 新用户本地没有任何课表：不铺示例数据，直接空网格 + 导入引导
   loadCourses() {
-    if (storage.hasCourses()) {
-      this.courses = storage.getCourses();
-      this.setData({ usingSeed: false });
-      return;
-    }
-    // 从没导入也没编辑过时用内置种子，避免首页白屏
-    this.courses = seed.courses;
-    this.setData({ usingSeed: true, seedCount: seed.courses.length });
+    const has = storage.hasCourses();
+    this.courses = has ? storage.getCourses() : [];
+    this.setData({ firstRun: !has });
   },
 
   loadSettings() {
@@ -108,8 +86,6 @@ Page({
       cols: grid.cols,
       lineTops: lines.tops,
       lineLefts: lines.lefts,
-      lineTops,
-      lineLefts,
       weekEmpty: grid.cols.every((c) => c.blocks.length === 0),
       canJumpToday: !!currentWeek
     });
@@ -180,6 +156,11 @@ Page({
 
   goImport() {
     wx.navigateTo({ url: '/pages/import/import' });
+  },
+
+  // 引导卡里的「手动添加」：直接开一张空白的编辑页
+  goAdd() {
+    wx.navigateTo({ url: '/pages/edit/edit' });
   },
 
   // 长按课程：直接跳去教室那一页
