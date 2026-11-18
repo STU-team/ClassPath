@@ -4,6 +4,7 @@
 }
 
 .bar {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -523,4 +524,91 @@
 .s-btn-on {
   transform: scale(0.96);
   box-shadow: 0 10rpx 24rpx rgba(38, 68, 120, 0.18);
+}
+
+/* 顶级课表名：贴在日期左边，点开在本页弹出切换浮窗 */
+.date-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4rpx;
+}
+
+.tt-chip {
+  display: flex;
+  align-items: center;
+  max-width: 180rpx;
+  margin-right: 10rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1rpx solid rgba(47, 111, 237, 0.1);
+}
+
+.tt-chip-on {
+  opacity: 0.7;
+}
+
+.tt-chip-name {
+  font-size: 20rpx;
+  color: #5b6472;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tt-chip-arrow {
+  margin-left: 6rpx;
+  font-size: 18rpx;
+  color: #8a8f99;
+}
+
+/* 切换课表的浮窗行 */
+.tt-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 24rpx;
+  margin: 0 24rpx 12rpx;
+  border-radius: var(--cp-radius-sm);
+  background: rgba(255, 255, 255, 0.62);
+  border: 1rpx solid var(--cp-glass-edge);
+}
+
+.tt-item.on {
+  background: rgba(47, 111, 237, 0.1);
+  border-color: rgba(47, 111, 237, 0.28);
+}
+
+.tt-item-on {
+  transform: scale(0.98);
+}
+
+.tt-item-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.tt-item-name {
+  font-size: 28rpx;
+  color: var(--cp-text);
+}
+
+.tt-item-sub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: var(--cp-text-weak);
+}
+
+.tt-item-tag {
+  margin-left: 16rpx;
+  font-size: 22rpx;
+  color: var(--cp-brand);
+}
+
+.tt-item-empty {
+  padding: 32rpx 0;
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--cp-text-weak);
 }

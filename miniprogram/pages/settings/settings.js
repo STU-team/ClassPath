@@ -103,7 +103,7 @@ Page({
       weekPick.push('第 ' + i + ' 周');
     }
     this.setData({
-      name: s.name || '',
+      name: storage.getActiveName() || s.name || '',
       termStart: s.termStart || '',
       weekNow,
       courseCount: storage.getCourses().length,
@@ -121,14 +121,27 @@ Page({
     });
   },
 
+  // 改的是当前这套课表的名字，首页顶部与导航栏跟着变
   saveName(e) {
     const name = e.detail.value.trim();
+    const active = storage.getActiveTimetable();
     if (!name) {
-      this.setData({ name: storage.getSettings().name || '' });
+      this.setData({ name: active ? active.name : '' });
       return;
     }
-    storage.setSettings({ name });
+    if (active && !storage.renameTimetable(active.id, name)) {
+      this.setData({ name: active.name });
+      wx.showToast({ title: '这个名字已经被用了', icon: 'none' });
+      return;
+    }
+    if (!active) {
+      storage.setSettings({ name });
+    }
     wx.setNavigationBarTitle({ title: name });
+  },
+
+  goTimetables() {
+    wx.navigateTo({ url: '/pages/timetables/timetables' });
   },
 
   // 改开学时间后，顺手把当前周校准到按日期算出来的那一周

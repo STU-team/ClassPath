@@ -17,7 +17,7 @@
 | 路线页 | 底图、折线、行进光点、楼层条、入口切换 | 完成 |
 | 课表解析器 | 纯 JS + SheetJS，解析教务系统导出文件 | 完成，实测 12 条全通 |
 | 地图编辑器 | 可视化改图，保存前体检、保存后自动同步校验 | 完成 |
-| 真机联调 | 12 节课全流程、SheetJS 读 `.xls` | 未做 |
+| 真机联调 | 课表导入、多套课表切换、编辑、路线页全流程 | 完成 |
 
 ## 目录结构
 
@@ -30,7 +30,7 @@ ClassPath/
 │   ├── index.html                      网页版导航（移植蓝本）
 │   └── floors/                         楼层图 floor_1.png ~ floor_8.png
 ├── schedule/
-│   ├── parse_schedule_xls.cjs          课表解析器（纯 JS，小程序端复用同一逻辑）
+│   ├── parse_schedule_xls.cjs          课表解析命令行入口（规则复用 utils/parseSchedule.js）
 │   └── courses_2026autumn.json         课表数据（由解析器生成）
 ├── miniprogram/                        小程序源码（app.json 在此，代码全部内嵌）
 │   ├── app.js / app.json / app.wxss    全局入口、页面注册、公共样式变量
@@ -41,6 +41,7 @@ ClassPath/
 │   ├── pages/courses                   课程管理列表
 │   ├── pages/route                     去教室页（课程信息、出发入口、楼层条、步骤列表与折线画布）
 │   ├── pages/import                    导入课表（选 .xls/.xlsx 文件 或 粘贴表格文字，预览确认后写入）
+│   ├── pages/timetables                课表管理（切换、改名、删除、新建空课表）
 │   ├── libs/xlsx.full.min.js           SheetJS 0.18.5 完整包，只在导入页按需加载
 │   ├── data/rooms.js                   E 栋 226 个教室节点 id（由地图 JSON 生成）
 │   ├── data/floors.js                  各层图片像素尺寸、入口节点清单（ENTRANCE_LIST）
@@ -126,11 +127,10 @@ python app.py
 教务系统导出「学生个人课表」后，用解析器生成新的课表数据：
 
 ```bash
-# 首次需要安装解析库
-npm install xlsx
-
 node schedule/parse_schedule_xls.cjs <课表文件路径> schedule/courses_2026autumn.json
 ```
+
+解析器直接复用 `miniprogram/libs/xlsx.full.min.js`，不需要另装依赖。解析规则只有一份，在 `miniprogram/utils/parseSchedule.js`，小程序导入页与这个命令行入口共用。
 
 解析器会输出解析条数、未命中地图的教室清单与逐条摘要。未命中的教室不会静默丢弃，会单独列出。
 

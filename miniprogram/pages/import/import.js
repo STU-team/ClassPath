@@ -40,6 +40,7 @@ Page({
     steps: [],
     fileName: '',
     fileSize: '',
+    fileBytes: 0,
     filePath: '',
     formatLabel: '',
     metaText: '',
@@ -51,7 +52,15 @@ Page({
     unmapped: [],
     error: '',
     canImport: false,
-    expandedId: ''
+    expandedId: '',
+    // 上次导入记录与现有课表，进页面就能看到，不用再猜导过什么
+    imports: [],
+    ttName: '',
+    ttCount: 0,
+    hasTt: false,
+    importSheet: false,
+    importMode: 'overwrite',
+    newName: ''
   },
 
   // 每一步都记下来，界面上逐条显示，出问题能看出卡在哪一步
@@ -66,6 +75,7 @@ Page({
 
   // 预览文件会离开页面，回来时页面可能被重进，把上次解析结果从本地读回来
   onShow() {
+    this.loadTimetables();
     if (this.data.status === 'parsed') {
       return;
     }
@@ -80,6 +90,30 @@ Page({
       patch[k] = draft[k];
     });
     this.setData(patch);
+  },
+
+  // 现有课表与这套课表的导入记录：导入页重进不再是一张白纸
+  loadTimetables() {
+    const tt = storage.getTimetables();
+    const active = tt.items.filter((t) => t.id === tt.active)[0];
+    const pad = (n) => (n < 10 ? '0' + n : '' + n);
+    const records = storage.getImportRecords().map((r) => {
+      const d = new Date(r.at);
+      return {
+        at: r.at,
+        fileName: r.fileName || '课表文件',
+        time: (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + pad(d.getHours()) + ':' + pad(d.getMinutes()),
+        count: r.count || 0,
+        mode: r.mode === 'overwrite' ? '覆盖' : '新建',
+        filePath: r.filePath || ''
+      };
+    });
+    this.setData({
+      imports: records,
+      hasTt: tt.items.length > 0,
+      ttName: active ? active.name : '',
+      ttCount: active ? active.count : 0
+    });
   },
 
   saveDraft(extra) {
@@ -127,6 +161,7 @@ Page({
       fileName: '',
       filePath: '',
       fileSize: '',
+      fileBytes: 0,
       formatLabel: '',
       sheetName: '',
       rowCount: 0,
@@ -180,13 +215,36 @@ Page({
           this.setData({ status: 'failed', error: '没拿到文件，重选一次' });
           return;
         }
-        this.setData({
-          fileName: file.name || '',
-          fileSize: file.size ? Math.round(file.size / 1024) + ' KB' : '',
-          filePath: file.path || ''
+        const dup = storage
+          .getImportRecords()
+          .filter((r) => r.fileName === (file.name || '') && Number(r.size) === Number(file.size || 0))[0];
+        const proceed = () => {
+          this.setData({
+            fileName: file.name || '',
+            fileSize: file.size ? Math.round(file.size / 1024) + ' KB' : '',
+            fileBytes: file.size || 0,
+            filePath: file.path || ''
+          });
+          this.step('选择文件', true, (file.name || '') + (file.size ? ' · ' + Math.round(file.size / 1024) + ' KB' : ''));
+          this.readFile(file);
+        };
+        if (!dup) {
+          proceed();
+          return;
+        }
+        // 只是提醒，不是拦死：确认后照常导入
+        this.setData({ steps: [] });
+        wx.showModal({
+          title: '这份文件导入过了',
+          content: '「' + file.name + '」之前已经导入过这套课表，还要再导入一次吗？',
+          confirmText: '继续导入',
+          cancelText: '不用了',
+          success: (r) => {
+            if (r.confirm) {
+              proceed();
+            }
+          }
         });
-        this.step('选择文件', true, (file.name || '') + (file.size ? ' · ' + Math.round(file.size / 1024) + ' KB' : ''));
-        this.readFile(file);
       },
       fail: (err) => {
         const msg = (err && err.errMsg) || '未知原因';
@@ -504,45 +562,147 @@ Page({
     this.setData({ expandedId: this.data.expandedId === id ? '' : id });
   },
 
+  // 点导入：已有课表时先选「覆盖当前」还是「新建一套」，新用户直接导入
   onImport() {
     if (!this.data.canImport) {
       return;
     }
-    wx.showModal({
-      title: '导入课程',
-      content: '会覆盖当前课表，换成这 ' + this.data.courses.length + ' 门课',
-      confirmText: '导入',
-      success: (res) => {
-        if (!res.confirm) {
-          return;
-        }
-        if (!storage.setCourses(this.parsedCourses)) {
-          wx.showModal({ title: '存不进去', content: '保存失败了，稍后再试一次；如果一直失败，清理一下手机空间再试', showCancel: false });
-          return;
-        }
-        const patch = {};
-        const meta = this.parsedMeta || {};
-        if (meta['学年学期']) {
-          patch.term = meta['学年学期'];
-        }
-        if (meta['班级']) {
-          patch.className = meta['班级'];
-        }
-        if (meta['专业']) {
-          patch.major = meta['专业'];
-        }
-        // 第一次导入时把开学日期按种子学期补上，当前周立刻能算出来
-        if (!storage.getSettings().termStart) {
-          patch.termStart = timetable.SEED_TERM_START;
-        }
-        if (Object.keys(patch).length) {
-          storage.setSettings(patch);
-        }
-        wx.showToast({ title: '已导入', icon: 'success' });
-        this.clearDraft();
-        setTimeout(() => {
-          wx.navigateBack();
-        }, 600);
+    const meta = this.parsedMeta || {};
+    if (!this.data.hasTt) {
+      this.applyImport('new', meta['学年学期'] || '我的课表');
+      return;
+    }
+    this.setData({
+      importSheet: true,
+      importMode: 'overwrite',
+      newName: this.suggestName(meta['学年学期'] || '新的一学期')
+    });
+  },
+
+  // 新建时的默认名：学期名已经用过就提前加序号，让用户看到并自己改，不静默改
+  suggestName(base) {
+    const names = storage.getTimetables().items.map((t) => t.name);
+    if (names.indexOf(base) < 0) {
+      return base;
+    }
+    let i = 2;
+    while (names.indexOf(base + ' ' + i) >= 0) {
+      i += 1;
+    }
+    return base + ' ' + i;
+  },
+
+  closeSheet() {
+    this.setData({ importSheet: false });
+  },
+
+  noop() {},
+
+  goTimetables() {
+    wx.navigateTo({ url: '/pages/timetables/timetables' });
+  },
+
+  onPickMode(e) {
+    this.setData({ importMode: e.currentTarget.dataset.mode });
+  },
+
+  onNameInput(e) {
+    this.setData({ newName: e.detail.value });
+  },
+
+  confirmImport() {
+    this.setData({ importSheet: false });
+    if (this.data.importMode === 'overwrite') {
+      this.applyImport('overwrite', this.data.ttName);
+      return;
+    }
+    const name = String(this.data.newName || '').trim() || '我的课表';
+    this.applyImport('new', name);
+  },
+
+  applyImport(mode, name) {
+    const meta = this.parsedMeta || {};
+    let ok = false;
+    if (mode === 'overwrite') {
+      ok = storage.setCourses(this.parsedCourses);
+    } else {
+      ok = !!storage.addTimetable(name, this.parsedCourses, meta);
+    }
+    if (!ok) {
+      wx.showModal({ title: '存不进去', content: '保存失败了，稍后再试一次；如果一直失败，清理一下手机空间再试', showCancel: false });
+      return;
+    }
+    const patch = {};
+    if (meta['学年学期']) {
+      patch.term = meta['学年学期'];
+    }
+    if (meta['班级']) {
+      patch.className = meta['班级'];
+    }
+    if (meta['专业']) {
+      patch.major = meta['专业'];
+    }
+    // 第一次导入时把开学日期按种子学期补上，当前周立刻能算出来
+    if (!storage.getSettings().termStart) {
+      patch.termStart = timetable.SEED_TERM_START;
+    }
+    if (Object.keys(patch).length) {
+      storage.setSettings(patch);
+    }
+    // 选文件导入的，把原文件存到本机，之后还能点开看
+    this.keepImportFile((savedPath) => {
+      storage.addImportRecord({
+        fileName: this.data.fileName || '粘贴的课表文字',
+        size: this.data.fileBytes || 0,
+        count: this.data.courses.length,
+        mode,
+        term: meta['学年学期'] || '',
+        filePath: savedPath
+      });
+      wx.showToast({ title: '已导入', icon: 'success' });
+      this.clearDraft();
+      this.loadTimetables();
+      setTimeout(() => {
+        wx.navigateBack();
+      }, 600);
+    });
+  },
+
+  // saveFile 会把临时文件挪到小程序自己的目录，下次进来仍能打开；失败只影响回看不影响导入
+  keepImportFile(cb) {
+    const p = this.data.filePath;
+    if (!p || this.data.mode !== 'file') {
+      cb('');
+      return;
+    }
+    try {
+      wx.getFileSystemManager().saveFile({
+        tempFilePath: p,
+        success: (res) => cb(res.savedFilePath || ''),
+        fail: () => cb('')
+      });
+    } catch (err) {
+      cb('');
+    }
+  },
+
+  openLastFile(e) {
+    const r = this.data.imports[Number(e.currentTarget.dataset.index)];
+    if (!r || !r.filePath) {
+      wx.showModal({
+        title: '看不到了',
+        content: '这条记录没留下原文件（比如是用粘贴文字导入的），重新选文件导入时就会存下来',
+        showCancel: false
+      });
+      return;
+    }
+    const m = /\.([a-zA-Z0-9]+)$/.exec(r.fileName || '');
+    wx.openDocument({
+      filePath: r.filePath,
+      fileType: m ? m[1].toLowerCase() : '',
+      showMenu: true,
+      fail: () => {
+        wx.showModal({ title: '打开失败', content: '文件可能被清理了，重新导入一次就会再存一份', showCancel: false });
       }
     });
   }

@@ -388,3 +388,199 @@
   background: rgba(31, 35, 41, 0.16);
   color: #fff;
 }
+
+/* 上次导入与当前课表：重进导入页也能看到导过什么 */
+.last-import {
+  margin-top: 16rpx;
+}
+
+.li-title {
+  font-size: 24rpx;
+  color: #8a8f99;
+}
+
+.li-file {
+  margin-top: 8rpx;
+  font-size: 30rpx;
+  color: #1f2328;
+}
+
+.li-sub {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: #5b6472;
+}
+
+.tt-now {
+  display: flex;
+  align-items: center;
+  margin-top: 16rpx;
+}
+
+.tn-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.tn-name {
+  font-size: 28rpx;
+  color: #1f2328;
+}
+
+.tn-sub {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: #8a8f99;
+}
+
+.tn-arrow {
+  font-size: 28rpx;
+  color: #b0b5bd;
+}
+
+/* 导入方式面板 */
+.sheet-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(20, 24, 32, 0.36);
+  display: flex;
+  align-items: flex-end;
+  z-index: 1000;
+}
+
+.sheet {
+  width: 100%;
+  padding: 32rpx 32rpx calc(32rpx + env(safe-area-inset-bottom));
+  border-radius: 28rpx 28rpx 0 0;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.sheet-title {
+  font-size: 30rpx;
+  color: #1f2328;
+  text-align: center;
+  margin-bottom: 24rpx;
+}
+
+.mode-row {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  border: 1rpx solid #e6e9ef;
+}
+
+.mode-row.on {
+  border-color: rgba(47, 111, 237, 0.4);
+  background: #f2f7ff;
+}
+
+.mode-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.mode-name {
+  font-size: 28rpx;
+  color: #1f2328;
+}
+
+.mode-sub {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #8a8f99;
+}
+
+.mode-check {
+  width: 40rpx;
+  text-align: right;
+  font-size: 28rpx;
+  color: #2f6fed;
+}
+
+.mode-input {
+  margin-top: 20rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 16rpx;
+  background: #f5f7fc;
+  font-size: 28rpx;
+  color: #1f2328;
+}
+
+.sheet-actions {
+  display: flex;
+  margin-top: 28rpx;
+}
+
+.sheet-btn {
+  flex: 1;
+  height: 88rpx;
+  line-height: 88rpx;
+  text-align: center;
+  font-size: 30rpx;
+  color: #5b6472;
+  border-radius: 16rpx;
+  background: #f5f7fc;
+}
+
+.sheet-btn.primary {
+  margin-left: 20rpx;
+  color: #fff;
+  background: #2f6fed;
+}
+
+.sheet-btn-on {
+  opacity: 0.8;
+}
+.li-open {
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  color: #2f6fed;
+}
+
+.li-open.weak {
+  color: #b0b5bd;
+}
+
+.li-open-on {
+  opacity: 0.7;
+}
+.li-row {
+  display: flex;
+  align-items: center;
+  padding-top: 18rpx;
+}
+
+.li-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.li-row .li-file {
+  display: block;
+  margin-top: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.li-none {
+  margin-left: 16rpx;
+  font-size: 22rpx;
+  color: #b0b5bd;
+}
+
+.li-open {
+  margin-left: 16rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  color: #2f6fed;
+  background: rgba(47, 111, 237, 0.08);
+}
