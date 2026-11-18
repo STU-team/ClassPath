@@ -122,6 +122,21 @@ function hexToHsv(hex) {
   }
   return { h, s: max ? d / max : 0, v: max };
 }
+// 时、分这种首尾相接的列：同三份标签铺开，滚到边上也能看见 59 接 00
+// 高亮按环形距离算，第 0 项上面一格就是最后一项
+function ringWheel(labels, real) {
+  const n = labels.length;
+  const out = [];
+  for (let i = 0; i < n * 3; i++) {
+    const r = i % n;
+    let d = Math.abs(r - real);
+    if (d > n / 2) {
+      d = n - d;
+    }
+    out.push({ label: labels[r], i, cls: d === 0 ? 'near' : d === 1 ? 'near1' : 'far' });
+  }
+  return out;
+}
 // 滚轮的远近：居中的那格放大加粗，紧邻的两格略小，再远的更淡更小
 function wheelItems(labels, selected) {
   return labels.map((label, i) => {
@@ -345,17 +360,18 @@ Page({
     }
     this.timeSlot = i;
     this.timeTarget = target;
-    this.hourOffsets = hour * m.item;
-    this.minOffsets = min * m.item;
+    // 中间那一份的第 hour/min 项前后都有邻居，所以初始位置要加上一份的长度
+    this.hourOffsets = (HOUR_LABELS.length + hour) * m.item;
+    this.minOffsets = (MIN_LABELS.length + min) * m.item;
     this.setData({
       timeVisible: true,
       timeTitle: (target === 'end' ? '结束' : '开始') + '时间',
       timeHour: hour,
       timeMin: min,
-      hourWheel: wheelItems(HOUR_LABELS, hour),
-      minWheel: wheelItems(MIN_LABELS, min),
-      hourTop: hour * m.item,
-      minTop: min * m.item
+      hourWheel: ringWheel(HOUR_LABELS, hour),
+      minWheel: ringWheel(MIN_LABELS, min),
+      hourTop: this.hourOffsets,
+      minTop: this.minOffsets
     });
   },
 
@@ -364,18 +380,21 @@ Page({
       return;
     }
     const col = Number(e.currentTarget.dataset.col);
-    const idx = Math.max(0, Math.min(col === 0 ? 23 : 59, Math.round(e.detail.scrollTop / this.itemPx)));
+    const labels = col === 0 ? HOUR_LABELS : MIN_LABELS;
+    const total = labels.length * 3;
+    const idx = Math.max(0, Math.min(total - 1, Math.round(e.detail.scrollTop / this.itemPx)));
+    const real = idx % labels.length;
     if (col === 0) {
       this.hourOffsets = e.detail.scrollTop;
-      if (this.hourNear !== idx) {
-        this.hourNear = idx;
-        this.setData({ hourWheel: wheelItems(HOUR_LABELS, idx) });
+      if (this.hourNear !== real) {
+        this.hourNear = real;
+        this.setData({ hourWheel: ringWheel(labels, real) });
       }
     } else {
       this.minOffsets = e.detail.scrollTop;
-      if (this.minNear !== idx) {
-        this.minNear = idx;
-        this.setData({ minWheel: wheelItems(MIN_LABELS, idx) });
+      if (this.minNear !== real) {
+        this.minNear = real;
+        this.setData({ minWheel: ringWheel(labels, real) });
       }
     }
   },
@@ -386,25 +405,32 @@ Page({
     }
     const col = Number(e.currentTarget.dataset.col);
     const m = this.wheelMetrics();
+    const labels = col === 0 ? HOUR_LABELS : MIN_LABELS;
+    const n = labels.length;
+    const total = n * 3;
     const off = col === 0 ? this.hourOffsets : this.minOffsets;
-    const idx = Math.max(0, Math.min(col === 0 ? 23 : 59, Math.round((off || 0) / m.item)));
+    const idx = Math.max(0, Math.min(total - 1, Math.round((off || 0) / m.item)));
+    const real = idx % n;
+    // 停稳后把卷轴挪回中间那一份：前后三份内容一模一样，跳过去看不出痕迹
+    const recenter = (n + real) * m.item;
     if (col === 0) {
-      this.hourNear = idx;
+      this.hourNear = real;
+      this.hourOffsets = recenter;
       this.setData({
-        timeHour: idx,
-        hourTop: idx * m.item,
-        hourWheel: wheelItems(HOUR_LABELS, idx)
+        timeHour: real,
+        hourTop: recenter,
+        hourWheel: ringWheel(labels, real)
       });
     } else {
-      this.minNear = idx;
+      this.minNear = real;
+      this.minOffsets = recenter;
       this.setData({
-        timeMin: idx,
-        minTop: idx * m.item,
-        minWheel: wheelItems(MIN_LABELS, idx)
+        timeMin: real,
+        minTop: recenter,
+        minWheel: ringWheel(labels, real)
       });
     }
   },
-
   closeTimePicker() {
     this.setData({ timeVisible: false });
   },
