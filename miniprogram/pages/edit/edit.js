@@ -1,6 +1,5 @@
 const storage = require('../../utils/storage');
 const schedule = require('../../utils/schedule');
-const seed = require('../../data/courses');
 const roomsData = require('../../data/rooms');
 
 const DAY_PICK = schedule.DAY_LABEL.map((label) => '周' + label);
@@ -209,7 +208,9 @@ Page({
   },
 
   onLoad(query) {
-    this.list = storage.hasCourses() ? storage.getCourses() : seed.courses.slice();
+    // 只认本地课表：没导入过就是空数组，不能拿内置示例当底稿，
+    // 否则新用户添加一门课会把十几门示例一起写进存储
+    this.list = storage.getCourses().slice();
 
     if (query.id) {
       const course = this.list.filter((c) => c.id === query.id)[0];

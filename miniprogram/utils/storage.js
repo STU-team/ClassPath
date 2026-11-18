@@ -141,8 +141,8 @@ function getCourses() {
   return read(KEYS.courses);
 }
 
-// 键是否存在。用来区分「从没导入过课表」和「用户把课表删空了」，
-// 两者都是空数组，但前者要显示内置种子，后者要显示空课表。
+// 键是否存在。用来区分「从没导入过课表」和「用户把课表删空了」：
+// 两者都是空数组，但前者首页要进导入引导，后者直接给空课表。
 function hasCourses() {
   try {
     return !!wx.getStorageSync(KEYS.courses);

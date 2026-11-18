@@ -4,7 +4,6 @@ const timetableUtil = require('../../utils/timetable');
 const engine = require('../../utils/engine');
 const routeView = require('../../utils/routeView');
 const floorsData = require('../../data/floors');
-const seed = require('../../data/courses');
 
 const ENTRANCE_PICK = [
   { id: floorsData.ENTRANCE.north.id, label: floorsData.ENTRANCE.north.label },
@@ -32,9 +31,10 @@ Page({
   },
 
   onLoad(query) {
-    const list = storage.hasCourses() ? storage.getCourses() : seed.courses;
-    const course = list.filter((c) => c.id === query.id)[0];
+    const course = storage.getCourses().filter((c) => c.id === query.id)[0];
     if (!course) {
+      // 本地课表里没有这门课（比如刚重置过数据），给个能看懂的提示，不要停在 loading
+      this.setData({ state: 'missing', tip: '本地课表里没有这门课，先回首页导入或添加课表' });
       wx.showToast({ title: '没找到这门课', icon: 'none' });
       return;
     }
