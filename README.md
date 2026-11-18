@@ -42,7 +42,6 @@ ClassPath/
 │   ├── pages/route                     去教室页（课程信息、出发入口、楼层条、步骤列表与折线画布）
 │   ├── pages/import                    导入课表（选 .xls/.xlsx 文件 或 粘贴表格文字，预览确认后写入）
 │   ├── libs/xlsx.full.min.js           SheetJS 0.18.5 完整包，只在导入页按需加载
-│   ├── data/courses.js                 课表种子数据（由 schedule/ 下的 JSON 生成，仅供测试与解析比对）
 │   ├── data/rooms.js                   E 栋 226 个教室节点 id（由地图 JSON 生成）
 │   ├── data/floors.js                  各层图片像素尺寸与 1 楼北门/南门入口节点
 │
