@@ -139,7 +139,6 @@
     visible="{{slotVisible}}"
     title="选择上课时间"
     columns="{{slotColumns}}"
-    ordered="{{true}}"
     confirm-text="保存"
     bindconfirm="onSlotConfirm"
     bindcancel="closeSlot"

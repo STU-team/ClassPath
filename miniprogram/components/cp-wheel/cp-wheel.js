@@ -1,4 +1,4 @@
-/* 滚筒组件：单列传 labels/index，多列传 columns（{ labels, index, ring, title }） */
+/* 滚筒组件：单列传 labels/index，多列传 columns（{ labels, index, ring, title, link }） */
 const ITEM_RPX = 120;
 const VIEW_RPX = 480;
 
@@ -26,9 +26,7 @@ Component({
     index: { type: Number, value: 0 },
     columns: { type: Array, value: [] },
     // 底部按钮文案，默认「确定」
-    confirmText: { type: String, value: '确定' },
-    // 多列必须从小到大：拖动某列越界时，把它后面的列推上去
-    ordered: { type: Boolean, value: false }
+    confirmText: { type: String, value: '确定' }
   },
 
   data: {
@@ -72,6 +70,8 @@ Component({
       const src = columns && columns.length ? columns : [{ labels, index }];
       this.labelsOfCol = src.map((c) => c.labels || []);
       this.rings = src.map((c) => !!c.ring);
+      // 只有 link 列之间互相推拉，没标 link 的列各动各的
+      this.links = src.map((c) => !!c.link);
       this.nears = src.map((c, i) => clamp(c.index, this.labelsOfCol[i].length - 1));
       this.tops = this.nears.map((n, i) => (this.rings[i] ? this.labelsOfCol[i].length + n : n) * item);
       const heads = src.map((c) => c.title || '');
@@ -162,9 +162,9 @@ Component({
       const real = this.rings[ci] ? idx % n : idx;
       this.nears[ci] = real;
 
-      if (this.data.ordered) {
+      if (this.links[ci]) {
         this.nears.forEach((v, j) => {
-          if (j === ci) {
+          if (j === ci || !this.links[j]) {
             return;
           }
           const max = (this.labelsOfCol[j] || []).length - 1;

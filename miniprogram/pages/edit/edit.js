@@ -451,12 +451,13 @@ Page({
     const slot = this.data.slots[i];
     this.slotIdx = i;
     // 三列按从小到大联动，结束节不会早于开始节
+    // 开始节与结束节互相推拉，星期不受影响
     this.setData({
       slotVisible: true,
       slotColumns: [
         { labels: DAY_PICK, index: slot.dayIndex, title: '星期' },
-        { labels: SECTION_NUMS, index: slot.startSec - 1, title: '开始节' },
-        { labels: SECTION_NUMS, index: slot.endSec - 1, title: '结束节' }
+        { labels: SECTION_NUMS, index: slot.startSec - 1, title: '开始节', link: true },
+        { labels: SECTION_NUMS, index: slot.endSec - 1, title: '结束节', link: true }
       ]
     });
   },
