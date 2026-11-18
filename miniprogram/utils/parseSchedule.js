@@ -1,7 +1,7 @@
 /**
  * 教务系统课表解析：把表格行（数组的数组）转成课程列表。
  * 不依赖 wx，也不碰文件系统，方便在 Node 里单独验证。
- * 解析规则与 schedule/parse_schedule_xls.cjs 保持一致，改一边要同步另一边。
+ * 全仓唯一的解析实现：小程序导入页与 schedule/parse_schedule_xls.cjs 都调用这里。
  */
 
 const WEEKDAY = {
@@ -118,7 +118,7 @@ function parseNotes(text) {
         name: m[1],
         teacher: m[2],
         weeks: m[3],
-        note: '教务系统备注栏列出，没有固定时间地点'
+        note: '教务系统备注栏列出，无固定时间地点'
       };
     });
 }

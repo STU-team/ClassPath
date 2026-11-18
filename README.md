@@ -30,7 +30,7 @@ ClassPath/
 │   ├── index.html                      网页版导航（移植蓝本）
 │   └── floors/                         楼层图 floor_1.png ~ floor_8.png
 ├── schedule/
-│   ├── parse_schedule_xls.cjs          课表解析器（纯 JS，小程序端复用同一逻辑）
+│   ├── parse_schedule_xls.cjs          课表解析命令行入口（规则复用 utils/parseSchedule.js）
 │   └── courses_2026autumn.json         课表数据（由解析器生成）
 ├── miniprogram/                        小程序源码（app.json 在此，代码全部内嵌）
 │   ├── app.js / app.json / app.wxss    全局入口、页面注册、公共样式变量
@@ -127,11 +127,10 @@ python app.py
 教务系统导出「学生个人课表」后，用解析器生成新的课表数据：
 
 ```bash
-# 首次需要安装解析库
-npm install xlsx
-
 node schedule/parse_schedule_xls.cjs <课表文件路径> schedule/courses_2026autumn.json
 ```
+
+解析器直接复用 `miniprogram/libs/xlsx.full.min.js`，不需要另装依赖。解析规则只有一份，在 `miniprogram/utils/parseSchedule.js`，小程序导入页与这个命令行入口共用。
 
 解析器会输出解析条数、未命中地图的教室清单与逐条摘要。未命中的教室不会静默丢弃，会单独列出。
 
