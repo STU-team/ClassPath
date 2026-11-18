@@ -72,6 +72,75 @@ function fitView() {
   state.view.ty = (rect.height - size.height * state.view.scale) / 2;
 }
 
+// 画布交互：滚轮缩放以光标为锚，按住拖拽平移，双击复位
+function bindCanvasEvents() {
+  el.canvas.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+      zoomAt(e.clientX, e.clientY, factor);
+    },
+    { passive: false }
+  );
+
+  let dragging = false;
+  let lastX = 0;
+  let lastY = 0;
+
+  el.canvas.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    el.canvas.style.cursor = 'grabbing';
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    state.view.tx += e.clientX - lastX;
+    state.view.ty += e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    draw();
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (!dragging) return;
+    dragging = false;
+    el.canvas.style.cursor = '';
+  });
+
+  el.canvas.addEventListener('dblclick', () => {
+    fitView();
+    draw();
+  });
+}
+
+// 屏幕坐标（CSS 像素，相对 canvas 左上角）→ 图纸坐标
+function toWorld(clientX, clientY) {
+  const rect = el.canvas.getBoundingClientRect();
+  const { scale, tx, ty } = state.view;
+  return {
+    x: (clientX - rect.left - tx) / scale,
+    y: (clientY - rect.top - ty) / scale
+  };
+}
+
+// 以某个屏幕点为锚缩放，保证锚点下的图纸位置不动
+function zoomAt(clientX, clientY, factor) {
+  const rect = el.canvas.getBoundingClientRect();
+  const sx = clientX - rect.left;
+  const sy = clientY - rect.top;
+  const before = toWorld(clientX, clientY);
+  const next = Math.min(8, Math.max(0.1, state.view.scale * factor));
+  if (next === state.view.scale) return;
+  state.view.scale = next;
+  state.view.tx = sx - before.x * next;
+  state.view.ty = sy - before.y * next;
+  draw();
+}
+
 function loadFloorImage(floor) {
   const size = floorSize(floor);
   state.image = null;
@@ -169,6 +238,8 @@ async function loadAll() {
 window.addEventListener('resize', () => {
   resizeCanvas();
 });
+
+bindCanvasEvents();
 
 loadAll().catch((err) => {
   setEmptyText('加载失败：' + (err && err.message));
