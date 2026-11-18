@@ -18,7 +18,7 @@ Page({
 
   onSwitch(e) {
     const id = e.currentTarget.dataset.id;
-    if (e.currentTarget.dataset.active) {
+    if (id === storage.getTimetables().active) {
       return;
     }
     if (!storage.setActiveTimetable(id)) {

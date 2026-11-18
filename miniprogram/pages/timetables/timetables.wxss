@@ -1,9 +1,61 @@
-.tt-row {
-  align-items: center;
+.page {
+  min-height: 100vh;
+  padding: 0 var(--cp-gap) var(--cp-gap);
+  box-sizing: border-box;
 }
 
-.tt-row.tt-on {
-  background: #f2f7ff;
+.group-title {
+  padding: 28rpx 8rpx 12rpx;
+  font-size: 24rpx;
+  color: var(--cp-text-weak);
+}
+
+/* 卡片本身不再留内边距，让每行自己撑开，分隔线才贴边 */
+.list {
+  padding: 0;
+  overflow: hidden;
+}
+
+.tt-row {
+  display: flex;
+  align-items: center;
+  padding: 26rpx var(--cp-gap);
+  position: relative;
+}
+
+.tt-row::after {
+  content: '';
+  position: absolute;
+  left: var(--cp-gap);
+  right: var(--cp-gap);
+  bottom: 0;
+  height: 1rpx;
+  background: var(--cp-line);
+}
+
+.tt-row:last-child::after {
+  display: none;
+}
+
+.tt-row.on {
+  background: rgba(47, 111, 237, 0.06);
+}
+
+.tt-row-on {
+  background: rgba(47, 111, 237, 0.1);
+}
+
+/* 当前那套左边立一条窄色条，比整行变色克制 */
+.tt-flag {
+  width: 6rpx;
+  height: 56rpx;
+  margin-right: 20rpx;
+  border-radius: 999rpx;
+  background: transparent;
+}
+
+.tt-flag.on {
+  background: var(--cp-brand);
 }
 
 .tt-main {
@@ -11,55 +63,85 @@
   min-width: 0;
 }
 
+.tt-line {
+  display: flex;
+  align-items: center;
+}
+
 .tt-name {
   font-size: 30rpx;
-  color: #1f2328;
+  font-weight: 600;
+  color: var(--cp-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tt-tag {
-  margin-left: 12rpx;
+  margin-left: 14rpx;
   padding: 2rpx 12rpx;
   border-radius: 999rpx;
-  font-size: 20rpx;
-  color: #2f6fed;
-  background: #e6efff;
+  font-size: 18rpx;
+  font-weight: 400;
+  color: var(--cp-brand);
+  background: rgba(47, 111, 237, 0.1);
 }
 
 .tt-sub {
-  margin-top: 6rpx;
+  display: block;
+  margin-top: 8rpx;
   font-size: 24rpx;
-  color: #8a8f99;
+  color: var(--cp-text-weak);
+}
+
+.tt-ops {
+  display: flex;
+  align-items: center;
+  margin-left: 16rpx;
 }
 
 .tt-op {
-  margin-left: 20rpx;
-  font-size: 24rpx;
-  color: #2f6fed;
+  padding: 8rpx 16rpx;
+  margin-left: 8rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  color: var(--cp-brand);
+  background: rgba(47, 111, 237, 0.08);
 }
 
 .tt-op.danger {
   color: #d93025;
+  background: rgba(217, 48, 37, 0.08);
+}
+
+.tt-op-on {
+  opacity: 0.6;
 }
 
 .tt-empty {
-  padding: 32rpx 0;
+  padding: 48rpx 0;
   text-align: center;
   font-size: 26rpx;
-  color: #8a8f99;
+  color: var(--cp-text-weak);
 }
 
-.tt-actions {
-  margin-top: 24rpx;
-}
-
-.tt-btn {
-  height: 88rpx;
-  line-height: 88rpx;
+.add {
+  margin-top: 28rpx;
+  padding: 26rpx 0;
   text-align: center;
   font-size: 30rpx;
-  color: #2f6fed;
+  color: var(--cp-brand);
+  background: var(--cp-glass);
+  border: 1rpx solid var(--cp-glass-edge);
+  border-radius: var(--cp-radius);
+  box-shadow: var(--cp-shadow);
 }
 
-.tt-btn-on {
-  background: #f2f7ff;
+.add-on {
+  background: rgba(47, 111, 237, 0.1);
+}
+
+.tip {
+  margin-top: 20rpx;
+  padding: 0 8rpx;
 }
