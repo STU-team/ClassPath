@@ -178,6 +178,25 @@ function floorScales(floorOfNode, pos) {
 }
 
 /**
+ * 一段折线的简化容差：层尺度的 ratio 倍，并用整段长度的 cap 倍封顶。
+ * 封顶是必要的：极短的一段如果按层尺度放容差，会被整个抹成一笔。
+ *
+ * @param {number[][]} points
+ * @param {number} scale 该层图形尺度（见 floorScales）
+ * @param {{ratio?: number, cap?: number}} [opts]
+ */
+function toleranceFor(points, scale, opts = {}) {
+  if (!(scale > 0)) {
+    return 0;
+  }
+  const ratio = opts.ratio === undefined ? 0.06 : opts.ratio;
+  const cap = opts.cap === undefined ? 0.08 : opts.cap;
+  const byScale = scale * ratio;
+  const byLength = polylineLength(points) * cap;
+  return byScale > byLength ? byLength : byScale;
+}
+
+/**
  * 一段走廊的走向描述。
  *
  * 结果三选一：
@@ -197,20 +216,9 @@ function describeShape(points, scale, opts = {}) {
   if (!points || points.length < 2) {
     return null;
   }
-  const ratio = opts.ratio === undefined ? 0.06 : opts.ratio;
-  const cap = opts.cap === undefined ? 0.08 : opts.cap;
   const maxTurns = opts.maxTurns === undefined ? 4 : opts.maxTurns;
 
-  let tolerance = 0;
-  if (scale > 0) {
-    tolerance = scale * ratio;
-    const limit = polylineLength(points) * cap;
-    if (tolerance > limit) {
-      tolerance = limit;
-    }
-  }
-
-  const simplified = simplify(points, tolerance);
+  const simplified = simplify(points, toleranceFor(points, scale, opts));
   const turns = directionsOf(simplified);
 
   if (turns.length > maxTurns) {
@@ -227,6 +235,7 @@ module.exports = {
   simplify,
   perpendicularDistance,
   polylineLength,
+  toleranceFor,
   stepDirection,
   directionsOf,
   netDirection,
