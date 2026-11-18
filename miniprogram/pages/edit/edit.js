@@ -6,6 +6,8 @@ const roomsData = require('../../data/rooms');
 const DAY_PICK = schedule.DAY_LABEL.map((label) => '周' + label);
 // 小节是 1-13 的连续编号，直接按节选起止，不再套「大节」那套固定分组
 const LAST_ROW = schedule.BLOCK_ROWS[schedule.BLOCK_ROWS.length - 1][1];
+const WHEEL_ITEM_RPX = 120;
+const WHEEL_VIEW_RPX = 480;
 const SECTION_NUMS = [];
 for (let i = 1; i <= LAST_ROW; i++) {
   SECTION_NUMS.push(i);
@@ -123,7 +125,12 @@ Page({
     weekChips: [],
     floorPick: FLOOR_PICK,
     floorTabs: floorTabs(0),
-    wheelValue: [0, 0, 1],
+    wheelItemPx: 60,
+    wheelViewPx: 240,
+    wheelPadPx: 90,
+    dayTop: 0,
+    startTop: 0,
+    endTop: 0,
     dayWheel: [],
     startWheel: [],
     endWheel: [],
@@ -367,40 +374,97 @@ Page({
 
   /* ---------- 上课时间面板：选星期，再选起止小节 ---------- */
 
+  // 一格的像素高度、可视高度、上下留白：三列共用，滚到哪一格中间就是哪一格
+  wheelMetrics() {
+    const win = (wx.getWindowInfo && wx.getWindowInfo()) || (wx.getSystemInfoSync && wx.getSystemInfoSync()) || {};
+    const ratio = (win.windowWidth || 375) / 750;
+    if (!this.itemPx) {
+      this.itemPx = WHEEL_ITEM_RPX * ratio;
+      this.viewPx = WHEEL_VIEW_RPX * ratio;
+      this.padPx = ((WHEEL_VIEW_RPX - WHEEL_ITEM_RPX) / 2) * ratio;
+    }
+    return { item: this.itemPx, view: this.viewPx, pad: this.padPx };
+  },
+
   openSlotSheet(e) {
     const i = Number(e.currentTarget.dataset.i);
     const slot = this.data.slots[i];
+    const m = this.wheelMetrics();
     this.slotIdx = i;
     this.setData({
       slotVisible: true,
-      tempDay: slot.dayIndex,
-      tempStartSec: slot.startSec,
-      tempEndSec: slot.endSec,
-      wheelValue: [slot.dayIndex, slot.startSec - 1, slot.endSec - 1],
-      dayWheel: wheelItems(DAY_PICK, slot.dayIndex),
-      startWheel: wheelItems(SECTION_NUMS, slot.startSec - 1),
-      endWheel: wheelItems(SECTION_NUMS, slot.endSec - 1)
+      wheelItemPx: m.item,
+      wheelViewPx: m.view,
+      wheelPadPx: m.pad
+    });
+    this.applyWheel(slot.dayIndex, slot.startSec - 1, slot.endSec - 1);
+  },
+
+  // 把三列的选中位置写进 data：类名负责远近，top 负责吸附到格子上
+  applyWheel(day, startIdx, endIdx) {
+    const m = this.wheelMetrics();
+    this.offsets = [day * m.item, startIdx * m.item, endIdx * m.item];
+    this.nearIdx = [day, startIdx, endIdx];
+    this.setData({
+      tempDay: day,
+      tempStartSec: startIdx + 1,
+      tempEndSec: endIdx + 1,
+      dayWheel: wheelItems(DAY_PICK, day),
+      startWheel: wheelItems(SECTION_NUMS, startIdx),
+      endWheel: wheelItems(SECTION_NUMS, endIdx),
+      dayTop: this.offsets[0],
+      startTop: this.offsets[1],
+      endTop: this.offsets[2]
     });
   },
 
-  // 滚轮一起出三列：星期、开始节、结束节；结束节被拉早于开始节时自动跟上
-  onWheelChange(e) {
-    const v = e.detail.value || [];
-    const day = v[0] || 0;
-    let start = (v[1] || 0) + 1;
-    let end = (v[2] || 0) + 1;
-    if (end < start) {
-      end = start;
+  // 滚的过程中只更新远近层次，避免每帧都动整个页面
+  onWheelScroll(e) {
+    if (!this.itemPx) {
+      return;
     }
-    this.setData({
-      tempDay: day,
-      tempStartSec: start,
-      tempEndSec: end,
-      wheelValue: [day, start - 1, end - 1],
-      dayWheel: wheelItems(DAY_PICK, day),
-      startWheel: wheelItems(SECTION_NUMS, start - 1),
-      endWheel: wheelItems(SECTION_NUMS, end - 1)
-    });
+    const col = Number(e.currentTarget.dataset.col);
+    const top = e.detail.scrollTop;
+    this.offsets = this.offsets || [0, 0, 0];
+    this.offsets[col] = top;
+    const list = [DAY_PICK, SECTION_NUMS, SECTION_NUMS][col];
+    const idx = Math.max(0, Math.min(list.length - 1, Math.round(top / this.itemPx)));
+    this.nearIdx = this.nearIdx || [0, 0, 0];
+    if (this.nearIdx[col] === idx) {
+      return;
+    }
+    this.nearIdx[col] = idx;
+    const patch = {};
+    patch[['dayWheel', 'startWheel', 'endWheel'][col]] = wheelItems(list, idx);
+    this.setData(patch);
+  },
+
+  // 手一松就吸附到最近的那一格，并把结束节拉回到不早于开始节
+  onWheelEnd(e) {
+    if (!this.itemPx) {
+      return;
+    }
+    const col = Number(e.currentTarget.dataset.col);
+    const list = [DAY_PICK, SECTION_NUMS, SECTION_NUMS][col];
+    const m = this.wheelMetrics();
+    const idx = Math.max(0, Math.min(list.length - 1, Math.round((this.offsets[col] || 0) / m.item)));
+    let day = this.data.tempDay;
+    let start = this.data.tempStartSec - 1;
+    let end = this.data.tempEndSec - 1;
+    if (col === 0) {
+      day = idx;
+    } else if (col === 1) {
+      start = idx;
+      if (end < start) {
+        end = start;
+      }
+    } else {
+      end = idx;
+      if (end < start) {
+        start = end;
+      }
+    }
+    this.applyWheel(day, start, end);
   },
 
   closeSlot() {
