@@ -67,6 +67,7 @@ Component({
     },
 
     build(index, labels, columns) {
+      clearTimeout(this.settle);
       const item = this.metrics();
       const src = columns && columns.length ? columns : [{ labels, index }];
       this.labelsOfCol = src.map((c) => c.labels || []);
@@ -132,12 +133,31 @@ Component({
         }
         this.setData(patch);
       }
+      // 惯性停下后补一次吸附，不依赖 touchend 一定触发
+      clearTimeout(this.settle);
+      this.settle = setTimeout(() => { this.settle = null; this.snap(ci); }, 200);
     },
 
-    // 松手吸附到最近一格，循环列回中间那一份；多列按 ordered 推平
-    onEnd(e) {
-      const ci = Number(e.currentTarget.dataset.col) || 0;
+    // scroll-top 已是目标值时小程序不会重新定位，先偏 2px 再回正
+    setTop(ci, target, actual) {
+      const k = 'cols[' + ci + '].top';
+      const cur = this.data.cols[ci].top || 0;
+      if (Math.abs(actual - target) <= 1 && Math.abs(cur - target) <= 1) {
+        return;
+      }
+      if (Math.abs(cur - target) <= 1) {
+        this.setData({ [k]: target + 2 }, () => this.setData({ [k]: target }));
+      } else {
+        this.setData({ [k]: target });
+      }
+    },
+
+    // 吸附到最近一格，循环列回中间那一份；多列按 ordered 推平
+    snap(ci) {
+      clearTimeout(this.settle);
+      this.settle = null;
       const n = (this.labelsOfCol[ci] || []).length;
+      const before = this.nears.slice();
       const idx = clamp(Math.round((this.tops[ci] || 0) / this.itemPx), this.rings[ci] ? n * 3 - 1 : n - 1);
       const real = this.rings[ci] ? idx % n : idx;
       this.nears[ci] = real;
@@ -154,14 +174,24 @@ Component({
         });
       }
 
-      const patch = {};
+      const patch = this.nears.reduce((p, v, j) => {
+        if (v !== before[j]) {
+          p['cols[' + j + '].items'] = this.itemsAt(j, v);
+        }
+        return p;
+      }, {});
+      this.setData(patch);
       this.nears.forEach((v, j) => {
         const nj = (this.labelsOfCol[j] || []).length;
-        this.tops[j] = (this.rings[j] ? nj + v : v) * this.itemPx;
-        patch['cols[' + j + '].items'] = this.itemsAt(j, v);
-        patch['cols[' + j + '].top'] = this.tops[j];
+        const target = (this.rings[j] ? nj + v : v) * this.itemPx;
+        const actual = this.tops[j];
+        this.tops[j] = target;
+        this.setTop(j, target, actual);
       });
-      this.setData(patch);
+    },
+
+    onEnd(e) {
+      this.snap(Number(e.currentTarget.dataset.col) || 0);
     },
 
     onCancel() {
