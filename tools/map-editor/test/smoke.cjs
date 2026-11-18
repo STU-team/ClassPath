@@ -201,6 +201,36 @@ setTimeout(() => {
     );
     expect(left.length === 0, '删除节点后仍有指向它的边');
     console.log('连带删边：', edgesBefore, '->', edgesAfter);
+
+  // Shift 连边：先点 1N1 设起点，再 Shift 点 entrance_north 落边
+  const find = (id) => sandbox.__state.map.floors[0].nodes.find((n) => n.id === id);
+  const shiftClick = (id) => {
+    const n = find(id);
+    const ev = { ...hit(n.x, n.y), shiftKey: true, button: 0 };
+    canvas.fire('mousedown', ev);
+    for (const f of listeners.mouseup || []) f(ev);
+  };
+  shiftClick('1N1');
+  expect(sandbox.__state.linkFrom === '1N1', 'Shift 第一次点击应记录连边起点');
+  shiftClick('entrance_north');
+  const newEdge = sandbox.__state.map.floors[0].edges.find(
+    (e) => (e.node1 === '1N1' && e.node2 === 'entrance_north') || (e.node2 === '1N1' && e.node1 === 'entrance_north')
+  );
+  expect(!!newEdge, 'Shift 第二次点击应建立边');
+  if (newEdge) {
+    const a = find(newEdge.node1);
+    const b = find(newEdge.node2);
+    const expectW = Math.round(Math.hypot(a.x - b.x, a.y - b.y) * 100) / 100;
+    expect(newEdge.weight === expectW, `权重应为 ${expectW}，实际 ${newEdge.weight}`);
+    console.log('新建边：', newEdge.node1, newEdge.node2, 'weight', newEdge.weight);
+  }
+
+  // 重复连边应被拒绝
+  const edgeCount = sandbox.__state.map.floors[0].edges.length;
+  shiftClick('1N1');
+  shiftClick('entrance_north');
+  expect(sandbox.__state.map.floors[0].edges.length === edgeCount, '重复连边不应新增边');
+  console.log('重复连边拦截：', alerts[alerts.length - 1]);
   }
 
   // 点空白处应取消选中

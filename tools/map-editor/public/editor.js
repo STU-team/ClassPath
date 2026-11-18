@@ -1,4 +1,4 @@
-// 地图编辑器前端：1-12 阶段支持改节点类型与删除节点。
+// 地图编辑器前端：1-13 阶段支持 Shift 点两个节点连边，权重按欧氏距离算。
 'use strict';
 
 const state = {
@@ -11,7 +11,8 @@ const state = {
   image: null, // 当前楼层底图（HTMLImageElement）
   imageLoading: false,
   dirty: false, // 有未保存改动时置 true，保存按钮据此提示
-  cursor: null // 光标在画布上的屏幕坐标，新建节点用
+  cursor: null, // 光标在画布上的屏幕坐标，新建节点用
+  linkFrom: null // Shift 连边的第一个端点 id，null 表示尚未开始
 };
 
 const el = {
@@ -158,7 +159,8 @@ function renderStats() {
   const size = floorSize(state.currentFloor);
   const dim = size ? `${size.width}×${size.height}` : '—';
   const mark = state.dirty ? ' · 有未保存改动' : '';
-  el.stats.textContent = `节点 ${state.stats.nodes} · 边 ${state.stats.edges} · 本层 ${dim}${mark}`;
+  const link = state.linkFrom ? ` · 连边起点 ${state.linkFrom}（Shift 点第二个节点）` : '';
+  el.stats.textContent = `节点 ${state.stats.nodes} · 边 ${state.stats.edges} · 本层 ${dim}${mark}${link}`;
 }
 
 function markDirty() {
@@ -220,6 +222,11 @@ function bindCanvasEvents() {
     lastY = e.clientY;
 
     const hit = nodeAt(e.clientX, e.clientY);
+    if (hit && e.shiftKey) {
+      // Shift 连边：不进入拖动模式，否则会误改坐标
+      startOrFinishLink(hit);
+      return;
+    }
     if (hit) {
       selectNode(hit);
       mode = 'node';
@@ -473,12 +480,13 @@ function drawNodes() {
     const x = tx + node.x * scale;
     const y = ty + node.y * scale;
     const isSel = state.selection && state.selection.kind === 'node' && state.selection.id === node.id;
+    const isLinkFrom = state.linkFrom === node.id;
     ctx.beginPath();
-    ctx.arc(x, y, isSel ? style.radius + 3 : style.radius, 0, Math.PI * 2);
+    ctx.arc(x, y, isSel || isLinkFrom ? style.radius + 3 : style.radius, 0, Math.PI * 2);
     ctx.fillStyle = style.fill;
     ctx.fill();
-    ctx.lineWidth = isSel ? 2 : 1;
-    ctx.strokeStyle = isSel ? '#111827' : style.stroke;
+    ctx.lineWidth = isSel || isLinkFrom ? 2 : 1;
+    ctx.strokeStyle = isSel ? '#111827' : isLinkFrom ? '#f59e0b' : style.stroke;
     ctx.stroke();
   }
 
@@ -602,10 +610,64 @@ function selectNode(node) {
   draw();
 }
 
+// 欧氏距离取两位小数，与地图 JSON 里既有权重的精度一致
+function edgeWeightOf(a, b) {
+  return Math.round(Math.hypot(a.x - b.x, a.y - b.y) * 100) / 100;
+}
+
+function findEdge(floorData, id1, id2) {
+  return floorData.edges.find(
+    (e) => (e.node1 === id1 && e.node2 === id2) || (e.node1 === id2 && e.node2 === id1)
+  );
+}
+
+// Shift 连边：第一次记录起点，第二次落边；同一个点再点一次则取消
+function startOrFinishLink(node) {
+  const floorData = currentFloorData();
+  if (!floorData) return;
+
+  if (!state.linkFrom) {
+    state.linkFrom = node.id;
+    renderStats();
+    draw();
+    return;
+  }
+
+  const fromId = state.linkFrom;
+  state.linkFrom = null;
+
+  if (fromId === node.id) {
+    draw();
+    return;
+  }
+  if (findEdge(floorData, fromId, node.id)) {
+    window.alert(`${fromId} 与 ${node.id} 之间已有边`);
+    draw();
+    return;
+  }
+
+  const a = floorData.nodes.find((n) => n.id === fromId);
+  const b = node;
+  if (!a || !b) {
+    draw();
+    return;
+  }
+
+  const weight = edgeWeightOf(a, b);
+  floorData.edges.push({ node1: fromId, node2: node.id, weight });
+  state.stats.edges += 1;
+  markDirty();
+  renderStats();
+  renderInspector();
+  draw();
+}
+
+// 切换楼层：清空选中与连边起点，重新适配视图并载入底图
 function switchFloor(floor) {
   if (floor === state.currentFloor) return;
   state.currentFloor = floor;
   state.selection = null;
+  state.linkFrom = null;
   renderInspector();
   renderFloorTabs();
   renderStats();
