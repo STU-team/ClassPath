@@ -1,28 +1,33 @@
 <view class="page">
   <view class="bar">
-    <view class="nav" data-delta="-1" bindtap="changeWeek">‹</view>
+    <view class="nav" hover-class="nav-on" data-delta="-1" bindtap="changeWeek">‹</view>
     <view class="week" bindtap="jumpToday">
-      <text>第 {{weekNow}} 周</text>
-      <text wx:if="{{canJumpToday}}" class="week-jump">回到本周</text>
+      <view class="week-row">
+        <text class="week-no">第 {{weekNow}} 周</text>
+        <text class="week-day">{{dayName}}</text>
+        <text wx:if="{{otherWeek}}" class="week-tag">非本周</text>
+      </view>
+      <view wx:if="{{dayDate}}" class="week-date">{{dayDate}}</view>
+      <view wx:if="{{otherWeek}}" class="week-jump">回到本周</view>
     </view>
-    <view class="nav" data-delta="1" bindtap="changeWeek">›</view>
+    <view class="nav" hover-class="nav-on" data-delta="1" bindtap="changeWeek">›</view>
   </view>
 
   <view class="seg">
-    <view class="seg-item {{tab === 'today' ? 'on' : ''}}" data-tab="today" bindtap="switchTab">今日</view>
-    <view class="seg-item {{tab === 'week' ? 'on' : ''}}" data-tab="week" bindtap="switchTab">本周</view>
+    <view class="seg-item {{tab === 'today' ? 'on' : ''}}" hover-class="seg-on" data-tab="today" bindtap="switchTab">今日</view>
+    <view class="seg-item {{tab === 'week' ? 'on' : ''}}" hover-class="seg-on" data-tab="week" bindtap="switchTab">本周</view>
   </view>
 
   <view class="pane">
     <view wx:if="{{usingSeed}}" class="cp-hint seed" bindtap="goImport">当前显示内置课表 {{seedCount}} 门，点任意课程可修改，点这里导入自己的课表</view>
 
     <block wx:if="{{tab === 'today'}}">
-      <view class="daytitle">{{dayLabel}}</view>
-      <view wx:if="{{todayCourses.length === 0}}" class="blank cp-hint">{{dayLabel}}没有课</view>
+      <view wx:if="{{todayCourses.length === 0}}" class="blank cp-hint">{{dayName}}没有课</view>
       <view
         wx:for="{{todayCourses}}"
         wx:key="id"
-        class="cp-card course"
+        class="course cp-tap"
+        hover-class="cp-tap-on"
         data-id="{{item.id}}"
         bindtap="onTapCourse"
         bindlongpress="onLongPressCourse"
@@ -43,14 +48,8 @@
           <view class="head-day" wx:for="{{cols}}" wx:key="day" wx:for-item="col">{{col.label}}</view>
         </view>
         <view class="body" style="height:{{gridHeight}}rpx">
-          <view
-            class="hline"
-            wx:for="{{rows}}"
-            wx:key="no"
-            wx:for-item="r"
-            style="top:{{r.top}}rpx"
-          ></view>
-          <view class="hline" style="top:{{gridHeight}}rpx"></view>
+
+
           <view class="timecol">
             <view class="tcell" wx:for="{{rows}}" wx:key="no" wx:for-item="r" style="height:{{rowH}}rpx">
               <text class="tno" style="font-size:{{fontSizeNo}}rpx">{{r.no}}</text>
@@ -71,11 +70,14 @@
                 bindtap="onTapEmpty"
               ></view>
               <view
-                class="blk {{b.short ? 'compact' : ''}} {{b.narrow ? 'narrow' : ''}}"
+                class="blk cp-tap {{b.short ? 'compact' : ''}} {{b.narrow ? 'narrow' : ''}}"
                 wx:for="{{col.blocks}}"
                 wx:key="id"
                 wx:for-item="b"
-                style="left:{{b.leftPct}}%;width:{{b.widthPct}}%;top:{{b.top}}rpx;height:{{b.height}}rpx;background:{{b.color}};border-radius:{{radius}}rpx"
+                style="left:{{b.leftPct}}%;width:{{b.widthPct}}%;top:{{b.top}}rpx;height:{{b.height}}rpx;border-radius:{{radius}}rpx;background-color:{{b.glass.tint}};border-color:{{b.glass.edge}};box-shadow:{{b.glass.glow}};color:{{b.glass.ink}}"
+                hover-class="cp-tap-on"
+                hover-start-time="0"
+                hover-stay-time="90"
                 data-id="{{b.id}}"
                 bindtap="onTapCourse"
                 bindlongpress="onLongPressCourse"
@@ -124,10 +126,10 @@
       />
     </view>
     <view class="s-actions">
-      <view class="s-btn primary" bindtap="sheetEdit">编辑</view>
-      <view class="s-btn" bindtap="sheetCopy">复制</view>
-      <view class="s-btn" bindtap="sheetRoute">去教室</view>
-      <view class="s-btn danger" bindtap="sheetDelete">删除</view>
+      <view class="s-btn primary" hover-class="s-btn-on" bindtap="sheetEdit">编辑</view>
+      <view class="s-btn" hover-class="s-btn-on" bindtap="sheetCopy">复制</view>
+      <view class="s-btn" hover-class="s-btn-on" bindtap="sheetRoute">去教室</view>
+      <view class="s-btn danger" hover-class="s-btn-on" bindtap="sheetDelete">删除</view>
     </view>
   </view>
 </view>
