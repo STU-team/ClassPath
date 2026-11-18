@@ -246,7 +246,6 @@ Page({
           }
         });
       },
-      },
       fail: (err) => {
         const msg = (err && err.errMsg) || '未知原因';
         if (msg.indexOf('cancel') >= 0) {
