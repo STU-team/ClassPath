@@ -27,5 +27,5 @@
   </view>
 
   <view class="add" hover-class="add-on" bindtap="onAdd">＋ 新建空课表</view>
-  <view class="cp-hint tip">点一行切换课表；新建的空课表可以到编辑页一节课一节课加。</view>
+  <view class="cp-hint tip">点一行切换课表</view>
 </view>
