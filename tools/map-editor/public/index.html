@@ -6,9 +6,35 @@
   <link rel="stylesheet" href="./editor.css" />
 </head>
 <body>
-  <main class="boot">
-    <h1>ClassPath 地图编辑器</h1>
-    <p>服务已跑通，界面正在搭建中。</p>
+  <header class="topbar">
+    <h1 class="brand">地图编辑器</h1>
+    <div class="floor-tabs" id="floorTabs"></div>
+    <div class="stats" id="stats">加载中…</div>
+    <button class="btn primary" id="saveBtn" type="button" disabled>保存</button>
+  </header>
+
+  <main class="layout">
+    <aside class="pane left">
+      <h2 class="pane-title">图层</h2>
+      <label class="toggle"><input type="checkbox" id="showNodes" checked /> 节点</label>
+      <label class="toggle"><input type="checkbox" id="showEdges" checked /> 边</label>
+      <label class="toggle"><input type="checkbox" id="showLabels" checked /> 编号标签</label>
+      <label class="toggle"><input type="checkbox" id="showWeights" /> 边权重</label>
+      <div class="pane-hint">滚轮缩放 · 拖拽平移</div>
+    </aside>
+
+    <section class="canvas-wrap">
+      <canvas id="board"></canvas>
+      <div class="canvas-empty" id="canvasEmpty">正在加载地图数据…</div>
+    </section>
+
+    <aside class="pane right">
+      <h2 class="pane-title">属性</h2>
+      <div class="empty" id="inspectorEmpty">未选中任何对象</div>
+      <dl class="fields" id="inspectorFields"></dl>
+    </aside>
   </main>
+
+  <script src="./editor.js"></script>
 </body>
 </html>
