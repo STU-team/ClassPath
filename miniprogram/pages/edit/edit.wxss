@@ -435,17 +435,13 @@
   border-radius: 20rpx;
 }
 
-/* 选中条不要底色、不要描边，上下也不再渐隐，三列都实打实显示 */
+/* 选中条不要底色、不要描边，上下保留组件自带的渐隐，看着才像滚轮 */
 .wheel-indicator {
   background: transparent;
   border-top: none;
   border-bottom: none;
 }
 
-.wheel-mask {
-  background-image: none;
-  background: transparent;
-}
 
 .wheel-item {
   line-height: 112rpx;
