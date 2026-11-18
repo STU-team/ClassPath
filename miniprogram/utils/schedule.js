@@ -406,6 +406,7 @@ module.exports = {
   sectionsOfBlock,
   timeTextOf,
   weekTextOf,
+  hslToHex,
   coursesOfDay,
   buildGrid,
   todayIndex,

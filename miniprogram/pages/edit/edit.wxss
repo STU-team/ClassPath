@@ -346,9 +346,7 @@
   box-shadow: 0 4rpx 12rpx rgba(38, 68, 120, 0.18);
 }
 
-.swatch.auto {
-  background: conic-gradient(#f3a9a6, #efd894, #a9dcb8, #a9cded, #c2ace7, #f0b3ce, #f3a9a6);
-}
+
 
 .row-right {
   margin-left: auto;
@@ -370,25 +368,39 @@
   text-align: right;
 }
 
-/* 调色面板：4 列圆点 */
-.color-grid {
+/* 色盘：圆形 canvas 居中，下面一行当前色 + 恢复自动 */
+.wheel-wrap {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  padding: 12rpx 0 4rpx;
+  padding: 8rpx 0 12rpx;
 }
 
-.color-dot {
-  width: 92rpx;
-  height: 92rpx;
-  margin: 12rpx 16rpx;
-  border-radius: 50%;
-  box-shadow: 0 6rpx 16rpx rgba(38, 68, 120, 0.16);
+.color-wheel {
+  width: 460rpx;
+  height: 460rpx;
 }
 
-.color-dot.on {
-  border: 4rpx solid #ffffff;
-  box-shadow: 0 0 0 4rpx var(--cp-brand), 0 8rpx 20rpx rgba(47, 111, 237, 0.26);
+.color-now {
+  display: flex;
+  align-items: center;
+  padding: 8rpx 8rpx 0;
+}
+
+.color-now .swatch {
+  margin-left: 0;
+}
+
+.color-hex {
+  margin-left: 16rpx;
+  font-size: 24rpx;
+  color: var(--cp-text-weak);
+  letter-spacing: 1rpx;
+}
+
+.color-reset {
+  margin-left: auto;
+  font-size: 24rpx;
+  color: var(--cp-brand);
 }
 
 .center {

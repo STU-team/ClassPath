@@ -6,7 +6,7 @@
     </view>
     <view class="row tap" hover-class="row-on" bindtap="openColorPicker">
       <text class="label">颜色</text>
-      <view class="swatch {{color ? '' : 'auto'}}" style="{{color ? 'background:' + color : ''}}"></view>
+      <view class="swatch" style="background:{{swatchColor}}"></view>
       <text class="chev">›</text>
     </view>
     <view class="row">
@@ -73,24 +73,22 @@
 
   <view class="go" hover-class="go-on" bindtap="save">保存</view>
 
-  <!-- 颜色：一排圆形色块，选哪个就用哪个 -->
+  <!-- 颜色：色盘取色，点哪取哪，右下角小窗是当前色 -->
   <view wx:if="{{colorPickVisible}}" class="mask" bindtap="closeColorPicker"></view>
   <view wx:if="{{colorPickVisible}}" class="sheet" catchtap="noop">
     <view class="sheet-top">
       <text class="sheet-title">课程颜色</text>
       <view class="sheet-x" hover-class="sheet-x-on" bindtap="closeColorPicker">×</view>
     </view>
-    <view class="color-grid">
-      <view
-        wx:for="{{colorPalette}}"
-        wx:key="*this"
-        class="color-dot {{color === item ? 'on' : ''}}"
-        style="background:{{item}}"
-        data-hex="{{item}}"
-        bindtap="onPickColor"
-      ></view>
+    <view class="wheel-wrap">
+      <canvas type="2d" id="colorWheel" class="color-wheel" bindtouchstart="onWheelTap"></canvas>
     </view>
-    <view class="cp-hint center">不选颜色就按课名自动配色</view>
+    <view class="color-now">
+      <view class="swatch" style="background:{{colorDraft || swatchColor}}"></view>
+      <text class="color-hex">{{colorDraft || swatchColor}}</text>
+      <text class="color-reset" bindtap="resetColor">恢复自动配色</text>
+    </view>
+    <view class="go" hover-class="go-on" bindtap="confirmColor">用这个颜色</view>
   </view>
 
   <!-- 周数：一排排格子，上面三个互斥的单周/双周/全选 -->

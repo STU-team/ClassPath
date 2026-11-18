@@ -66,6 +66,22 @@ function fillSlotText(slot) {
   return slot;
 }
 
+// 色盘取色：色相按角度、明度按半径，中心最浅，边缘最饱和，
+// 和 canvas 上画的那一层白色径向渐变完全对应
+function wheelColor(angle, dist, radius) {
+  const hue = ((angle * 180) / Math.PI + 360) % 360;
+  const t = radius ? Math.min(1, dist / radius) : 0;
+  const alpha = t <= 0.55 ? 1 - (t / 0.55) * 0.45 : 0.55 - ((t - 0.55) / 0.45) * 0.55;
+  const hex = schedule.hslToHex(hue / 360, 0.55, 0.62).slice(1);
+  const r = parseInt(hex.slice(0, 2), 16);
+  const g = parseInt(hex.slice(2, 4), 16);
+  const b = parseInt(hex.slice(4, 6), 16);
+  const mix = (v) => {
+    const n = Math.round(v * (1 - alpha) + 255 * alpha);
+    return (n < 16 ? '0' : '') + n.toString(16);
+  };
+  return '#' + mix(r) + mix(g) + mix(b);
+}
 Page({
   data: {
     isNew: true,
@@ -79,7 +95,9 @@ Page({
     note: '',
     // 空串代表按课名自动配色，选了就固定用这个颜色
     color: '',
+    colorDraft: '',
     colorPalette: schedule.COLORS,
+    swatchColor: '',
     colorPickVisible: false,
     slots: [],
     slotIdx: 0,
@@ -154,6 +172,7 @@ Page({
           );
         }
         this.writeSlots([first]);
+        this.setData({ swatchColor: course.color || schedule.colorOf(course.name) });
         this.syncRoom();
         return;
       }
@@ -164,6 +183,9 @@ Page({
     const block = Number(query.block) || 1;
     const rows = schedule.BLOCK_ROWS[block - 1] || schedule.BLOCK_ROWS[0];
     this.writeSlots([makeSlot(day - 1, rows[0], rows[1], 1, 18)]);
+    // 新建的课先给一个默认颜色，用户想换再点色盘
+    const auto = schedule.colorOf('新课程');
+    this.setData({ color: auto, colorDraft: auto, swatchColor: auto });
     this.syncRoom();
   },
 
@@ -192,7 +214,12 @@ Page({
 
   onInput(e) {
     const field = e.currentTarget.dataset.field;
-    this.setData({ [field]: e.detail.value });
+    const patch = { [field]: e.detail.value };
+    // 没手动选颜色时，色块跟着课名自动配色走
+    if (field === 'name' && !this.data.color) {
+      patch.swatchColor = schedule.colorOf(e.detail.value || '新课程');
+    }
+    this.setData(patch);
   },
 
   /* ---------- 时段：复制与删除 ---------- */
@@ -248,16 +275,84 @@ Page({
   /* ---------- 颜色 ---------- */
 
   openColorPicker() {
-    this.setData({ colorPickVisible: true });
+    const draft = this.data.color || this.data.swatchColor || schedule.colorOf(this.data.name || '新课程');
+    this.setData({ colorPickVisible: true, colorDraft: draft });
+    // 面板进场后才有 canvas 节点，下一帧再画
+    setTimeout(() => this.drawWheel(), 60);
   },
 
   closeColorPicker() {
     this.setData({ colorPickVisible: false });
   },
 
-  onPickColor(e) {
-    const hex = String(e.currentTarget.dataset.hex || '');
-    this.setData({ color: hex, colorPickVisible: false });
+  // 画色盘：360 个色相扇区拼成圆，再盖一层白色径向渐变做明度
+  drawWheel() {
+    const q = wx.createSelectorQuery().in(this);
+    q
+      .select('#colorWheel')
+      .fields({ node: true, size: true })
+      .exec((res) => {
+        const info = res && res[0];
+        if (!info || !info.node) {
+          return;
+        }
+        const canvas = info.node;
+        const dpr = wx.getWindowInfo ? wx.getWindowInfo().pixelRatio : 2;
+        const w = info.width || 240;
+        const h = info.height || 240;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+        const cx = w / 2;
+        const cy = h / 2;
+        const radius = Math.min(w, h) / 2 - 2;
+        for (let a = 0; a < 360; a++) {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radius, ((a - 90) * Math.PI) / 180, ((a + 1.6 - 90) * Math.PI) / 180);
+          ctx.closePath();
+          ctx.fillStyle = 'hsl(' + a + ',55%,62%)';
+          ctx.fill();
+        }
+        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+        grad.addColorStop(0, 'rgba(255,255,255,1)');
+        grad.addColorStop(0.55, 'rgba(255,255,255,0.55)');
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+        this.wheelGeom = { cx, cy, radius };
+      });
+  },
+
+  // 点到色盘哪一下：角度算色相、半径算明度
+  onWheelTap(e) {
+    const t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || {};
+    const x = t.x !== undefined ? t.x : t.clientX;
+    const y = t.y !== undefined ? t.y : t.clientY;
+    const geom = this.wheelGeom;
+    if (!geom || x === undefined || y === undefined) {
+      return;
+    }
+    const dx = x - geom.cx;
+    const dy = y - geom.cy;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist > geom.radius) {
+      return;
+    }
+    this.setData({ colorDraft: wheelColor(Math.atan2(dy, dx), dist, geom.radius) });
+  },
+
+  // 恢复按课名自动配色
+  resetColor() {
+    this.setData({ color: '', colorDraft: '', swatchColor: schedule.colorOf(this.data.name || '新课程') });
+  },
+
+  confirmColor() {
+    this.setData({ color: this.data.colorDraft, swatchColor: this.data.colorDraft, colorPickVisible: false });
   },
 
   /* ---------- 上课时间面板：选星期，再选起止小节 ---------- */
