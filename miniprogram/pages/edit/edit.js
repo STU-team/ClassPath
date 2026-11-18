@@ -36,11 +36,11 @@ ROOM_IDS.forEach((id) => {
   }
   ROOMS_BY_FLOOR[floor].push(id);
 });
-const FLOOR_PICK = FLOORS.map((f) => f + ' 楼（' + ROOMS_BY_FLOOR[f].length + '）');
+const FLOOR_LABELS = FLOORS.map((f) => f + ' 楼');
 
-// 教室面板上方用一排楼层标签，取代原生滚轮选择
-function floorTabs(active) {
-  return FLOORS.map((f, i) => ({ i, f, label: f + ' 楼', count: ROOMS_BY_FLOOR[f].length, on: i === active }));
+// 楼层行只写当前那一层，点它再开滚筒换层
+function floorLabelOf(idx) {
+  return FLOOR_LABELS[Math.max(0, Math.min(FLOOR_LABELS.length - 1, idx))];
 }
 
 // 一门课可能一周上两次，页面上按「时段」排队，一个时段最后存成一条课程记录
@@ -126,8 +126,11 @@ Page({
     tempEnd: 18,
     tempMode: 'all',
     weekChips: [],
-    floorPick: FLOOR_PICK,
-    floorTabs: floorTabs(0),
+    floorIndex: 0,
+    floorLabel: floorLabelOf(0),
+    floorVisible: false,
+    floorWheel: [],
+    floorTop: 0,
     wheelItemPx: 60,
     wheelViewPx: 240,
     wheelPadPx: 90,
@@ -687,8 +690,8 @@ Page({
     this.setData({
       roomSearch: '',
       roomPickerVisible: true,
-      floorPickIndex: idx,
-      floorTabs: floorTabs(idx),
+      floorIndex: idx,
+      floorLabel: floorLabelOf(idx),
       roomList: ROOMS_BY_FLOOR[FLOORS[idx]] || []
     });
   },
@@ -699,21 +702,51 @@ Page({
 
   noop() {},
 
-  onPickFloor(e) {
-    const idx = Number(e.detail.value);
+  // 楼层滚筒：一列，进来直接停当前那层
+  openFloorPicker() {
+    const m = this.wheelMetrics();
+    const idx = this.data.floorIndex;
+    this.floorOffsets = idx * m.item;
+    this.floorNear = idx;
     this.setData({
-      floorPickIndex: idx,
-      floorTabs: floorTabs(idx),
-      roomList: ROOMS_BY_FLOOR[FLOORS[idx]] || []
+      floorVisible: true,
+      floorWheel: wheelItems(FLOOR_LABELS, idx),
+      floorTop: idx * m.item
     });
   },
 
-  onPickFloorTab(e) {
-    const idx = Number(e.currentTarget.dataset.i);
+  onFloorScroll(e) {
+    if (!this.itemPx) {
+      return;
+    }
+    this.floorOffsets = e.detail.scrollTop;
+    const idx = Math.max(0, Math.min(FLOOR_LABELS.length - 1, Math.round(e.detail.scrollTop / this.itemPx)));
+    if (this.floorNear !== idx) {
+      this.floorNear = idx;
+      this.setData({ floorWheel: wheelItems(FLOOR_LABELS, idx) });
+    }
+  },
+
+  onFloorEnd() {
+    if (!this.itemPx) {
+      return;
+    }
+    const m = this.wheelMetrics();
+    const idx = Math.max(0, Math.min(FLOOR_LABELS.length - 1, Math.round((this.floorOffsets || 0) / m.item)));
+    this.floorNear = idx;
+    this.setData({ floorIndex: idx, floorTop: idx * m.item, floorWheel: wheelItems(FLOOR_LABELS, idx) });
+  },
+
+  closeFloorPicker() {
+    this.setData({ floorVisible: false });
+  },
+
+  confirmFloor() {
+    const idx = this.data.floorIndex;
     this.setData({
-      floorPickIndex: idx,
-      floorTabs: floorTabs(idx),
-      roomList: ROOMS_BY_FLOOR[FLOORS[idx]] || []
+      floorVisible: false,
+      floorLabel: floorLabelOf(idx),
+      roomList: this.data.roomSearch ? this.data.roomList : ROOMS_BY_FLOOR[FLOORS[idx]] || []
     });
   },
 
@@ -722,7 +755,7 @@ Page({
     const text = String(e.detail.value || '').replace(/\D/g, '').slice(0, 3);
     const list = text
       ? ROOM_IDS.filter((id) => id.indexOf(text) >= 0)
-      : ROOMS_BY_FLOOR[FLOORS[this.data.floorPickIndex]] || [];
+      : ROOMS_BY_FLOOR[FLOORS[this.data.floorIndex]] || [];
     this.setData({ roomSearch: text, roomList: list });
   },
 

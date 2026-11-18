@@ -266,29 +266,61 @@
       <input class="search-input" value="{{roomSearch}}" placeholder="输入教室号过滤，如 20" type="number" maxlength="3" bindinput="onRoomSearch" />
     </view>
 
-    <scroll-view wx:if="{{!roomSearch}}" class="floor-scroll" scroll-x>
-      <view class="floor-tabs">
-        <view
-          wx:for="{{floorTabs}}"
-          wx:key="f"
-          class="floor-tab {{item.on ? 'on' : ''}}"
-          data-i="{{item.i}}"
-          bindtap="onPickFloorTab"
-        >{{item.label}}<text class="floor-count">{{item.count}}</text></view>
+    <view class="row tap" hover-class="row-on" bindtap="openFloorPicker">
+      <text class="label sub">楼层</text>
+      <view class="row-right">
+        <text class="value">{{floorLabel}}</text>
+        <text class="chev">›</text>
       </view>
-    </scroll-view>
+    </view>
 
-    <scroll-view class="room-scroll" scroll-y>
-      <view class="room-grid">
-        <view
-          wx:for="{{roomList}}"
-          wx:key="*this"
-          class="room-cell {{item === room ? 'on' : ''}}"
-          data-id="{{item}}"
-          bindtap="onChooseRoom"
-        >{{item}}</view>
+    <view class="rcw">
+      <scroll-view class="room-scroll" scroll-y show-scrollbar="{{false}}" enhanced="{{true}}">
+        <view class="room-grid">
+          <view
+            wx:for="{{roomList}}"
+            wx:key="*this"
+            class="room-cell {{item === room ? 'on' : ''}}"
+            data-id="{{item}}"
+            bindtap="onChooseRoom"
+          >{{item}}</view>
+        </view>
+        <view wx:if="{{!roomList.length}}" class="cp-hint empty">没有匹配的教室</view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 选楼层：一列滚筒，进来只看到当前楼层 -->
+  <view wx:if="{{floorVisible}}" class="mask" bindtap="closeFloorPicker"></view>
+  <view wx:if="{{floorVisible}}" class="sheet" catchtap="noop">
+    <view class="sheet-top">
+      <text class="sheet-title">选择楼层</text>
+      <view class="sheet-x" hover-class="sheet-x-on" bindtap="closeFloorPicker">×</view>
+    </view>
+    <view class="wheel" style="height:{{wheelViewPx}}px">
+      <view class="wheel-line" style="height:{{wheelItemPx}}px;top:{{wheelPadPx}}px"></view>
+      <view class="wheel-cols">
+        <view class="wcol">
+          <scroll-view
+            class="wheel-col"
+            scroll-y
+            show-scrollbar="{{false}}"
+            enhanced="{{true}}"
+            scroll-with-animation
+            scroll-top="{{floorTop}}"
+            data-col="0"
+            bindscroll="onFloorScroll"
+            bindtouchend="onFloorEnd"
+          >
+            <view style="height:{{wheelPadPx}}px"></view>
+            <view class="wheel-item {{item.cls}}" wx:for="{{floorWheel}}" wx:key="i" style="height:{{wheelItemPx}}px;line-height:{{wheelItemPx}}px">{{item.label}}</view>
+            <view style="height:{{wheelPadPx}}px"></view>
+          </scroll-view>
+        </view>
       </view>
-      <view wx:if="{{!roomList.length}}" class="cp-hint empty">没有匹配的教室</view>
-    </scroll-view>
+      <view class="wheel-fade top"></view>
+      <view class="wheel-fade bottom"></view>
+    </view>
+    <view class="go" hover-class="go-on" bindtap="confirmFloor">确定</view>
   </view>
 </view>
