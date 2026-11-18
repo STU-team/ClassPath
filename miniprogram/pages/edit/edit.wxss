@@ -435,11 +435,16 @@
   border-radius: 20rpx;
 }
 
-/* 选中条不要任何底色和描边，只靠上下两行渐隐区分 */
+/* 选中条不要底色、不要描边，上下也不再渐隐，三列都实打实显示 */
 .wheel-indicator {
   background: transparent;
   border-top: none;
   border-bottom: none;
+}
+
+.wheel-mask {
+  background-image: none;
+  background: transparent;
 }
 
 .wheel-item {
