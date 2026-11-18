@@ -9,33 +9,64 @@
   <header class="topbar">
     <h1 class="brand">地图编辑器</h1>
     <div class="floor-tabs" id="floorTabs"></div>
+    <button class="btn ghost" id="helpBtn" type="button">怎么用</button>
     <div class="stats" id="stats">加载中…</div>
-    <button class="btn primary" id="saveBtn" type="button" disabled>保存</button>
+    <button class="btn primary" id="saveBtn" type="button" disabled>保存改动</button>
   </header>
+
+  <div class="toolbar">
+    <div class="tools">
+      <button class="tool on" type="button" data-mode="select">
+        <span class="tool-icon">↖</span>选择 / 拖动
+      </button>
+      <button class="tool" type="button" data-mode="add">
+        <span class="tool-icon">＋</span>加一个点
+      </button>
+      <button class="tool" type="button" data-mode="link">
+        <span class="tool-icon">⟋</span>连一条线
+      </button>
+    </div>
+    <div class="tool-tip" id="toolTip"></div>
+    <div class="legend">
+      <span class="legend-item"><i class="dot classroom"></i>教室</span>
+      <span class="legend-item"><i class="dot corridor"></i>走廊</span>
+      <span class="legend-item"><i class="dot elevator"></i>电梯</span>
+      <span class="legend-item"><i class="dot entrance"></i>入口</span>
+      <span class="legend-item"><i class="dash"></i>跨层</span>
+    </div>
+  </div>
 
   <main class="layout">
     <aside class="pane left">
-      <h2 class="pane-title">图层</h2>
-      <label class="toggle"><input type="checkbox" id="showNodes" checked /> 节点</label>
-      <label class="toggle"><input type="checkbox" id="showEdges" checked /> 边</label>
-      <label class="toggle"><input type="checkbox" id="showLabels" checked /> 编号标签</label>
-      <label class="toggle"><input type="checkbox" id="showWeights" /> 边权重</label>
-      <div class="pane-hint">滚轮缩放 · 拖拽平移 · 双击复位<br />N 新建节点 · Esc 取消选中<br />Shift 点两个节点连边</div>
+      <section class="block">
+        <h2 class="pane-title">显示什么</h2>
+        <label class="toggle"><input type="checkbox" id="showNodes" checked /> 点</label>
+        <label class="toggle"><input type="checkbox" id="showEdges" checked /> 连线</label>
+        <label class="toggle"><input type="checkbox" id="showLabels" checked /> 点的名字</label>
+        <label class="toggle"><input type="checkbox" id="showWeights" /> 线的长度数字</label>
+      </section>
 
-      <h2 class="pane-title section">跨层连接 <span class="count" id="verticalCount">0</span></h2>
-      <div class="vform">
-        <select class="field-input" id="verticalFrom"></select>
-        <select class="field-input" id="verticalTo"></select>
-        <div class="vrow">
-          <input class="field-input" id="verticalWeight" type="number" step="0.01" min="0" value="10" />
-          <button class="btn" id="verticalAdd" type="button">添加</button>
+      <section class="block">
+        <h2 class="pane-title">楼层之间的电梯连接 <span class="count" id="verticalCount">0</span></h2>
+        <p class="block-note">这几条线代表"能坐电梯从这层到那层"，一个节点只能连电梯。</p>
+        <div class="vform">
+          <label class="field-label">从</label>
+          <select class="field-input" id="verticalFrom"></select>
+          <label class="field-label">到</label>
+          <select class="field-input" id="verticalTo"></select>
+          <div class="vrow">
+            <input class="field-input" id="verticalWeight" type="number" step="0.01" min="0" value="10" title="走这段的代价，默认 10" />
+            <button class="btn" id="verticalAdd" type="button">添加</button>
+          </div>
         </div>
-      </div>
-      <ul class="vlist" id="verticalList"></ul>
+        <ul class="vlist" id="verticalList"></ul>
+      </section>
 
-      <h2 class="pane-title section">数据体检 <span class="count" id="issueCount">0</span></h2>
-      <ul class="issues" id="issueList"></ul>
-      <div class="pane-hint" id="issueHint">保存前自动复查，红色会阻止写入</div>
+      <section class="block">
+        <h2 class="pane-title">数据检查 <span class="count" id="issueCount">0</span></h2>
+        <ul class="issues" id="issueList"></ul>
+        <div class="block-note" id="issueHint">红色的问题会阻止保存，黄色的只是提醒。</div>
+      </section>
     </aside>
 
     <section class="canvas-wrap">
@@ -46,16 +77,47 @@
           <span id="checkTitle"></span>
           <button class="check-close" id="checkClose" type="button">×</button>
         </div>
-        <pre class="check-body" id="checkBody"></pre>
+        <ul class="check-list" id="checkList"></ul>
+        <details class="check-raw">
+          <summary>查看脚本原始输出</summary>
+          <pre class="check-body" id="checkBody"></pre>
+        </details>
       </div>
     </section>
 
     <aside class="pane right">
-      <h2 class="pane-title">属性</h2>
-      <div class="empty" id="inspectorEmpty">未选中任何对象</div>
-      <dl class="fields" id="inspectorFields"></dl>
+      <section class="block">
+        <h2 class="pane-title">选中了什么</h2>
+        <div class="empty" id="inspectorEmpty">
+          还没有选中任何东西。<br />用左上角的「选择」工具点一下图上的点或线。
+        </div>
+        <div class="inspector" id="inspectorBody"></div>
+      </section>
     </aside>
   </main>
+
+  <div class="help-mask hidden" id="helpMask">
+    <div class="help-card">
+      <div class="help-head">
+        <h2>怎么用这个编辑器</h2>
+        <button class="check-close" id="helpClose" type="button">×</button>
+      </div>
+      <ol class="help-steps">
+        <li><b>先选楼层</b>：顶部的 1F~8F，看哪层点哪层。</li>
+        <li><b>加点</b>：切到「加一个点」，在图上想放的位置点一下，起个名字（不能和已有的重名）。</li>
+        <li><b>连线</b>：切到「连一条线」，先后点两个点，就连上了，长度自动算。</li>
+        <li><b>改东西</b>：切回「选择」，点住点可以拖动；点中后在右边能看到并修改它的信息。</li>
+        <li><b>删东西</b>：选中后按 Delete 键，或用右边的红色按钮。删点会连带删掉它身上的线。</li>
+        <li><b>保存</b>：右上角「保存改动」。保存前会自动检查，检查不过不让存。</li>
+      </ol>
+      <p class="help-note">
+        保存会直接改仓库里的地图文件，并且自动同步到小程序。改之前建议先确认 git 没有未提交的改动。
+      </p>
+      <div class="help-foot">
+        <button class="btn primary" id="helpOk" type="button">知道了</button>
+      </div>
+    </div>
+  </div>
 
   <script src="./validate.js"></script>
   <script src="./editor.js"></script>
