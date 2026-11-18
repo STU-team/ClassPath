@@ -293,30 +293,30 @@ function layoutLanes(blocks) {
   });
 }
 
-// 同一列内排下来，相邻两块不许同色：撞了就往调色板下一位挪，
-// 尽量再避开本列已经用过的颜色，整列颜色最好互不相同。
-function fixAdjacentColors(blocks) {
-  const used = [];
-  return blocks.map((b, i) => {
-    let color = b.color || colorOf(b.name);
-    if (i > 0 && color === used[i - 1]) {
-      const from = COLORS.indexOf(color);
-      let picked = '';
-      for (let k = 1; k <= COLORS.length; k++) {
-        const cand = COLORS[(from + k) % COLORS.length];
-        if (cand !== used[i - 1] && used.indexOf(cand) < 0) {
-          picked = cand;
-          break;
-        }
-      }
-      if (!picked) {
-        picked = COLORS[(from + 1) % COLORS.length];
-      }
-      color = picked;
+// 同一门课被解析成多条（比如上半学期、下半学期各一条）落在同一格时，
+// 合并成一个块显示，周次取并集，避免被分栏切成两条窄块
+function mergeSameCourse(blocks) {
+  const out = [];
+  blocks.forEach((b) => {
+    const same = out.filter(
+      (x) => x.name === b.name && x.teacher === b.teacher && x.room === b.room && x.day === b.day
+    )[0];
+    if (!same) {
+      out.push(b);
+      return;
     }
-    used.push(color);
-    return b.color === color ? b : Object.assign({}, b, { color });
+    // 有空隙且不挨着的不合并，免得把中间空档一起涂满
+    if (b.rowStart > same.rowEnd + 1 || same.rowStart > b.rowEnd + 1) {
+      out.push(b);
+      return;
+    }
+    same.rowStart = Math.min(same.rowStart, b.rowStart);
+    same.rowEnd = Math.max(same.rowEnd, b.rowEnd);
+    same.weekStart = Math.min(same.weekStart || 1, b.weekStart || 1);
+    same.weekEnd = Math.max(same.weekEnd || 20, b.weekEnd || 20);
+    same.weekMode = 'all';
   });
+  return out;
 }
 
 // 网格线位置：横向按行高逐行累加，纵向把课程区按列数等分。
@@ -384,9 +384,15 @@ function buildGrid(list, week, opts) {
         short: (span.end - span.start + 1) * rowH - gap < 84
       });
     });
-    const laid = fixAdjacentColors(layoutLanes(blocks)).map((b) =>
-      Object.assign({}, b, { glass: glassOf(b.color) })
-    );
+    const laid = layoutLanes(
+      mergeSameCourse(blocks).map((b) =>
+        Object.assign({}, b, {
+          top: (b.rowStart - 1) * rowH + Math.round(gap / 2),
+          height: (b.rowEnd - b.rowStart + 1) * rowH - gap,
+          short: (b.rowEnd - b.rowStart + 1) * rowH - gap < 84
+        })
+      )
+    ).map((b) => Object.assign({}, b, { glass: glassOf(b.color) }));
     cols.push({ day: d, label: DAY_LABEL[d - 1], blocks: laid });
   });
 

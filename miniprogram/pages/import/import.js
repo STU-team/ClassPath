@@ -552,8 +552,21 @@ Page({
     this.setData({
       importSheet: true,
       importMode: 'overwrite',
-      newName: meta['学年学期'] || '新的一学期'
+      newName: this.suggestName(meta['学年学期'] || '新的一学期')
     });
+  },
+
+  // 新建时的默认名：学期名已经用过就提前加序号，让用户看到并自己改，不静默改
+  suggestName(base) {
+    const names = storage.getTimetables().items.map((t) => t.name);
+    if (names.indexOf(base) < 0) {
+      return base;
+    }
+    let i = 2;
+    while (names.indexOf(base + ' ' + i) >= 0) {
+      i += 1;
+    }
+    return base + ' ' + i;
   },
 
   closeSheet() {
