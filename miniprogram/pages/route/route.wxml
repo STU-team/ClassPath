@@ -44,7 +44,16 @@
     </view>
 
     <view wx:if="{{state === 'ready'}}" class="canvas-wrap">
-      <canvas type="2d" id="route-canvas" class="route-canvas"></canvas>
+      <view class="route-stage">
+        <image
+          wx:if="{{floorImg}}"
+          class="floor-img"
+          src="{{floorImg}}"
+          mode="scaleToFill"
+          style="left:{{imgX}}px;top:{{imgY}}px;width:{{imgW}}px;height:{{imgH}}px"
+        ></image>
+        <canvas type="2d" id="route-canvas" class="route-canvas"></canvas>
+      </view>
       <view class="legend">
         <text class="dot start"></text>
         <text class="legend-text">{{legendStart || '起点'}}</text>

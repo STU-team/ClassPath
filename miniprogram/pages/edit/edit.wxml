@@ -83,8 +83,9 @@
       <view class="sheet-x" hover-class="sheet-x-on" bindtap="closeColorPicker">×</view>
     </view>
     <view class="cp-body">
-      <view class="sv-box">
-        <canvas type="2d" id="svCanvas" class="sv-canvas" bindtouchstart="onSvTouch" bindtouchmove="onSvTouch"></canvas>
+      <view class="sv-box" id="svBox" bindtouchstart="onSvTouch" bindtouchmove="onSvTouch">
+        <view class="sv-hue" style="background: linear-gradient(90deg, #ffffff 0%, {{hueHex}} 100%)"></view>
+        <view class="sv-dark"></view>
         <view class="sv-dot" style="left:{{satPct}}%;top:{{valPct}}%"></view>
       </view>
       <view class="hue-bar" id="hueBar" bindtouchstart="onHueTouch" bindtouchmove="onHueTouch">

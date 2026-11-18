@@ -81,9 +81,25 @@
   overflow: hidden;
 }
 
-.route-canvas {
+.route-stage {
+  position: relative;
   width: 100%;
   height: 420rpx;
+  overflow: hidden;
+  background: #f5f6f8;
+}
+
+/* 底图垫在 canvas 下面，canvas 只画折线和光点 */
+.floor-img {
+  position: absolute;
+}
+
+.route-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .legend {

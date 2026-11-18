@@ -153,6 +153,7 @@ Page({
       legendStart: labels.start,
       legendEnd: labels.end
     });
+    this.syncFloor();
     this.draw();
     this.startAnimation();
   },
@@ -169,34 +170,26 @@ Page({
 
   onUnload() {
     this.stopAnimation();
-    this.floorImages = null;
-    this.floorImgState = null;
     this.canvasCtx = null;
     this.canvas = null;
   },
 
-  // 底图按需加载：先画折线，图到了再重画一次，不阻塞首屏
-  ensureFloorImage(floor) {
-    this.floorImages = this.floorImages || {};
-    this.floorImgState = this.floorImgState || {};
-    if (this.floorImgState[floor] || !this.canvas || !this.canvas.createImage) {
+  // 底图按楼层铺在 canvas 下面：位置和缩放跟折线用同一套 fitBox，
+  // 这样换层只用换 image 的 src 和四个尺寸，不依赖 canvas 解码 webp
+  syncFloor() {
+    if (!this.canvasWidth || !this.canvasHeight) {
       return;
     }
-    this.floorImgState[floor] = 'pending';
-    const img = this.canvas.createImage();
-    img.onload = () => {
-      this.floorImgState[floor] = 'ok';
-      this.floorImages[floor] = img;
-      if (this.data.currentFloor === floor) {
-        this.draw();
-      }
-    };
-    img.onerror = () => {
-      this.floorImgState[floor] = 'fail';
-    };
-    img.src = floorsData.FLOOR_IMG(floor);
+    const floor = this.data.currentFloor;
+    const box = routeView.fitBox(floor, this.canvasWidth, this.canvasHeight);
+    this.setData({
+      floorImg: floorsData.FLOOR_IMG(floor),
+      imgX: box.offsetX,
+      imgY: box.offsetY,
+      imgW: box.width * box.scale,
+      imgH: box.height * box.scale
+    });
   },
-
   draw(progress) {
     const ctx = this.canvasCtx;
     if (!ctx || this.data.state !== 'ready') {
@@ -207,15 +200,7 @@ Page({
     const floor = this.data.currentFloor;
     const box = routeView.fitBox(floor, w, h);
     const layer = routeView.layerOf(this.route, floor, w, h);
-    const img = this.floorImages && this.floorImages[floor];
     ctx.clearRect(0, 0, w, h);
-    if (img) {
-      ctx.drawImage(img, box.offsetX, box.offsetY, box.width * box.scale, box.height * box.scale);
-    } else {
-      ctx.fillStyle = '#f5f6f8';
-      ctx.fillRect(0, 0, w, h);
-      this.ensureFloorImage(floor);
-    }
     if (layer.points.length < 2) {
       return;
     }

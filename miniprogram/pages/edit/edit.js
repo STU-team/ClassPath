@@ -166,6 +166,7 @@ Page({
     huePct: 0,
     satPct: 100,
     valPct: 0,
+    hueHex: '#ff0000',
     slots: [],
     // 行上显示的文案，由 syncRoom() 与时段文案各自算出来
     roomText: '',
@@ -470,55 +471,32 @@ Page({
       colorVal: hsv.v,
       huePct: (hsv.h / 360) * 100,
       satPct: hsv.s * 100,
-      valPct: (1 - hsv.v) * 100
+      valPct: (1 - hsv.v) * 100,
+      hueHex: hsvToHex(hsv.h, 1, 1)
     });
-    // canvas 要在面板真正挂上之后才拿得到节点
-    setTimeout(() => {
-      this.drawSv();
-      this.measureHue();
-    }, 80);
+    // 面板进场后再量方块和色相条的位置，触摸换算要用
+    setTimeout(() => this.measureColor(), 80);
   },
 
   closeColorPicker() {
     this.setData({ colorPickVisible: false });
   },
 
-  // 饱和度/明度方块：横向白→纯色相，纵向叠一层黑色做明度
-  drawSv() {
+  // 方块和色相条都用样式渐变画，不依赖 canvas 解码；这里只量位置
+  measureColor() {
     const q = wx.createSelectorQuery().in(this);
-    q
-      .select('#svCanvas')
-      .fields({ node: true, size: true });
-    q.select('#svCanvas').boundingClientRect();
+    q.select('#svBox').boundingClientRect();
+    q.select('#hueBar').boundingClientRect();
     q.exec((res) => {
-        const info = res && res[0];
-        if (!info || !info.node) {
-          return;
-        }
-        const box = res[1] || {};
-        const canvas = info.node;
-        const dpr = (wx.getWindowInfo && wx.getWindowInfo().pixelRatio) || 2;
-        const w = info.width || 220;
-        const h = info.height || 200;
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        const ctx = canvas.getContext('2d');
-        ctx.scale(dpr, dpr);
-        ctx.clearRect(0, 0, w, h);
-        const hue = 'hsl(' + Math.round(this.data.colorHue) + ',100%,50%)';
-        const gx = ctx.createLinearGradient(0, 0, w, 0);
-        gx.addColorStop(0, 'rgba(255,255,255,1)');
-        gx.addColorStop(1, hue);
-        ctx.fillStyle = gx;
-        ctx.fillRect(0, 0, w, h);
-        const gy = ctx.createLinearGradient(0, 0, 0, h);
-        gy.addColorStop(0, 'rgba(0,0,0,0)');
-        gy.addColorStop(1, 'rgba(0,0,0,1)');
-        ctx.fillStyle = gy;
-        ctx.fillRect(0, 0, w, h);
-        // 触摸点若给的是相对视口的坐标，用这个位置反推回方块内
-        this.svRect = { w, h, top: box.top || 0, left: box.left || 0 };
-      });
+      const box = (res && res[0]) || {};
+      const bar = (res && res[1]) || {};
+      if (box.width && box.height) {
+        this.svRect = { w: box.width, h: box.height, top: box.top, left: box.left };
+      }
+      if (bar.height) {
+        this.hueRect = { w: bar.width, h: bar.height, top: bar.top, left: bar.left };
+      }
+    });
   },
 
   // 方块取色：横轴饱和度，纵轴明度
@@ -557,23 +535,11 @@ Page({
     this.setData({
       colorHue: hue,
       huePct: (hue / 360) * 100,
+      hueHex: hsvToHex(hue, 1, 1),
       colorDraft: hsvToHex(hue, this.data.colorSat, this.data.colorVal)
     });
-    this.drawSv();
   },
 
-  // 色相条的高度也要量一下，拖动时才知道比例
-  measureHue() {
-    wx.createSelectorQuery()
-      .in(this)
-      .select('#hueBar')
-      .boundingClientRect((r) => {
-        if (r) {
-          this.hueRect = { w: r.width, h: r.height, top: r.top, left: r.left };
-        }
-      })
-      .exec();
-  },
   // 恢复按课名自动配色
   resetColor() {
     this.setData({ color: '', colorDraft: '', swatchColor: schedule.colorOf(this.data.name || '新课程') });
