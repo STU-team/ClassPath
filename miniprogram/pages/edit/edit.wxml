@@ -143,6 +143,7 @@
         <scroll-view
           class="wheel-col"
           scroll-y
+          show-scrollbar="{{false}}"
           scroll-with-animation
           scroll-top="{{dayTop}}"
           data-col="0"
@@ -156,6 +157,7 @@
         <scroll-view
           class="wheel-col"
           scroll-y
+          show-scrollbar="{{false}}"
           scroll-with-animation
           scroll-top="{{startTop}}"
           data-col="1"
@@ -169,6 +171,7 @@
         <scroll-view
           class="wheel-col"
           scroll-y
+          show-scrollbar="{{false}}"
           scroll-with-animation
           scroll-top="{{endTop}}"
           data-col="2"
