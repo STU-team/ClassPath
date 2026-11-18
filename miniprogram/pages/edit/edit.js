@@ -7,6 +7,9 @@ const DAY_PICK = schedule.DAY_LABEL.map((label) => '周' + label);
 // 小节是 1-13 的连续编号，直接按节选起止，不再套「大节」那套固定分组
 const LAST_ROW = schedule.BLOCK_ROWS[schedule.BLOCK_ROWS.length - 1][1];
 const WHEEL_ITEM_RPX = 120;
+const HOUR_LABELS = Array.from({ length: 24 }, (v, i) => (i < 10 ? '0' + i : '' + i));
+const MIN_LABELS = Array.from({ length: 60 }, (v, i) => (i < 10 ? '0' + i : '' + i));
+const pad2 = (n) => (Number(n) < 10 ? '0' + Number(n) : '' + Number(n));
 const WHEEL_VIEW_RPX = 480;
 const SECTION_NUMS = [];
 for (let i = 1; i <= LAST_ROW; i++) {
@@ -131,6 +134,14 @@ Page({
     dayTop: 0,
     startTop: 0,
     endTop: 0,
+    hourTop: 0,
+    minTop: 0,
+    hourWheel: [],
+    minWheel: [],
+    timeVisible: false,
+    timeTitle: '',
+    timeHour: 0,
+    timeMin: 0,
     dayWheel: [],
     startWheel: [],
     endWheel: [],
@@ -275,17 +286,101 @@ Page({
     this.writeSlots(slots);
   },
 
-  onCustomStart(e) {
+  // 自定义时间：时、分两列滚筒，写法与上课时间完全一致
+  openTimePicker(e) {
     const i = Number(e.currentTarget.dataset.i);
-    const slots = this.data.slots.slice();
-    slots[i].customStart = e.detail.value;
-    this.writeSlots(slots);
+    const target = e.currentTarget.dataset.target === 'end' ? 'end' : 'start';
+    const slot = this.data.slots[i];
+    const m = this.wheelMetrics();
+    const raw = target === 'end' ? slot.customEnd : slot.customStart;
+    let hour;
+    let min;
+    if (/^\d{1,2}:\d{1,2}$/.test(raw || '')) {
+      hour = Number(raw.split(':')[0]);
+      min = Number(raw.split(':')[1]);
+    } else {
+      // 没设过就落到这门课原本的上/下课时间
+      const base = (this.times || [])[target === 'end' ? slot.endSec - 1 : slot.startSec - 1] || {};
+      const text = String((target === 'end' ? base.end : base.start) || '08:00');
+      hour = Number(text.split(':')[0]) || 0;
+      min = Number(text.split(':')[1]) || 0;
+    }
+    this.timeSlot = i;
+    this.timeTarget = target;
+    this.hourOffsets = hour * m.item;
+    this.minOffsets = min * m.item;
+    this.setData({
+      timeVisible: true,
+      timeTitle: (target === 'end' ? '结束' : '开始') + '时间',
+      timeHour: hour,
+      timeMin: min,
+      hourWheel: wheelItems(HOUR_LABELS, hour),
+      minWheel: wheelItems(MIN_LABELS, min),
+      hourTop: hour * m.item,
+      minTop: min * m.item
+    });
   },
 
-  onCustomEnd(e) {
-    const i = Number(e.currentTarget.dataset.i);
+  onTimeScroll(e) {
+    if (!this.itemPx) {
+      return;
+    }
+    const col = Number(e.currentTarget.dataset.col);
+    const idx = Math.max(0, Math.min(col === 0 ? 23 : 59, Math.round(e.detail.scrollTop / this.itemPx)));
+    if (col === 0) {
+      this.hourOffsets = e.detail.scrollTop;
+      if (this.hourNear !== idx) {
+        this.hourNear = idx;
+        this.setData({ hourWheel: wheelItems(HOUR_LABELS, idx) });
+      }
+    } else {
+      this.minOffsets = e.detail.scrollTop;
+      if (this.minNear !== idx) {
+        this.minNear = idx;
+        this.setData({ minWheel: wheelItems(MIN_LABELS, idx) });
+      }
+    }
+  },
+
+  onTimeEnd(e) {
+    if (!this.itemPx) {
+      return;
+    }
+    const col = Number(e.currentTarget.dataset.col);
+    const m = this.wheelMetrics();
+    const off = col === 0 ? this.hourOffsets : this.minOffsets;
+    const idx = Math.max(0, Math.min(col === 0 ? 23 : 59, Math.round((off || 0) / m.item)));
+    if (col === 0) {
+      this.hourNear = idx;
+      this.setData({
+        timeHour: idx,
+        hourTop: idx * m.item,
+        hourWheel: wheelItems(HOUR_LABELS, idx)
+      });
+    } else {
+      this.minNear = idx;
+      this.setData({
+        timeMin: idx,
+        minTop: idx * m.item,
+        minWheel: wheelItems(MIN_LABELS, idx)
+      });
+    }
+  },
+
+  closeTimePicker() {
+    this.setData({ timeVisible: false });
+  },
+
+  confirmTime() {
     const slots = this.data.slots.slice();
-    slots[i].customEnd = e.detail.value;
+    const slot = slots[this.timeSlot || 0];
+    const text = pad2(this.data.timeHour) + ':' + pad2(this.data.timeMin);
+    if (this.timeTarget === 'end') {
+      slot.customEnd = text;
+    } else {
+      slot.customStart = text;
+    }
+    this.setData({ timeVisible: false });
     this.writeSlots(slots);
   },
 
