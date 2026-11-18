@@ -99,6 +99,68 @@ function readMap() {
   return JSON.parse(fs.readFileSync(MAP_PATH, 'utf8'));
 }
 
+// 写盘前把当前文件复制到 .map-backups/<时间戳>.json，改坏了能直接拷回去
+function backupMap() {
+  const dir = path.join(ROOT, '.map-backups');
+  fs.mkdirSync(dir, { recursive: true });
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const dest = path.join(dir, `${stamp}.json`);
+  fs.copyFileSync(MAP_PATH, dest);
+  return dest;
+}
+
+function countMap(map) {
+  let nodes = 0;
+  let edges = 0;
+  for (const f of map.floors || []) {
+    nodes += (f.nodes || []).length;
+    edges += (f.edges || []).length;
+  }
+  edges += (map.vertical_connections || []).length;
+  return { nodes, edges };
+}
+
+// 保存：校验形状 → 备份 → 写盘。JSON 用两空格缩进，与仓库现有格式一致
+function saveMap(map) {
+  if (!map || !Array.isArray(map.floors) || map.floors.length === 0) {
+    throw new Error('提交的数据不是有效的地图结构');
+  }
+  for (const f of map.floors) {
+    if (!Array.isArray(f.nodes) || !Array.isArray(f.edges)) {
+      throw new Error(`第 ${f.floor} 层的 nodes / edges 不是数组`);
+    }
+  }
+  if (!Array.isArray(map.vertical_connections)) {
+    throw new Error('vertical_connections 不是数组');
+  }
+
+  const before = countMap(readMap());
+  const after = countMap(map);
+  const backup = backupMap();
+  fs.writeFileSync(MAP_PATH, JSON.stringify(map, null, 2) + '\n');
+
+  return {
+    backup: path.relative(ROOT, backup),
+    before,
+    after
+  };
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let raw = '';
+    req.on('data', (chunk) => {
+      raw += chunk;
+      if (raw.length > 8 * 1024 * 1024) {
+        reject(new Error('请求体过大'));
+        req.destroy();
+      }
+    });
+    req.on('end', () => resolve(raw));
+    req.on('error', reject);
+  });
+}
+
 // 接口路由表：返回 true 表示已处理
 function handleApi(req, res, url) {
   if (url === '/api/floors' && req.method === 'GET') {
@@ -112,17 +174,32 @@ function handleApi(req, res, url) {
   if (url === '/api/map' && req.method === 'GET') {
     try {
       const map = readMap();
-      let nodes = 0;
-      let edges = 0;
-      for (const f of map.floors) {
-        nodes += f.nodes.length;
-        edges += f.edges.length;
-      }
-      edges += (map.vertical_connections || []).length;
-      json(res, 200, { ok: true, map, stats: { nodes, edges } });
+      json(res, 200, { ok: true, map, stats: countMap(map) });
     } catch (err) {
       json(res, 500, { ok: false, message: (err && err.message) || '读取地图 JSON 失败' });
     }
+    return true;
+  }
+  if (url === '/api/save' && req.method === 'POST') {
+    readBody(req)
+      .then((raw) => {
+        let map;
+        try {
+          map = JSON.parse(raw);
+        } catch (err) {
+          json(res, 400, { ok: false, message: '请求体不是合法 JSON' });
+          return;
+        }
+        try {
+          const result = saveMap(map);
+          json(res, 200, { ok: true, ...result });
+        } catch (err) {
+          json(res, 500, { ok: false, message: (err && err.message) || '保存失败' });
+        }
+      })
+      .catch((err) => {
+        json(res, 400, { ok: false, message: (err && err.message) || '读取请求体失败' });
+      });
     return true;
   }
   return false;
@@ -148,4 +225,4 @@ server.listen(PORT, HOST, () => {
   console.log(`仓库根目录：${ROOT}`);
 });
 
-module.exports = { server, resolveUnder, readFloorInfo };
+module.exports = { server, resolveUnder, readFloorInfo, countMap, saveMap };

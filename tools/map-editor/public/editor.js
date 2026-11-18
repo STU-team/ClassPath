@@ -1,4 +1,4 @@
-// 地图编辑器前端：1-15 阶段支持手动建立与删除跨层连接。
+// 地图编辑器前端：1-16 阶段支持写回地图 JSON（写前自动备份）。
 'use strict';
 
 const state = {
@@ -941,6 +941,41 @@ function deleteVertical(index) {
   draw();
 }
 
+// 保存：确认 → 提交 → 备份信息回显；失败时保留 dirty 状态以便重试
+async function saveNow() {
+  if (!state.dirty) {
+    window.alert('没有需要保存的改动');
+    return;
+  }
+  if (!window.confirm('确定写回 backend/building_E_simplified_map.json？写前会自动备份。')) return;
+
+  el.saveBtn.disabled = true;
+  el.saveBtn.textContent = '保存中…';
+  try {
+    const res = await fetch('/api/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(state.map)
+    });
+    const result = await res.json();
+    if (!result.ok) throw new Error(result.message || '保存失败');
+
+    state.dirty = false;
+    state.stats = result.after;
+    renderStats();
+    window.alert(
+      `已保存
+备份：${result.backup}
+节点 ${result.before.nodes} → ${result.after.nodes}，边 ${result.before.edges} → ${result.after.edges}`
+    );
+  } catch (err) {
+    window.alert('保存失败：' + (err && err.message));
+  } finally {
+    el.saveBtn.disabled = false;
+    el.saveBtn.textContent = '保存';
+  }
+}
+
 function setEmptyText(text) {
   el.canvasEmpty.textContent = text;
   el.canvasEmpty.classList.toggle('hidden', !text);
@@ -977,6 +1012,7 @@ window.addEventListener('resize', () => {
 bindCanvasEvents();
 
 el.verticalAdd.addEventListener('click', addVertical);
+el.saveBtn.addEventListener('click', saveNow);
 
 window.addEventListener('keydown', (e) => {
   const tag = (e.target && e.target.tagName) || '';
