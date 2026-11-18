@@ -7,6 +7,8 @@ const ROW_PICK = ['72', '84', '96', '108', '120'];
 const RADIUS_PICK = ['0', '4', '8', '12', '16'];
 const FONT_PICK = ['18', '20', '22'];
 const FONT_LABEL = ['小', '标准', '大'];
+const GRID_PICK = ['无网格线', '虚线', '实线'];
+const GRID_VALUE = ['none', 'dashed', 'solid'];
 const PERIOD_PICK = [];
 for (let i = 1; i <= 13; i++) {
   PERIOD_PICK.push(i + ' 节');
@@ -35,6 +37,8 @@ Page({
     radiusIndex: 2,
     fontPick: FONT_LABEL,
     fontIndex: 1,
+    gridPick: GRID_PICK,
+    gridIndex: 0,
     periodPick: PERIOD_PICK,
     periodIndex: 12,
     totalWeekPick: TOTAL_WEEK_PICK,
@@ -69,6 +73,7 @@ Page({
       rowIndex: indexOfValue(ROW_PICK, s.rowHeight, 2),
       radiusIndex: indexOfValue(RADIUS_PICK, s.radius, 2),
       fontIndex: indexOfValue(FONT_PICK, s.fontSize, 1),
+      gridIndex: Math.max(0, GRID_VALUE.indexOf(s.gridLine || 'none')),
       periodIndex: indexOfValue(PERIOD_PICK.map((t) => t.replace(' 节', '')), s.periodsPerDay, 12),
       totalWeekIndex: totalWeeks - 1,
       showSaturday: s.showSaturday !== false,
@@ -148,6 +153,12 @@ Page({
     const index = Number(e.detail.value);
     storage.setSettings({ fontSize: Number(FONT_PICK[index]) });
     this.setData({ fontIndex: index });
+  },
+
+  changeGridLine(e) {
+    const index = Number(e.detail.value);
+    storage.setSettings({ gridLine: GRID_VALUE[index] });
+    this.setData({ gridIndex: index });
   },
 
   toggleSaturday(e) {

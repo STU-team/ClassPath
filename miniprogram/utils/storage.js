@@ -31,6 +31,8 @@ const SPEC = {
       firstDay: 1,
       showSaturday: true,
       showSunday: true,
+      // 网格线：none 无线、dashed 虚线、solid 实线
+      gridLine: 'none',
       periodsPerDay: 13,
       totalWeeks: 20,
       rowHeight: 96,
@@ -109,7 +111,13 @@ function mergeSettings(saved) {
 
 // 早期设置页把选择器下标直接当数值存了（选「120」存成 4），
 // 读出来会把整张网格压成一条缝，这里统一按合法值修一遍
+// 网格线只认三个值，旧数据或手改过的值一律回到无线
+function repairGridLine(v) {
+  return v === 'dashed' || v === 'solid' ? v : 'none';
+}
+
 function repairSettings(s) {
+  s.gridLine = repairGridLine(s.gridLine);
   if (s.rowHeight < 48 || s.rowHeight > 200) {
     const list = [72, 84, 96, 108, 120];
     s.rowHeight = list[s.rowHeight] || 96;

@@ -236,6 +236,17 @@
   box-sizing: border-box;
 }
 
+/* 网格线可由用户在设置里切换：默认无线，可选虚线或实线，只画右、下两条边 */
+.slot.ln-solid {
+  border-right: 1rpx solid var(--cp-line);
+  border-bottom: 1rpx solid var(--cp-line);
+}
+
+.slot.ln-dash {
+  border-right: 1rpx dashed var(--cp-line);
+  border-bottom: 1rpx dashed var(--cp-line);
+}
+
 /* 课程块只用一层平铺的浅色，不再叠受光渐变。
    底色、边线、投影在类里各留一份兜底，单条内联样式没生效也看得见块 */
 .blk {

@@ -15,6 +15,7 @@ Page({
     rowH: 96,
     radius: 8,
     gridHeight: 1248,
+    gridLine: 'none',
     weekEmpty: true,
     usingSeed: false,
     seedCount: 0,
@@ -70,6 +71,7 @@ Page({
       fontSizeRoom: Math.max(16, fs - 2),
       // 行高压到 72 时，左侧三行小字放不下，只留节次和开始时间
       dense: (settings.rowHeight || 96) < 88,
+      gridLine: settings.gridLine || 'none',
       gridHeight: (settings.periodsPerDay || this.times.length) * settings.rowHeight
     });
     wx.setNavigationBarTitle({ title: settings.name || 'ClassPath' });

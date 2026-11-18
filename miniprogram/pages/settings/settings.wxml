@@ -81,6 +81,12 @@
         <view class="value">{{fontPick[fontIndex]}}</view>
       </picker>
     </view>
+    <view class="row">
+      <text class="label">网格线</text>
+      <picker class="picker" range="{{gridPick}}" value="{{gridIndex}}" bindchange="changeGridLine">
+        <view class="value">{{gridPick[gridIndex]}}</view>
+      </picker>
+    </view>
   </view>
 
   <view class="foot cp-hint">当前周次 {{weekNow}} · {{usingSeed ? '内置课表 ' : '共 '}}{{courseCount}} 门课{{usingSeed ? '（改任意一门就存成你自己的）' : ''}}</view>

@@ -60,7 +60,7 @@
           <view class="cols" style="height:{{gridHeight}}rpx">
             <view class="col" wx:for="{{cols}}" wx:key="day" wx:for-item="col">
               <view
-                class="slot"
+                class="slot {{gridLine === 'solid' ? 'ln-solid' : (gridLine === 'dashed' ? 'ln-dash' : '')}}"
                 wx:for="{{rows}}"
                 wx:key="no"
                 wx:for-item="r"
