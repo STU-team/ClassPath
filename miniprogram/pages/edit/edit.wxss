@@ -446,6 +446,14 @@
   height: 100%;
 }
 
+/* 三列都不显示滚动条，滚起来只剩内容在动 */
+.wheel-col::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+  color: transparent;
+}
+
 /* 中间那条选中带：只做一层很淡的底，不加粗也不描边 */
 .wheel-line {
   position: absolute;
