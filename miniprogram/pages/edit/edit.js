@@ -33,6 +33,34 @@ ROOM_IDS.forEach((id) => {
 });
 const FLOOR_PICK = FLOORS.map((f) => f + ' 楼（' + ROOMS_BY_FLOOR[f].length + '）');
 
+// 一门课可能一周上两次，页面上按「时段」排队，一个时段最后存成一条课程记录
+function makeSlot(dayIndex, startSec, endSec, weekStart, weekEnd, weekMode) {
+  const slot = {
+    dayIndex,
+    startSec,
+    endSec,
+    startIndex: weekStart - schedule.WEEK_MIN,
+    endIndex: weekEnd - schedule.WEEK_MIN,
+    weekMode: weekMode || 'all',
+    customOn: false,
+    customStart: '',
+    customEnd: ''
+  };
+  return fillSlotText(slot);
+}
+
+// 行上显示的文案统一在这里算，页面上不再做判断
+function fillSlotText(slot) {
+  const weekStart = slot.startIndex + schedule.WEEK_MIN;
+  const weekEnd = slot.endIndex + schedule.WEEK_MIN;
+  const modeText = slot.weekMode === 'odd' ? '（单周）' : slot.weekMode === 'even' ? '（双周）' : '';
+  slot.dayText = DAY_PICK[slot.dayIndex];
+  slot.secText =
+    slot.startSec === slot.endSec ? '第 ' + slot.startSec + ' 节' : '第 ' + slot.startSec + ' - ' + slot.endSec + ' 节';
+  slot.weekText = weekStart === weekEnd ? '第 ' + weekStart + ' 周' + modeText : '第 ' + weekStart + ' - ' + weekEnd + ' 周' + modeText;
+  return slot;
+}
+
 Page({
   data: {
     isNew: true,
@@ -42,18 +70,18 @@ Page({
     room: '',
     floorHint: '',
     dayIndex: 0,
-    startSec: 1,
-    endSec: 2,
-    startIndex: 0,
-    endIndex: 17,
-    weekMode: 'all',
+    credit: '',
+    note: '',
+    // 空串代表按课名自动配色，选了就固定用这个颜色
+    color: '',
+    colorPalette: schedule.COLORS,
+    colorPickVisible: false,
+    slots: [],
+    slotIdx: 0,
     dayPick: DAY_PICK,
     sectionNums: SECTION_NUMS,
-    // 行上显示的文案，由 sync() 按当前选择算出来
+    // 行上显示的文案，由 syncRoom() 与时段文案各自算出来
     roomText: '',
-    dayText: DAY_PICK[0],
-    secText: '第 1 - 2 节',
-    weekText: '第 1 - 18 周',
     slotVisible: false,
     weekVisible: false,
     tempDay: 0,
@@ -79,44 +107,47 @@ Page({
       const course = this.list.filter((c) => c.id === query.id)[0];
       if (course) {
         this.course = course;
-        // 已有课程可能只上两三节，按它自己的小节范围回填
         const span = schedule.parseSections(course);
-        if (!course.roomId) {
-          // 体育馆、操场这类场地：不在 E 栋，教室选择器里没有它，保留原场地文字
-          this.setData({
-            isNew: false,
-            id: course.id,
-            name: course.name,
-            teacher: course.teacher,
-            room: '',
-            floorHint: '不在 E 栋',
-            placeHint: String(course.roomRaw || ''),
-            offCampus: true,
-            dayIndex: course.day - 1,
-            startSec: span.start,
-            endSec: span.end,
-            startIndex: course.weekStart - schedule.WEEK_MIN,
-            endIndex: course.weekEnd - schedule.WEEK_MIN,
-            weekMode: course.weekMode || 'all'
-          });
-          this.sync();
-          return;
-        }
-        this.setData({
+        const base = {
           isNew: false,
           id: course.id,
           name: course.name,
-          teacher: course.teacher,
-          room: String(course.roomId),
-          floorHint: course.floor + ' 楼',
+          teacher: course.teacher || '',
+          credit: course.credit || '',
+          note: course.note || '',
+          color: course.color || ''
+        };
+        const first = {
           dayIndex: course.day - 1,
           startSec: span.start,
           endSec: span.end,
           startIndex: course.weekStart - schedule.WEEK_MIN,
           endIndex: course.weekEnd - schedule.WEEK_MIN,
-          weekMode: course.weekMode || 'all'
-        });
-        this.sync();
+          weekMode: course.weekMode || 'all',
+          customOn: !!(course.customTime && course.customTime.on),
+          customStart: (course.customTime && course.customTime.start) || '',
+          customEnd: (course.customTime && course.customTime.end) || ''
+        };
+        if (!course.roomId) {
+          // 体育馆、操场这类场地：不在 E 栋，教室选择器里没有它，保留原场地文字
+          this.setData(
+            Object.assign(base, {
+              room: '',
+              floorHint: '不在 E 栋',
+              placeHint: String(course.roomRaw || ''),
+              offCampus: true
+            })
+          );
+        } else {
+          this.setData(
+            Object.assign(base, {
+              room: String(course.roomId),
+              floorHint: course.floor + ' 楼'
+            })
+          );
+        }
+        this.writeSlots([first]);
+        this.syncRoom();
         return;
       }
     }
@@ -125,27 +156,31 @@ Page({
     const day = Number(query.day) || 1;
     const block = Number(query.block) || 1;
     const rows = schedule.BLOCK_ROWS[block - 1] || schedule.BLOCK_ROWS[0];
-    this.setData({ dayIndex: day - 1, startSec: rows[0], endSec: rows[1] });
-    this.sync();
+    this.writeSlots([makeSlot(day - 1, rows[0], rows[1], 1, 18)]);
+    this.syncRoom();
   },
 
-  // 把当前选择拼成行上显示的文案
-  sync() {
+  // 教室行文案：E 栋教室写「E教xxx · n 楼」，其他场地写原场地名
+  syncRoom() {
     const d = this.data;
-    const weekStart = d.startIndex + schedule.WEEK_MIN;
-    const weekEnd = d.endIndex + schedule.WEEK_MIN;
     let roomText = '';
     if (d.room) {
       roomText = 'E教' + d.room + (d.floorHint ? ' · ' + d.floorHint : '');
     } else if (d.offCampus) {
       roomText = d.placeHint || '不在 E 栋';
     }
-    this.setData({
-      roomText,
-      dayText: DAY_PICK[d.dayIndex],
-      secText: d.startSec === d.endSec ? '第 ' + d.startSec + ' 节' : '第 ' + d.startSec + ' - ' + d.endSec + ' 节',
-      weekText: '第 ' + weekStart + ' - ' + weekEnd + ' 周' + (d.weekMode === 'odd' ? '（单周）' : d.weekMode === 'even' ? '（双周）' : '')
+    this.setData({ roomText });
+  },
+
+  // 时段文案变了就整组重写回 data，wx:for 才会刷新
+  writeSlots(slots) {
+    const list = slots.map((s, i) => {
+      const slot = fillSlotText(s);
+      // wx:for 的 key 要一个稳定值，用序号重建，复制/删除后不会串行
+      slot.key = 's' + i;
+      return slot;
     });
+    this.setData({ slots: list });
   },
 
   onInput(e) {
@@ -153,13 +188,82 @@ Page({
     this.setData({ [field]: e.detail.value });
   },
 
-  // 上课时间面板：选星期，再选起止小节，确定才写回表单
-  openSlotSheet() {
+  /* ---------- 时段：复制与删除 ---------- */
+
+  copySlot(e) {
+    const i = Number(e.currentTarget.dataset.i);
+    const slots = this.data.slots.slice();
+    const copy = fillSlotText(
+      Object.assign({}, slots[i], {
+        startSec: slots[i].startSec,
+        endSec: slots[i].endSec
+      })
+    );
+    slots.splice(i + 1, 0, copy);
+    this.writeSlots(slots);
+    wx.showToast({ title: '已复制一个时段', icon: 'none' });
+  },
+
+  removeSlot(e) {
+    const i = Number(e.currentTarget.dataset.i);
+    if (this.data.slots.length > 1) {
+      const slots = this.data.slots.slice();
+      slots.splice(i, 1);
+      this.writeSlots(slots);
+      return;
+    }
+    this.remove();
+  },
+
+  /* ---------- 自定义时间 ---------- */
+
+  onToggleCustom(e) {
+    const i = Number(e.currentTarget.dataset.i);
+    const slots = this.data.slots.slice();
+    slots[i].customOn = e.detail.value;
+    this.writeSlots(slots);
+  },
+
+  onCustomStart(e) {
+    const i = Number(e.currentTarget.dataset.i);
+    const slots = this.data.slots.slice();
+    slots[i].customStart = e.detail.value;
+    this.writeSlots(slots);
+  },
+
+  onCustomEnd(e) {
+    const i = Number(e.currentTarget.dataset.i);
+    const slots = this.data.slots.slice();
+    slots[i].customEnd = e.detail.value;
+    this.writeSlots(slots);
+  },
+
+  /* ---------- 颜色 ---------- */
+
+  openColorPicker() {
+    this.setData({ colorPickVisible: true });
+  },
+
+  closeColorPicker() {
+    this.setData({ colorPickVisible: false });
+  },
+
+  onPickColor(e) {
+    const hex = String(e.currentTarget.dataset.hex || '');
+    this.setData({ color: hex, colorPickVisible: false });
+  },
+
+  /* ---------- 上课时间面板：选星期，再选起止小节 ---------- */
+
+  openSlotSheet(e) {
+    const i = Number(e.currentTarget.dataset.i);
+    const slot = this.data.slots[i];
+    this.slotIdx = i;
     this.setData({
       slotVisible: true,
-      tempDay: this.data.dayIndex,
-      tempStartSec: this.data.startSec,
-      tempEndSec: this.data.endSec
+      tempDay: slot.dayIndex,
+      tempStartSec: slot.startSec,
+      tempEndSec: slot.endSec
     });
   },
 
@@ -188,24 +292,28 @@ Page({
   },
 
   confirmSlot() {
-    this.setData({
-      slotVisible: false,
-      dayIndex: this.data.tempDay,
-      startSec: this.data.tempStartSec,
-      endSec: this.data.tempEndSec
-    });
-    this.sync();
+    const slots = this.data.slots.slice();
+    const slot = slots[this.slotIdx || 0];
+    slot.dayIndex = this.data.tempDay;
+    slot.startSec = this.data.tempStartSec;
+    slot.endSec = this.data.tempEndSec;
+    this.setData({ slotVisible: false });
+    this.writeSlots(slots);
   },
 
-  // 周数面板：开一个格子网格，点第一下是起点，点第二下是终点
-  openWeekSheet() {
+  /* ---------- 周数面板：点第一下是起点，点第二下是终点 ---------- */
+
+  openWeekSheet(e) {
+    const i = Number(e.currentTarget.dataset.i);
+    const slot = this.data.slots[i];
+    this.slotIdx = i;
     this.weekAnchor = null;
     this.setData({
       weekVisible: true,
-      tempStart: this.data.startIndex + schedule.WEEK_MIN,
-      tempEnd: this.data.endIndex + schedule.WEEK_MIN,
-      tempMode: this.data.weekMode || 'all',
-      weekChips: this.weekChips(this.data.startIndex + schedule.WEEK_MIN, this.data.endIndex + schedule.WEEK_MIN)
+      tempStart: slot.startIndex + schedule.WEEK_MIN,
+      tempEnd: slot.endIndex + schedule.WEEK_MIN,
+      tempMode: slot.weekMode || 'all',
+      weekChips: this.weekChips(slot.startIndex + schedule.WEEK_MIN, slot.endIndex + schedule.WEEK_MIN)
     });
   },
 
@@ -249,16 +357,17 @@ Page({
   },
 
   confirmWeek() {
-    this.setData({
-      weekVisible: false,
-      startIndex: this.data.tempStart - schedule.WEEK_MIN,
-      endIndex: this.data.tempEnd - schedule.WEEK_MIN,
-      weekMode: this.data.tempMode
-    });
-    this.sync();
+    const slots = this.data.slots.slice();
+    const slot = slots[this.slotIdx || 0];
+    slot.startIndex = this.data.tempStart - schedule.WEEK_MIN;
+    slot.endIndex = this.data.tempEnd - schedule.WEEK_MIN;
+    slot.weekMode = this.data.tempMode;
+    this.setData({ weekVisible: false });
+    this.writeSlots(slots);
   },
 
-  // 打开教室选择器：默认停在当前教室所在楼层
+  /* ---------- 教室选择器 ---------- */
+
   openRoomPicker() {
     const current = (this.data.room || '').match(/\d{3}/);
     const floor = current ? Number(current[0].charAt(0)) : FLOORS[0];
@@ -285,7 +394,7 @@ Page({
     });
   },
 
-  // 输入数字时在全部 226 个教室里过滤，不输入就看当前楼层
+  // 输入数字时在全部教室里过滤，不输入就看当前楼层
   onRoomSearch(e) {
     const text = String(e.detail.value || '').replace(/\D/g, '').slice(0, 3);
     const list = text
@@ -302,8 +411,10 @@ Page({
       roomPickerVisible: false,
       roomSearch: ''
     });
-    this.sync();
+    this.syncRoom();
   },
+
+  /* ---------- 保存 ---------- */
 
   save() {
     const name = (this.data.name || '').trim();
@@ -321,52 +432,55 @@ Page({
       wx.showToast({ title: 'E 栋没有 ' + roomId + ' 这间教室', icon: 'none' });
       return;
     }
-    const weekStart = this.data.startIndex + schedule.WEEK_MIN;
-    const weekEnd = this.data.endIndex + schedule.WEEK_MIN;
-    if (weekEnd < weekStart) {
-      wx.showToast({ title: '结束周不能早于开始周', icon: 'none' });
+
+    const slots = this.data.slots;
+    const bad = slots.filter((s) => s.endSec < s.startSec || s.endIndex < s.startIndex)[0];
+    if (bad) {
+      wx.showToast({ title: '时段里的起止反了', icon: 'none' });
       return;
     }
 
-    if (this.data.endSec < this.data.startSec) {
-      wx.showToast({ title: '结束节不能早于开始节', icon: 'none' });
-      return;
-    }
-
-    // 小节按用户选的起止写，不套大节的固定分组；block 只用来标它落在哪个大节
-    const startSec = this.data.startSec;
-    const endSec = this.data.endSec;
-    const secs = [];
-    for (let i = startSec; i <= endSec; i++) {
-      secs.push(i < 10 ? '0' + i : String(i));
-    }
-    const block = schedule.blockOfRow(startSec);
-    const item = {
-      id: this.data.id || 'u' + Date.now(),
-      name,
-      teacher: (this.data.teacher || '').trim(),
-      day: this.data.dayIndex + 1,
-      block,
-      sections: secs.join('-'),
-      weeks: weekStart + '-' + weekEnd,
-      weekStart,
-      weekEnd,
-      weekMode: this.data.weekMode || 'all',
-      roomRaw: roomId ? '东海岸-E教' + roomId : (this.data.placeHint || ''),
-      roomId: roomId || null,
-      floor: roomId ? Number(roomId.charAt(0)) : null
-    };
+    const stamp = Date.now();
+    const items = slots.map((s, k) => {
+      // 小节按用户选的起止写，不套大节的固定分组；block 只用来标它落在哪个大节
+      const secs = [];
+      for (let i = s.startSec; i <= s.endSec; i++) {
+        secs.push(i < 10 ? '0' + i : String(i));
+      }
+      const weekStart = s.startIndex + schedule.WEEK_MIN;
+      const weekEnd = s.endIndex + schedule.WEEK_MIN;
+      return {
+        id: this.data.id ? (k === 0 ? this.data.id : this.data.id + '-' + k) : 'u' + stamp + (k ? '-' + k : ''),
+        name,
+        teacher: (this.data.teacher || '').trim(),
+        credit: (this.data.credit || '').trim(),
+        note: (this.data.note || '').trim(),
+        color: this.data.color || '',
+        day: s.dayIndex + 1,
+        block: schedule.blockOfRow(s.startSec),
+        sections: secs.join('-'),
+        weeks: weekStart + '-' + weekEnd,
+        weekStart,
+        weekEnd,
+        weekMode: s.weekMode || 'all',
+        customTime: s.customOn ? { on: true, start: s.customStart, end: s.customEnd } : { on: false },
+        roomRaw: roomId ? '东海岸-E教' + roomId : (this.data.placeHint || ''),
+        roomId: roomId || null,
+        floor: roomId ? Number(roomId.charAt(0)) : null
+      };
+    });
 
     const list = this.list.slice();
-    const index = list.findIndex((c) => c.id === item.id);
-    // 保留编辑时没有暴露出来的字段（备注），别把用户在详情面板写的东西清掉
-    const merged = Object.assign({}, index >= 0 ? list[index] : {}, item);
-    // 教室类型属于具体教室，换了教室就不再对，没换就沿用
-    if (index >= 0) {
-      merged.roomType = list[index].roomId === item.roomId ? (list[index].roomType || '') : '';
-      list[index] = merged;
+    const oldIndex = this.data.id ? list.findIndex((c) => c.id === this.data.id) : -1;
+    const old = oldIndex >= 0 ? list[oldIndex] : null;
+    if (oldIndex >= 0) {
+      // 教室换了两条记录的 roomType 都不再对，没换就沿用
+      items.forEach((it) => {
+        it.roomType = old.roomId === it.roomId ? old.roomType || '' : '';
+      });
+      list.splice(oldIndex, items.length, ...items);
     } else {
-      list.push(merged);
+      items.forEach((it) => list.push(it));
     }
     if (!storage.setCourses(list)) {
       wx.showToast({ title: '保存失败，请重试', icon: 'none' });

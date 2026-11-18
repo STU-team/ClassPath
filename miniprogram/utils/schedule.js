@@ -169,7 +169,9 @@ function decorate(course) {
     weekStart: course.weekStart,
     weekEnd: course.weekEnd,
     note: course.note || '',
-    color: colorOf(course.name)
+    credit: course.credit || '',
+    customTime: course.customTime || null,
+    color: course.color || colorOf(course.name)
   };
 }
 
@@ -211,6 +213,10 @@ function timeTextOf(course, times) {
   const first = rows[span.start - 1] || {};
   const last = rows[span.end - 1] || {};
   const secText = span.start === span.end ? '第 ' + span.start + ' 节' : '第 ' + span.start + ' - ' + span.end + ' 节';
+  const custom = course.customTime;
+  if (custom && custom.on && custom.start && custom.end) {
+    return secText + '  ' + custom.start + ' - ' + custom.end;
+  }
   if (!first.start || !last.end) {
     return secText;
   }
@@ -324,17 +330,28 @@ function buildGrid(list, week, opts) {
   // 每小节一行，top 用来画同一条横向分割线，左右两侧共用，保证线永远对得上
   const rows = times.map((t, i) => ({ no: t.no, start: t.start, end: t.end, top: i * rowH }));
 
-  // 按课名排序后依次取色，课表里每门课各占一种颜色，不会互相撞色
+  // 手动选过颜色的课固定用那个色，剩下的按课名排序依次取调色板
   const names = [];
+  const fixed = {};
   list.forEach((c) => {
-    if (names.indexOf(c.name) < 0) {
+    if (c.color && !fixed[c.name]) {
+      fixed[c.name] = c.color;
+    }
+  });
+  list.forEach((c) => {
+    if (!fixed[c.name] && names.indexOf(c.name) < 0) {
       names.push(c.name);
     }
   });
   names.sort();
-  const colorByName = {};
-  names.forEach((name, i) => {
-    colorByName[name] = COLORS[i % COLORS.length];
+  const colorByName = Object.assign({}, fixed);
+  let next = 0;
+  names.forEach((name) => {
+    while (next < COLORS.length && Object.keys(colorByName).some((k) => colorByName[k] === COLORS[next])) {
+      next++;
+    }
+    colorByName[name] = COLORS[next % COLORS.length] || COLORS[0];
+    next++;
   });
 
   const cols = [];
@@ -378,6 +395,7 @@ function clampWeek(week, max) {
 module.exports = {
   DAY_LABEL,
   BLOCK_LABEL,
+  COLORS,
   BLOCK_ROWS,
   WEEK_MIN,
   WEEK_MAX,

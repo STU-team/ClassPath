@@ -334,3 +334,82 @@
   padding: 24rpx 0;
   text-align: center;
 }
+
+.sec-actions {
+  display: flex;
+  align-items: center;
+}
+
+.sec-act {
+  margin-left: 24rpx;
+  padding: 6rpx 4rpx;
+  font-size: 24rpx;
+  color: var(--cp-brand);
+}
+
+.sec-act.danger {
+  color: var(--cp-danger);
+}
+
+.sec-act-on {
+  opacity: 0.6;
+}
+
+/* 颜色行：一个圆点显示当前颜色，没选就是彩色渐变提示 */
+.swatch {
+  width: 44rpx;
+  height: 44rpx;
+  margin-left: auto;
+  border-radius: 50%;
+  box-shadow: 0 4rpx 12rpx rgba(38, 68, 120, 0.18);
+}
+
+.swatch.auto {
+  background: conic-gradient(#f3a9a6, #efd894, #a9dcb8, #a9cded, #c2ace7, #f0b3ce, #f3a9a6);
+}
+
+.row-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+}
+
+.sw {
+  transform: scale(0.8);
+}
+
+.label.sub {
+  width: 148rpx;
+  padding-left: 16rpx;
+}
+
+.grow {
+  flex: 1;
+  text-align: right;
+}
+
+/* 调色面板：4 列圆点 */
+.color-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 12rpx 0 4rpx;
+}
+
+.color-dot {
+  width: 92rpx;
+  height: 92rpx;
+  margin: 12rpx 16rpx;
+  border-radius: 50%;
+  box-shadow: 0 6rpx 16rpx rgba(38, 68, 120, 0.16);
+}
+
+.color-dot.on {
+  border: 4rpx solid #ffffff;
+  box-shadow: 0 0 0 4rpx var(--cp-brand), 0 8rpx 20rpx rgba(47, 111, 237, 0.26);
+}
+
+.center {
+  text-align: center;
+  padding: 8rpx 0 4rpx;
+}

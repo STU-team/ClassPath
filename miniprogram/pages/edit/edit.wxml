@@ -4,35 +4,94 @@
       <text class="label">课程名</text>
       <input class="input" value="{{name}}" placeholder="输入课程名称" data-field="name" bindinput="onInput" />
     </view>
-    <view class="row">
-      <text class="label">教师</text>
-      <input class="input" value="{{teacher}}" placeholder="选填" data-field="teacher" bindinput="onInput" />
+    <view class="row tap" hover-class="row-on" bindtap="openColorPicker">
+      <text class="label">颜色</text>
+      <view class="swatch {{color ? '' : 'auto'}}" style="{{color ? 'background:' + color : ''}}"></view>
+      <text class="chev">›</text>
     </view>
+    <view class="row">
+      <text class="label">学分</text>
+      <input class="input" value="{{credit}}" placeholder="选填" type="digit" data-field="credit" bindinput="onInput" />
+    </view>
+  </view>
+
+  <view wx:for="{{slots}}" wx:key="key" wx:for-index="si">
+    <view class="sec-head">
+      <text class="sec-title">时段{{si + 1}}</text>
+      <view class="sec-actions">
+        <text class="sec-act" hover-class="sec-act-on" data-i="{{si}}" bindtap="copySlot">复制</text>
+        <text class="sec-act danger" hover-class="sec-act-on" data-i="{{si}}" bindtap="removeSlot">删除</text>
+      </view>
+    </view>
+    <view class="cp-card grp-card">
+      <view class="row tap" hover-class="row-on" data-i="{{si}}" bindtap="openWeekSheet">
+        <text class="label">周数</text>
+        <text class="value">{{item.weekText}}</text>
+        <text class="chev">›</text>
+      </view>
+      <view class="row tap" hover-class="row-on" data-i="{{si}}" bindtap="openSlotSheet">
+        <text class="label">节数</text>
+        <text class="value">{{item.dayText}} {{item.secText}}</text>
+        <text class="chev">›</text>
+      </view>
+      <view class="row">
+        <text class="label">自定义时间</text>
+        <view class="row-right">
+          <switch class="sw" checked="{{item.customOn}}" color="#2f6fed" data-i="{{si}}" bindchange="onToggleCustom" />
+        </view>
+      </view>
+      <view wx:if="{{item.customOn}}" class="row tap">
+        <text class="label sub">开始时间</text>
+        <picker class="grow" mode="time" value="{{item.customStart}}" data-i="{{si}}" bindchange="onCustomStart">
+          <text class="value">{{item.customStart || '未设置'}}</text>
+        </picker>
+      </view>
+      <view wx:if="{{item.customOn}}" class="row tap">
+        <text class="label sub">结束时间</text>
+        <picker class="grow" mode="time" value="{{item.customEnd}}" data-i="{{si}}" bindchange="onCustomEnd">
+          <text class="value">{{item.customEnd || '未设置'}}</text>
+        </picker>
+      </view>
+    </view>
+  </view>
+
+  <view class="cp-card grp-card">
     <view class="row tap" hover-class="row-on" bindtap="openRoomPicker">
       <text class="label">教室</text>
       <text class="value {{roomText ? '' : 'ph'}}">{{roomText || '选填'}}</text>
       <text class="chev">›</text>
     </view>
-  </view>
-
-  <view class="sec-head">
-    <text class="sec-title">时段</text>
-    <text wx:if="{{!isNew}}" class="sec-del" hover-class="sec-del-on" bindtap="remove">删除</text>
-  </view>
-  <view class="cp-card grp-card">
-    <view class="row tap" hover-class="row-on" bindtap="openWeekSheet">
-      <text class="label">周数</text>
-      <text class="value">{{weekText}}</text>
-      <text class="chev">›</text>
+    <view class="row">
+      <text class="label">老师</text>
+      <input class="input" value="{{teacher}}" placeholder="选填" data-field="teacher" bindinput="onInput" />
     </view>
-    <view class="row tap" hover-class="row-on" bindtap="openSlotSheet">
-      <text class="label">节数</text>
-      <text class="value">{{dayText}} {{secText}}</text>
-      <text class="chev">›</text>
+    <view class="row">
+      <text class="label">备注</text>
+      <input class="input" value="{{note}}" placeholder="选填" maxlength="40" data-field="note" bindinput="onInput" />
     </view>
   </view>
 
   <view class="go" hover-class="go-on" bindtap="save">保存</view>
+
+  <!-- 颜色：一排圆形色块，选哪个就用哪个 -->
+  <view wx:if="{{colorPickVisible}}" class="mask" bindtap="closeColorPicker"></view>
+  <view wx:if="{{colorPickVisible}}" class="sheet" catchtap="noop">
+    <view class="sheet-top">
+      <text class="sheet-title">课程颜色</text>
+      <view class="sheet-x" hover-class="sheet-x-on" bindtap="closeColorPicker">×</view>
+    </view>
+    <view class="color-grid">
+      <view
+        wx:for="{{colorPalette}}"
+        wx:key="*this"
+        class="color-dot {{color === item ? 'on' : ''}}"
+        style="background:{{item}}"
+        data-hex="{{item}}"
+        bindtap="onPickColor"
+      ></view>
+    </view>
+    <view class="cp-hint center">不选颜色就按课名自动配色</view>
+  </view>
 
   <!-- 周数：一排排格子，上面三个互斥的单周/双周/全选 -->
   <view wx:if="{{weekVisible}}" class="mask" bindtap="closeWeek"></view>
@@ -50,7 +109,7 @@
         <text class="dot"></text>
         <text>双周</text>
       </view>
-      <view class="mode {{tempMode === 'all' ? 'on' : ''}}" data-mode="all" bindtap="onPickMode">
+      <view class="mode {{tempMode === 'all' ? 'on' : ''}}" data-mode="all" bindtap="onPickAllWeeks">
         <text class="dot"></text>
         <text>全选</text>
       </view>
@@ -78,7 +137,7 @@
     <view class="day-list">
       <view
         wx:for="{{dayPick}}"
-        wx:key="index"
+        wx:key="*this"
         class="day-line {{tempDay === index ? 'on' : ''}}"
         hover-class="day-line-on"
         data-i="{{index}}"
@@ -132,7 +191,7 @@
       <view class="room-grid">
         <view
           wx:for="{{roomList}}"
-          wx:key="index"
+          wx:key="*this"
           class="room-cell {{item === room ? 'on' : ''}}"
           data-id="{{item}}"
           bindtap="onChooseRoom"
