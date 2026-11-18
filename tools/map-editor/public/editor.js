@@ -1,4 +1,4 @@
-// 地图编辑器前端：1-10 阶段支持拖动节点改坐标，改动暂存内存，保存链路后续补齐。
+// 地图编辑器前端：1-11 阶段支持按 N 在光标处新建节点。
 'use strict';
 
 const state = {
@@ -10,7 +10,8 @@ const state = {
   view: { scale: 1, tx: 0, ty: 0 }, // 图纸像素 → 屏幕像素
   image: null, // 当前楼层底图（HTMLImageElement）
   imageLoading: false,
-  dirty: false // 有未保存改动时置 true，保存按钮据此提示
+  dirty: false, // 有未保存改动时置 true，保存按钮据此提示
+  cursor: null // 光标在画布上的屏幕坐标，新建节点用
 };
 
 const el = {
@@ -38,6 +39,62 @@ const NODE_STYLE = {
 
 function nodeStyle(node) {
   return NODE_STYLE[node.type] || NODE_STYLE.unknown;
+}
+
+// 节点 id 在全图范围内唯一（引擎按 id 建全局邻接表），查重要跨层
+function allNodeIds() {
+  const ids = new Set();
+  if (!state.map) return ids;
+  for (const f of state.map.floors) {
+    for (const n of f.nodes) ids.add(n.id);
+  }
+  return ids;
+}
+
+// 给新建节点建议一个该层还没用过的走廊编号，如 1N120
+function suggestNodeId(floor) {
+  const ids = allNodeIds();
+  const prefix = `${floor}N`;
+  let max = 0;
+  for (const id of ids) {
+    if (!id.startsWith(prefix)) continue;
+    const num = Number(id.slice(prefix.length));
+    if (Number.isFinite(num) && num > max) max = num;
+  }
+  let next = max + 1;
+  while (ids.has(prefix + next)) next += 1;
+  return prefix + next;
+}
+
+// 在给定图纸坐标新建节点；id 由用户输入，重名或非法一律拒绝
+function createNodeAt(worldX, worldY) {
+  const floorData = currentFloorData();
+  if (!floorData) return null;
+
+  const input = window.prompt('新节点编号（不能与全图已有节点重名）', suggestNodeId(state.currentFloor));
+  if (input === null) return null;
+  const id = input.trim();
+  if (!id) {
+    window.alert('编号不能为空');
+    return null;
+  }
+  if (allNodeIds().has(id)) {
+    window.alert(`编号 ${id} 已被占用`);
+    return null;
+  }
+
+  const node = {
+    id,
+    x: Math.round(worldX),
+    y: Math.round(worldY),
+    type: 'corridor'
+  };
+  floorData.nodes.push(node);
+  state.stats.nodes += 1;
+  markDirty();
+  renderStats();
+  selectNode(node);
+  return node;
 }
 
 function selectedNode() {
@@ -212,6 +269,14 @@ function bindCanvasEvents() {
   el.canvas.addEventListener('dblclick', () => {
     fitView();
     draw();
+  });
+
+  // 记录光标位置，N 键据此决定新节点落在哪
+  el.canvas.addEventListener('mousemove', (e) => {
+    state.cursor = { x: e.clientX, y: e.clientY };
+  });
+  el.canvas.addEventListener('mouseleave', () => {
+    state.cursor = null;
   });
 }
 
@@ -514,8 +579,21 @@ window.addEventListener('resize', () => {
 bindCanvasEvents();
 
 window.addEventListener('keydown', (e) => {
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
   if (e.key === 'Escape') {
     selectNode(null);
+    return;
+  }
+  if (e.key === 'n' || e.key === 'N') {
+    if (!state.cursor) {
+      window.alert('请先把鼠标移到画布上，再按 N 新建节点');
+      return;
+    }
+    e.preventDefault();
+    const p = toWorld(state.cursor.x, state.cursor.y);
+    createNodeAt(p.x, p.y);
   }
 });
 
