@@ -1,4 +1,4 @@
-// 地图编辑器前端：1-9 阶段支持点选节点并在右侧查看属性，编辑操作后续阶段补齐。
+// 地图编辑器前端：1-10 阶段支持拖动节点改坐标，改动暂存内存，保存链路后续补齐。
 'use strict';
 
 const state = {
@@ -9,7 +9,8 @@ const state = {
   selection: null, // {kind:'node', id} 后续阶段扩展边；null 表示未选中
   view: { scale: 1, tx: 0, ty: 0 }, // 图纸像素 → 屏幕像素
   image: null, // 当前楼层底图（HTMLImageElement）
-  imageLoading: false
+  imageLoading: false,
+  dirty: false // 有未保存改动时置 true，保存按钮据此提示
 };
 
 const el = {
@@ -98,7 +99,14 @@ function renderFloorTabs() {
 function renderStats() {
   const size = floorSize(state.currentFloor);
   const dim = size ? `${size.width}×${size.height}` : '—';
-  el.stats.textContent = `节点 ${state.stats.nodes} · 边 ${state.stats.edges} · 本层 ${dim}`;
+  const mark = state.dirty ? ' · 有未保存改动' : '';
+  el.stats.textContent = `节点 ${state.stats.nodes} · 边 ${state.stats.edges} · 本层 ${dim}${mark}`;
+}
+
+function markDirty() {
+  if (state.dirty) return;
+  state.dirty = true;
+  renderStats();
 }
 
 // 画布按自身显示尺寸与设备像素比重设分辨率，避免高分屏发虚
@@ -138,37 +146,65 @@ function bindCanvasEvents() {
     { passive: false }
   );
 
-  let dragging = false;
+  let mode = null; // 'pan' | 'node'
   let lastX = 0;
   let lastY = 0;
   let downX = 0;
   let downY = 0;
+  let dragNode = null;
+  let dragStart = null; // {x,y} 拖动开始时节点的图纸坐标
 
   el.canvas.addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
-    dragging = true;
-    lastX = e.clientX;
-    lastY = e.clientY;
     downX = e.clientX;
     downY = e.clientY;
-    el.canvas.style.cursor = 'grabbing';
+    lastX = e.clientX;
+    lastY = e.clientY;
+
+    const hit = nodeAt(e.clientX, e.clientY);
+    if (hit) {
+      selectNode(hit);
+      mode = 'node';
+      dragNode = hit;
+      dragStart = { x: hit.x, y: hit.y, cx: e.clientX, cy: e.clientY };
+      el.canvas.style.cursor = 'move';
+    } else {
+      mode = 'pan';
+      el.canvas.style.cursor = 'grabbing';
+    }
   });
 
   window.addEventListener('mousemove', (e) => {
-    if (!dragging) return;
-    state.view.tx += e.clientX - lastX;
-    state.view.ty += e.clientY - lastY;
-    lastX = e.clientX;
-    lastY = e.clientY;
+    if (!mode) return;
+    if (mode === 'pan') {
+      state.view.tx += e.clientX - lastX;
+      state.view.ty += e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      draw();
+      return;
+    }
+    // 节点拖动：按图纸坐标位移，取整后写回节点
+    const dx = (e.clientX - dragStart.cx) / state.view.scale;
+    const dy = (e.clientY - dragStart.cy) / state.view.scale;
+    dragNode.x = Math.round(dragStart.x + dx);
+    dragNode.y = Math.round(dragStart.y + dy);
+    markDirty();
+    renderInspector();
     draw();
   });
 
   window.addEventListener('mouseup', (e) => {
-    if (!dragging) return;
-    dragging = false;
+    if (!mode) return;
+    const wasMode = mode;
+    const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+    mode = null;
+    dragNode = null;
+    dragStart = null;
     el.canvas.style.cursor = '';
-    // 位移在 3px 内算点击，超过就是拖动画布
-    if (Math.hypot(e.clientX - downX, e.clientY - downY) <= 3) {
+
+    // 没拖动就是一次点击：命中节点已在上面的 mousedown 里选中，点空白则清空选中
+    if (wasMode === 'pan' && moved <= 3) {
       selectNode(nodeAt(e.clientX, e.clientY));
     }
   });

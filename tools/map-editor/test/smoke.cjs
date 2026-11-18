@@ -101,6 +101,18 @@ setTimeout(() => {
 
   console.log('属性面板：', texts.join(' / '));
 
+  // 拖动节点：从 101 位置拖 40 个屏幕像素，图纸坐标应随之变化并被标记为脏
+  const node101 = sandbox.__state.map.floors[0].nodes.find((n) => n.id === '101');
+  const startEv = hit(100, 200);
+  canvas.fire('mousedown', startEv);
+  const moveEv = { clientX: startEv.clientX + 40, clientY: startEv.clientY + 20 };
+  for (const f of listeners.mousemove || []) f(moveEv);
+  for (const f of listeners.mouseup || []) f(moveEv);
+  const expectedDx = Math.round(40 / view.scale);
+  expect(node101.x === 100 + expectedDx, `拖动后 x 应为 ${100 + expectedDx}，实际 ${node101.x}`);
+  expect(sandbox.__state.dirty === true, '拖动后未标记 dirty');
+  console.log('拖动后坐标：', node101.x, node101.y);
+
   // 点空白处应取消选中
   click(20, 560);
   expect(sandbox.__state.selection === null, '点空白处未取消选中');
