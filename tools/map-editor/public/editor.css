@@ -224,6 +224,33 @@ body {
   cursor: pointer;
 }
 
+.issues {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issue {
+  padding: 5px 8px;
+  margin-bottom: 4px;
+  font-size: 11px;
+  line-height: 1.5;
+  border-radius: 4px;
+  word-break: break-all;
+}
+
+.issue.error {
+  color: #991b1b;
+  background: #fef2f2;
+  border-left: 3px solid var(--danger);
+}
+
+.issue.warn {
+  color: #92400e;
+  background: #fffbeb;
+  border-left: 3px solid #f59e0b;
+}
+
 .vdel:hover {
   color: #fff;
   background: var(--danger);

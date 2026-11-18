@@ -32,6 +32,10 @@
         </div>
       </div>
       <ul class="vlist" id="verticalList"></ul>
+
+      <h2 class="pane-title section">数据体检 <span class="count" id="issueCount">0</span></h2>
+      <ul class="issues" id="issueList"></ul>
+      <div class="pane-hint" id="issueHint">保存前自动复查，红色会阻止写入</div>
     </aside>
 
     <section class="canvas-wrap">
@@ -53,6 +57,7 @@
     </aside>
   </main>
 
+  <script src="./validate.js"></script>
   <script src="./editor.js"></script>
 </body>
 </html>

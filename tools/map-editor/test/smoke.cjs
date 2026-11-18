@@ -5,6 +5,9 @@ const path = require('path');
 
 const file = process.argv[2];
 const code = fs.readFileSync(file, 'utf8');
+// 页面里 validate.js 先于 editor.js 加载，这里按同样顺序拼起来跑
+const validatePath = path.join(path.dirname(file), 'validate.js');
+const validateCode = fs.existsSync(validatePath) ? fs.readFileSync(validatePath, 'utf8') : '';
 
 const calls = [];
 const alerts = [];
@@ -55,7 +58,7 @@ function mkEl(id) {
   });
   return self;
 }
-for (const id of ['floorTabs','stats','saveBtn','canvasEmpty','inspectorEmpty','inspectorFields','showNodes','showEdges','showLabels','showWeights','verticalFrom','verticalTo','verticalWeight','verticalAdd','verticalList','verticalCount','checkBanner','checkTitle','checkBody','checkClose']) boxes[id] = mkEl(id);
+for (const id of ['floorTabs','stats','saveBtn','canvasEmpty','inspectorEmpty','inspectorFields','showNodes','showEdges','showLabels','showWeights','verticalFrom','verticalTo','verticalWeight','verticalAdd','verticalList','verticalCount','checkBanner','checkTitle','checkBody','checkClose','issueList','issueCount','issueHint']) boxes[id] = mkEl(id);
 boxes.verticalWeight.value = '10';
 boxes.saveBtn.disabled = true;
 boxes.board = canvas;
@@ -93,10 +96,19 @@ const sandbox = {
   },
   requestAnimationFrame: (f) => f(0),
 };
+// 浏览器里 self === window，UMD 会把 MapValidate 挂到 window 上，这里照做
+const win = sandbox.window;
+sandbox.self = win;
+win.self = win;
 sandbox.globalThis = sandbox;
 
 vm.createContext(sandbox);
-vm.runInContext(code + '\n;globalThis.__state = state;', sandbox, { filename: file });
+// 页面里 validate.js 先于 editor.js 加载，这里按同样顺序拼起来跑
+vm.runInContext(
+  validateCode + '\n' + code + '\n;globalThis.__state = state;',
+  sandbox,
+  { filename: file }
+);
 
 // 等 fetch 回调链跑完
 const failures = [];
@@ -327,6 +339,27 @@ setTimeout(async () => {
   expect(!boxes.checkBanner.classList.contains('hidden'), '校验横幅应显示');
   expect(boxes.checkBanner.classList.contains('bad'), '有检查失败时横幅应标红');
   console.log('校验横幅：', boxes.checkTitle.textContent);
+
+  // 数据体检面板：删掉 1N1—entrance_north 后两者若无其它连接应报孤立节点
+  const issues1 = boxes.issueList.children.map((c) => c.textContent);
+  console.log('体检条目：', issues1.length, issues1[0] || '');
+  expect(boxes.issueCount.textContent === String(issues1.length), '体检计数与列表不一致');
+
+  // 造一个悬空边，应出现在体检里（错误级，会阻止保存）
+  sandbox.__state.map.floors[0].edges.push({ node1: '1N1', node2: 'ghost', weight: 5 });
+  promptAnswer = 'x';
+  // 触发一次 markDirty：改个权重最省事
+  sandbox.__state.map.floors[0].edges[0].weight += 1;
+  sandbox.__state.dirty = false;
+  canvas.fire('mousemove', hit(300, 400));
+  const n1 = sandbox.__state.map.floors[0].nodes.find((x) => x.id === '1N1');
+  canvas.fire('mousedown', { ...hit(n1.x, n1.y), button: 0 });
+  for (const f of listeners.mousemove || []) f({ clientX: hit(n1.x, n1.y).clientX + 10, clientY: hit(n1.x, n1.y).clientY });
+  for (const f of listeners.mouseup || []) f({ clientX: hit(n1.x, n1.y).clientX + 10, clientY: hit(n1.x, n1.y).clientY });
+  const issues2 = boxes.issueList.children.map((c) => c.textContent);
+  const hasGhost = issues2.some((t) => t.includes('ghost'));
+  expect(hasGhost, '悬空边未出现在体检里：' + issues2.join(' | '));
+  console.log('悬空边体检：', issues2.find((t) => t.includes('ghost')));
   console.log(boxes.checkBody.textContent.split('\n')[0]);
 
   if (failures.length) {

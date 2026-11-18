@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { validateMap } = require('./public/validate.js');
 
 const ROOT = path.join(__dirname, '..', '..'); // 仓库根目录
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -137,6 +138,16 @@ function saveMap(map) {
     throw new Error('vertical_connections 不是数组');
   }
 
+  // 结构性错误（重复 id、悬空边、非法权重）直接拒绝，避免写出引擎读不懂的图
+  const { errors } = validateMap(map);
+  if (errors.length) {
+    const err = new Error(
+      '地图数据有 ' + errors.length + ' 处错误：' + String.fromCharCode(10) + errors.slice(0, 8).join(String.fromCharCode(10))
+    );
+    err.details = errors;
+    throw err;
+  }
+
   const before = countMap(readMap());
   const after = countMap(map);
   const backup = backupMap();
@@ -223,7 +234,11 @@ function handleApi(req, res, url) {
         try {
           result = saveMap(map);
         } catch (err) {
-          json(res, 500, { ok: false, message: (err && err.message) || '保存失败' });
+          json(res, 400, {
+            ok: false,
+            message: (err && err.message) || '保存失败',
+            details: err && err.details
+          });
           return;
         }
         // 文件已经落盘，同步步骤的失败不影响 ok，但要在页面上明确告警

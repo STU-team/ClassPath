@@ -34,6 +34,9 @@ const el = {
   verticalAdd: document.getElementById('verticalAdd'),
   verticalList: document.getElementById('verticalList'),
   verticalCount: document.getElementById('verticalCount'),
+  issueList: document.getElementById('issueList'),
+  issueCount: document.getElementById('issueCount'),
+  issueHint: document.getElementById('issueHint'),
   checkBanner: document.getElementById('checkBanner'),
   checkTitle: document.getElementById('checkTitle'),
   checkBody: document.getElementById('checkBody'),
@@ -221,10 +224,32 @@ function renderStats() {
 }
 
 function markDirty() {
-  if (state.dirty) return;
   state.dirty = true;
   renderStats();
+  renderIssues();
 }
+
+// 数据体检：只提示不拦截，结构性错误在保存时由服务端拒绝
+function renderIssues() {
+  const res = window.MapValidate.validateMap(state.map);
+  const items = [
+    ...res.errors.map((text) => ({ level: 'error', text })),
+    ...res.warnings.map((text) => ({ level: 'warn', text }))
+  ];
+
+  el.issueCount.textContent = String(items.length);
+  el.issueList.innerHTML = '';
+  for (const it of items) {
+    const li = document.createElement('li');
+    li.className = 'issue ' + it.level;
+    li.textContent = it.text;
+    el.issueList.appendChild(li);
+  }
+  el.issueHint.textContent = items.length
+    ? `错误 ${res.errors.length} 条（会阻止保存）· 提示 ${res.warnings.length} 条`
+    : '未发现问题';
+}
+
 
 // 画布按自身显示尺寸与设备像素比重设分辨率，避免高分屏发虚
 function resizeCanvas() {
@@ -1025,6 +1050,7 @@ async function loadAll() {
   loadFloorImage(state.currentFloor);
   draw();
   renderVerticalPanel();
+  renderIssues();
   setEmptyText('');
   el.saveBtn.disabled = false;
 }
