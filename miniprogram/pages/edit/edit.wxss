@@ -427,14 +427,24 @@
   color: var(--cp-text-weak);
 }
 
+/* 滚轮铺一层白底，把组件自带的那条淡色高亮条压掉 */
 .wheel {
   height: 380rpx;
   margin-top: 4rpx;
+  background: rgba(255, 255, 255, 0.62);
+  border-radius: 20rpx;
+}
+
+/* 选中条不要任何底色和描边，只靠上下两行渐隐区分 */
+.wheel-indicator {
+  background: transparent;
+  border-top: none;
+  border-bottom: none;
 }
 
 .wheel-item {
-  line-height: 56px;
-  height: 56px;
+  line-height: 112rpx;
+  height: 112rpx;
   text-align: center;
   font-size: 30rpx;
   color: var(--cp-text);
