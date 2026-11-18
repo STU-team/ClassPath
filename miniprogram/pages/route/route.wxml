@@ -24,7 +24,7 @@
   </view>
 
   <view class="cp-card route-card">
-    <view class="row">
+    <view class="row row-stack">
       <text class="label">从哪里出发</text>
       <view class="seg">
         <view

@@ -30,7 +30,10 @@ function main() {
   }
 
   if (checkOnly) {
-    if (current === next) {
+    // Windows 上 core.autocrlf 会把工作区还原成 CRLF，而本脚本写出的是 LF。
+    // 行尾差异不算内容差异，否则每次 checkout 完第一次 --check 都会误报。
+    const same = current !== null && current.replace(/\r\n/g, '\n') === next;
+    if (same) {
       console.log('map.js 与地图 JSON 一致');
       return;
     }

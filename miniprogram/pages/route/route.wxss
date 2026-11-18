@@ -47,6 +47,25 @@
   border-radius: 999rpx;
 }
 
+/* 五个入口加起来比一屏宽，横排一定溢出，所以这一行改成上下两段，胶囊换行排 */
+.row-stack {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 16rpx 0;
+}
+
+.row-stack .seg {
+  flex-wrap: wrap;
+  margin: 12rpx 0 0;
+  border-radius: 24rpx;
+}
+
+/* 换行后胶囊之间要留缝，用 margin 而不是 gap，老版本基础库也认 */
+.row-stack .seg-item {
+  flex-shrink: 0;
+  margin: 4rpx;
+}
+
 .seg-item {
   padding: 10rpx 24rpx;
   font-size: 26rpx;
