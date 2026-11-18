@@ -9,6 +9,7 @@ const code = fs.readFileSync(file, 'utf8');
 const calls = [];
 const alerts = [];
 let promptAnswer = null;
+let confirmAnswer = true;
 function makeCtx() {
   return new Proxy({}, {
     get(t, k) {
@@ -31,15 +32,24 @@ const canvas = {
 
 const boxes = {};
 function mkEl(id) {
-  return {
-    id, checked: true, textContent: '', className: '', innerHTML: '', disabled: false,
-    style: {}, children: [],
-    appendChild(c) { this.children.push(c); },
-    addEventListener() {}, classList: { toggle() {} },
+  const self = {
+    id, checked: true, textContent: '', className: '', disabled: false,
+    style: {}, children: [], listeners: {}, _html: '',
+    appendChild(c) { this.children.push(c); return c; },
+    addEventListener(n, f) { (this.listeners[n] = this.listeners[n] || []).push(f); },
+    fire(n, ev) { for (const f of this.listeners[n] || []) f(ev || {}); },
+    classList: { toggle() {} },
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 900, height: 600 }),
   };
+  // innerHTML = '' 等价于清空子节点，属性面板每次重绘都靠它
+  Object.defineProperty(self, 'innerHTML', {
+    get() { return self._html; },
+    set(v) { self._html = v; if (v === '') self.children.length = 0; },
+  });
+  return self;
 }
 for (const id of ['floorTabs','stats','saveBtn','canvasEmpty','inspectorEmpty','inspectorFields','showNodes','showEdges','showLabels','showWeights']) boxes[id] = mkEl(id);
+boxes.saveBtn.disabled = true;
 boxes.board = canvas;
 
 const listeners = {};
@@ -52,6 +62,7 @@ const sandbox = {
     devicePixelRatio: 2,
     prompt: () => promptAnswer,
     alert: (m) => { alerts.push(m); },
+    confirm: () => confirmAnswer,
   },
   Image: function () { const self = this; this.onload = null; this.onerror = null; this.width = 2480; this.height = 1777; Object.defineProperty(this, 'src', { set(v) { setTimeout(() => self.onload && self.onload(), 0); }, get() { return ''; } }); },
   fetch: async (u) => {
@@ -144,6 +155,53 @@ setTimeout(() => {
   expect(sandbox.__state.map.floors[0].nodes.length === before, '重名编号不应新增节点');
   expect(alerts.length > 0, '重名时应给出提示');
   console.log('重名拦截：', alerts[0]);
+
+  // 改类型：选中 1N999 后把类型改成 elevator
+  const pickField = (labelText) => {
+    const kids = boxes.inspectorFields.children;
+    for (let i = 0; i < kids.length - 1; i += 1) {
+      if (kids[i].textContent === labelText) return kids[i + 1].children[0];
+    }
+    return null;
+  };
+  const typeSelect = pickField('类型');
+  expect(!!typeSelect, '属性面板没有类型下拉');
+  if (typeSelect) {
+    typeSelect.value = 'elevator';
+    typeSelect.fire('change');
+    const n = sandbox.__state.map.floors[0].nodes.find((x) => x.id === '1N999');
+    expect(n.type === 'elevator', '改类型未写回节点');
+    console.log('改类型后：', n.type);
+  }
+
+  // 删除节点：1N999 没有连边，确认后应从本层移除
+  confirmAnswer = true;
+  const delBtn = pickField('操作');
+  expect(!!delBtn, '属性面板没有删除按钮');
+  if (delBtn) {
+    delBtn.fire('click');
+    const gone = !sandbox.__state.map.floors[0].nodes.find((x) => x.id === '1N999');
+    expect(gone, '删除后节点仍在');
+    expect(sandbox.__state.selection === null, '删除后应清空选中');
+    console.log('删除后节点数：', sandbox.__state.map.floors[0].nodes.length);
+  }
+
+  // 删 101 应连带删掉它的边
+  const edgesBefore = sandbox.__state.map.floors[0].edges.length;
+  click(sandbox.__state.map.floors[0].nodes.find((x) => x.id === '101').x,
+        sandbox.__state.map.floors[0].nodes.find((x) => x.id === '101').y);
+  const del2 = pickField('操作');
+  if (del2) {
+    del2.fire('click');
+    const edgesAfter = sandbox.__state.map.floors[0].edges.length;
+    expect(edgesAfter === edgesBefore - 1, `删节点应连带删边 ${edgesBefore}->${edgesAfter}`);
+    // 夹具里本就有一条指向 missing 的悬空边（用于验证告警），这里只查 101 是否还残留
+    const left = sandbox.__state.map.floors[0].edges.filter(
+      (e) => e.node1 === '101' || e.node2 === '101'
+    );
+    expect(left.length === 0, '删除节点后仍有指向它的边');
+    console.log('连带删边：', edgesBefore, '->', edgesAfter);
+  }
 
   // 点空白处应取消选中
   click(20, 560);

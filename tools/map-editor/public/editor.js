@@ -1,4 +1,4 @@
-// 地图编辑器前端：1-11 阶段支持按 N 在光标处新建节点。
+// 地图编辑器前端：1-12 阶段支持改节点类型与删除节点。
 'use strict';
 
 const state = {
@@ -29,6 +29,7 @@ const el = {
 };
 
 // 节点按类型取色：与地图语义对应，一眼能分清
+const NODE_TYPES = ['classroom', 'corridor', 'elevator', 'entrance'];
 const NODE_STYLE = {
   classroom: { fill: '#2f6fed', stroke: '#ffffff', radius: 3.5 },
   corridor: { fill: '#1a9b5c', stroke: '#ffffff', radius: 2.5 },
@@ -495,7 +496,7 @@ function drawNodes() {
   }
 }
 
-// 右侧属性面板：目前只读展示，编辑能力在 1-10 之后逐个补
+// 右侧属性面板：类型可改，删除按钮附二次确认
 function renderInspector() {
   const node = selectedNode();
   el.inspectorFields.innerHTML = '';
@@ -507,12 +508,15 @@ function renderInspector() {
 
   const floorData = currentFloorData();
   const deg = floorData.edges.filter((e) => e.node1 === node.id || e.node2 === node.id).length;
+  const verticalDeg = ((state.map && state.map.vertical_connections) || []).filter(
+    (v) => v.from === node.id || v.to === node.id
+  ).length;
 
   const rows = [
     ['编号', node.id],
-    ['类型', node.type || 'unknown'],
     ['坐标', `x ${node.x} · y ${node.y}`],
     ['本层连边', String(deg)],
+    ['跨层连接', String(verticalDeg)],
     ['楼层', String(state.currentFloor)]
   ];
   for (const [k, v] of rows) {
@@ -523,6 +527,73 @@ function renderInspector() {
     el.inspectorFields.appendChild(dt);
     el.inspectorFields.appendChild(dd);
   }
+
+  // 类型：只提供与引擎语义对应的四种，避免写出引擎不认识的值
+  const typeDt = document.createElement('dt');
+  typeDt.textContent = '类型';
+  const typeDd = document.createElement('dd');
+  const typeSel = document.createElement('select');
+  typeSel.className = 'field-input';
+  for (const t of NODE_TYPES) {
+    const opt = document.createElement('option');
+    opt.value = t;
+    opt.textContent = t;
+    if ((node.type || 'unknown') === t) opt.selected = true;
+    typeSel.appendChild(opt);
+  }
+  typeSel.addEventListener('change', () => {
+    node.type = typeSel.value;
+    markDirty();
+    draw();
+  });
+  typeDd.appendChild(typeSel);
+  el.inspectorFields.appendChild(typeDt);
+  el.inspectorFields.appendChild(typeDd);
+
+  // 删除
+  const delDt = document.createElement('dt');
+  delDt.textContent = '操作';
+  const delDd = document.createElement('dd');
+  const delBtn = document.createElement('button');
+  delBtn.type = 'button';
+  delBtn.className = 'btn danger';
+  delBtn.textContent = '删除节点';
+  delBtn.disabled = node.type === 'entrance';
+  delBtn.title = node.type === 'entrance' ? '入口是页面写死的起点，不能直接删' : '';
+  delBtn.addEventListener('click', () => deleteNode(node));
+  delDd.appendChild(delBtn);
+  el.inspectorFields.appendChild(delDt);
+  el.inspectorFields.appendChild(delDd);
+}
+
+// 删除节点：连同本层边与跨层连接一起清掉，避免留下悬空边
+function deleteNode(node) {
+  const floorData = currentFloorData();
+  if (!floorData) return;
+  const relatedEdges = floorData.edges.filter((e) => e.node1 === node.id || e.node2 === node.id);
+  const relatedVertical = ((state.map && state.map.vertical_connections) || []).filter(
+    (v) => v.from === node.id || v.to === node.id
+  );
+
+  const parts = [`节点 ${node.id}`];
+  if (relatedEdges.length) parts.push(`本层 ${relatedEdges.length} 条边`);
+  if (relatedVertical.length) parts.push(`跨层 ${relatedVertical.length} 条连接`);
+  if (!window.confirm(`确定删除${parts.join('、')}？`)) return;
+
+  floorData.nodes = floorData.nodes.filter((n) => n.id !== node.id);
+  floorData.edges = floorData.edges.filter((e) => e.node1 !== node.id && e.node2 !== node.id);
+  if (state.map.vertical_connections) {
+    state.map.vertical_connections = state.map.vertical_connections.filter(
+      (v) => v.from !== node.id && v.to !== node.id
+    );
+  }
+  state.stats.nodes -= 1;
+  state.stats.edges -= relatedEdges.length + relatedVertical.length;
+  state.selection = null;
+  markDirty();
+  renderStats();
+  renderInspector();
+  draw();
 }
 
 function selectNode(node) {
@@ -594,6 +665,13 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     const p = toWorld(state.cursor.x, state.cursor.y);
     createNodeAt(p.x, p.y);
+    return;
+  }
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    const node = selectedNode();
+    if (!node) return;
+    e.preventDefault();
+    deleteNode(node);
   }
 });
 

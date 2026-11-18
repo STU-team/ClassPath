@@ -101,6 +101,27 @@ body {
   cursor: not-allowed;
 }
 
+.btn.danger {
+  color: var(--danger);
+  border-color: #f0c4bf;
+}
+
+.btn.danger:hover:not(:disabled) {
+  color: #fff;
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.field-input {
+  width: 100%;
+  padding: 5px 8px;
+  font-size: 13px;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
 /* 三栏 */
 .layout {
   display: flex;
