@@ -432,7 +432,7 @@
   position: relative;
   overflow: hidden;
   margin: 4rpx calc(-1 * (var(--cp-gap) - 8rpx)) 0;
-  background: rgba(255, 255, 255, 0.66);
+  background: #ffffff;
   border-radius: 26rpx;
 }
 
@@ -441,8 +441,24 @@
   height: 100%;
 }
 
-.wheel-col {
+/* 每列外面套一层，右侧压一条同色窄边，把滚动条位置整条盖住 */
+.wcol {
+  position: relative;
   flex: 1;
+  height: 100%;
+}
+
+.wcol::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 16rpx;
+  background: #ffffff;
+}
+
+.wheel-col {
   height: 100%;
 }
 

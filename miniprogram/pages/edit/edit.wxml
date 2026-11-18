@@ -140,6 +140,7 @@
     <view class="wheel" style="height:{{wheelViewPx}}px">
       <view class="wheel-line" style="height:{{wheelItemPx}}px;top:{{wheelPadPx}}px"></view>
       <view class="wheel-cols">
+        <view class="wcol">
         <scroll-view
           class="wheel-col"
           scroll-y
@@ -155,6 +156,8 @@
           <view class="wheel-item {{item.cls}}" wx:for="{{dayWheel}}" wx:key="i" style="height:{{wheelItemPx}}px;line-height:{{wheelItemPx}}px">{{item.label}}</view>
           <view style="height:{{wheelPadPx}}px"></view>
         </scroll-view>
+        </view>
+        <view class="wcol">
         <scroll-view
           class="wheel-col"
           scroll-y
@@ -170,6 +173,8 @@
           <view class="wheel-item {{item.cls}}" wx:for="{{startWheel}}" wx:key="i" style="height:{{wheelItemPx}}px;line-height:{{wheelItemPx}}px">{{item.label}}</view>
           <view style="height:{{wheelPadPx}}px"></view>
         </scroll-view>
+        </view>
+        <view class="wcol">
         <scroll-view
           class="wheel-col"
           scroll-y
@@ -185,6 +190,7 @@
           <view class="wheel-item {{item.cls}}" wx:for="{{endWheel}}" wx:key="i" style="height:{{wheelItemPx}}px;line-height:{{wheelItemPx}}px">{{item.label}}</view>
           <view style="height:{{wheelPadPx}}px"></view>
         </scroll-view>
+        </view>
       </view>
       <view class="wheel-fade top"></view>
       <view class="wheel-fade bottom"></view>
