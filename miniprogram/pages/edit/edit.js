@@ -46,9 +46,9 @@ Page({
     endSec: 2,
     startIndex: 0,
     endIndex: 17,
+    weekMode: 'all',
     dayPick: DAY_PICK,
     sectionNums: SECTION_NUMS,
-    weekNums: WEEK_NUMS,
     // 行上显示的文案，由 sync() 按当前选择算出来
     roomText: '',
     dayText: DAY_PICK[0],
@@ -61,6 +61,8 @@ Page({
     tempEndSec: 2,
     tempStart: 1,
     tempEnd: 18,
+    tempMode: 'all',
+    weekChips: [],
     floorPick: FLOOR_PICK,
     floorPickIndex: 0,
     roomList: [],
@@ -94,7 +96,8 @@ Page({
             startSec: span.start,
             endSec: span.end,
             startIndex: course.weekStart - schedule.WEEK_MIN,
-            endIndex: course.weekEnd - schedule.WEEK_MIN
+            endIndex: course.weekEnd - schedule.WEEK_MIN,
+            weekMode: course.weekMode || 'all'
           });
           this.sync();
           return;
@@ -110,7 +113,8 @@ Page({
           startSec: span.start,
           endSec: span.end,
           startIndex: course.weekStart - schedule.WEEK_MIN,
-          endIndex: course.weekEnd - schedule.WEEK_MIN
+          endIndex: course.weekEnd - schedule.WEEK_MIN,
+          weekMode: course.weekMode || 'all'
         });
         this.sync();
         return;
@@ -140,7 +144,7 @@ Page({
       roomText,
       dayText: DAY_PICK[d.dayIndex],
       secText: d.startSec === d.endSec ? '第 ' + d.startSec + ' 节' : '第 ' + d.startSec + ' - ' + d.endSec + ' 节',
-      weekText: '第 ' + weekStart + ' - ' + weekEnd + ' 周'
+      weekText: '第 ' + weekStart + ' - ' + weekEnd + ' 周' + (d.weekMode === 'odd' ? '（单周）' : d.weekMode === 'even' ? '（双周）' : '')
     });
   },
 
@@ -193,12 +197,15 @@ Page({
     this.sync();
   },
 
-  // 周数面板：起止两个数字条，选反了自动把另一端顺过来
+  // 周数面板：开一个格子网格，点第一下是起点，点第二下是终点
   openWeekSheet() {
+    this.weekAnchor = null;
     this.setData({
       weekVisible: true,
       tempStart: this.data.startIndex + schedule.WEEK_MIN,
-      tempEnd: this.data.endIndex + schedule.WEEK_MIN
+      tempEnd: this.data.endIndex + schedule.WEEK_MIN,
+      tempMode: this.data.weekMode || 'all',
+      weekChips: this.weekChips(this.data.startIndex + schedule.WEEK_MIN, this.data.endIndex + schedule.WEEK_MIN)
     });
   },
 
@@ -206,19 +213,38 @@ Page({
     this.setData({ weekVisible: false });
   },
 
-  onPickStart(e) {
-    const v = Number(e.currentTarget.dataset.v);
-    this.setData({
-      tempStart: v,
-      tempEnd: v > this.data.tempEnd ? v : this.data.tempEnd
-    });
+  weekChips(start, end) {
+    return WEEK_NUMS.map((n) => ({ n, on: n >= start && n <= end }));
   },
 
-  onPickEnd(e) {
+  onPickWeek(e) {
     const v = Number(e.currentTarget.dataset.v);
+    let start = this.data.tempStart;
+    let end = this.data.tempEnd;
+    if (this.weekAnchor === null || this.weekAnchor === undefined) {
+      this.weekAnchor = v;
+      start = v;
+      end = v;
+    } else {
+      start = Math.min(this.weekAnchor, v);
+      end = Math.max(this.weekAnchor, v);
+      this.weekAnchor = null;
+    }
+    this.setData({ tempStart: start, tempEnd: end, weekChips: this.weekChips(start, end) });
+  },
+
+  onPickMode(e) {
+    this.setData({ tempMode: e.currentTarget.dataset.mode });
+  },
+
+  // 全选：1 到学期最后一周
+  onPickAllWeeks() {
+    this.weekAnchor = null;
     this.setData({
-      tempEnd: v,
-      tempStart: v < this.data.tempStart ? v : this.data.tempStart
+      tempStart: schedule.WEEK_MIN,
+      tempEnd: schedule.WEEK_MAX,
+      tempMode: 'all',
+      weekChips: this.weekChips(schedule.WEEK_MIN, schedule.WEEK_MAX)
     });
   },
 
@@ -226,7 +252,8 @@ Page({
     this.setData({
       weekVisible: false,
       startIndex: this.data.tempStart - schedule.WEEK_MIN,
-      endIndex: this.data.tempEnd - schedule.WEEK_MIN
+      endIndex: this.data.tempEnd - schedule.WEEK_MIN,
+      weekMode: this.data.tempMode
     });
     this.sync();
   },
@@ -324,6 +351,7 @@ Page({
       weeks: weekStart + '-' + weekEnd,
       weekStart,
       weekEnd,
+      weekMode: this.data.weekMode || 'all',
       roomRaw: roomId ? '东海岸-E教' + roomId : (this.data.placeHint || ''),
       roomId: roomId || null,
       floor: roomId ? Number(roomId.charAt(0)) : null

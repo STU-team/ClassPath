@@ -1,132 +1,124 @@
 <view class="page">
-  <view class="group">
-    <view class="grp-title">课程</view>
-    <view class="cp-card grp-card">
-      <view class="row">
-        <text class="label">课程名</text>
-        <input class="input" value="{{name}}" placeholder="输入课程名称" data-field="name" bindinput="onInput" />
-      </view>
-      <view class="row">
-        <text class="label">教师</text>
-        <input class="input" value="{{teacher}}" placeholder="选填" data-field="teacher" bindinput="onInput" />
-      </view>
-      <view class="row tap" hover-class="row-on" bindtap="openRoomPicker">
-        <text class="label">教室</text>
-        <text class="value {{roomText ? '' : 'ph'}}">{{roomText || '选填'}}</text>
-        <text class="chev">›</text>
-      </view>
+  <view class="cp-card grp-card">
+    <view class="row">
+      <text class="label">课程名</text>
+      <input class="input" value="{{name}}" placeholder="输入课程名称" data-field="name" bindinput="onInput" />
+    </view>
+    <view class="row">
+      <text class="label">教师</text>
+      <input class="input" value="{{teacher}}" placeholder="选填" data-field="teacher" bindinput="onInput" />
+    </view>
+    <view class="row tap" hover-class="row-on" bindtap="openRoomPicker">
+      <text class="label">教室</text>
+      <text class="value {{roomText ? '' : 'ph'}}">{{roomText || '选填'}}</text>
+      <text class="chev">›</text>
     </view>
   </view>
 
-  <view class="group">
-    <view class="grp-title">时段</view>
-    <view class="cp-card grp-card">
-      <view class="row tap" hover-class="row-on" bindtap="openWeekSheet">
-        <text class="label">周数</text>
-        <text class="value">{{weekText}}</text>
-        <text class="chev">›</text>
-      </view>
-      <view class="row tap" hover-class="row-on" bindtap="openSlotSheet">
-        <text class="label">节数</text>
-        <text class="value">{{dayText}} {{secText}}</text>
-        <text class="chev">›</text>
-      </view>
+  <view class="sec-head">
+    <text class="sec-title">时段</text>
+    <text wx:if="{{!isNew}}" class="sec-del" hover-class="sec-del-on" bindtap="remove">删除</text>
+  </view>
+  <view class="cp-card grp-card">
+    <view class="row tap" hover-class="row-on" bindtap="openWeekSheet">
+      <text class="label">周数</text>
+      <text class="value">{{weekText}}</text>
+      <text class="chev">›</text>
+    </view>
+    <view class="row tap" hover-class="row-on" bindtap="openSlotSheet">
+      <text class="label">节数</text>
+      <text class="value">{{dayText}} {{secText}}</text>
+      <text class="chev">›</text>
     </view>
   </view>
 
-  <view class="actions">
-    <button class="btn primary" bindtap="save">保存</button>
-    <button wx:if="{{!isNew}}" class="btn danger" bindtap="remove">删除</button>
+  <view class="go" hover-class="go-on" bindtap="save">保存</view>
+
+  <!-- 周数：一排排格子，上面三个互斥的单周/双周/全选 -->
+  <view wx:if="{{weekVisible}}" class="mask" bindtap="closeWeek"></view>
+  <view wx:if="{{weekVisible}}" class="sheet" catchtap="noop">
+    <view class="sheet-top">
+      <text class="sheet-title">周数</text>
+      <view class="sheet-x" hover-class="sheet-x-on" bindtap="closeWeek">×</view>
+    </view>
+    <view class="mode-row">
+      <view class="mode {{tempMode === 'odd' ? 'on' : ''}}" data-mode="odd" bindtap="onPickMode">
+        <text class="dot"></text>
+        <text>单周</text>
+      </view>
+      <view class="mode {{tempMode === 'even' ? 'on' : ''}}" data-mode="even" bindtap="onPickMode">
+        <text class="dot"></text>
+        <text>双周</text>
+      </view>
+      <view class="mode {{tempMode === 'all' ? 'on' : ''}}" data-mode="all" bindtap="onPickMode">
+        <text class="dot"></text>
+        <text>全选</text>
+      </view>
+    </view>
+    <view class="cell-grid">
+      <view
+        wx:for="{{weekChips}}"
+        wx:key="n"
+        class="cell {{item.on ? 'on' : ''}}"
+        hover-class="cell-on"
+        data-v="{{item.n}}"
+        bindtap="onPickWeek"
+      >{{item.n}}</view>
+    </view>
+    <view class="go" hover-class="go-on" bindtap="confirmWeek">保存</view>
   </view>
 
-  <!-- 上课时间：星期用横向胶囊选，小节选起止，两三节的课不会被补齐 -->
+  <!-- 上课时间：七天各一行，下面选起止小节 -->
   <view wx:if="{{slotVisible}}" class="mask" bindtap="closeSlot"></view>
   <view wx:if="{{slotVisible}}" class="sheet" catchtap="noop">
-    <view class="handle"></view>
-    <view class="sheet-title">上课时间</view>
-    <view class="chip-row">
+    <view class="sheet-top">
+      <text class="sheet-title">选择上课时间</text>
+      <view class="sheet-x" hover-class="sheet-x-on" bindtap="closeSlot">×</view>
+    </view>
+    <view class="day-list">
       <view
         wx:for="{{dayPick}}"
         wx:key="index"
-        class="chip {{tempDay === index ? 'on' : ''}}"
-        hover-class="chip-on"
+        class="day-line {{tempDay === index ? 'on' : ''}}"
+        hover-class="day-line-on"
         data-i="{{index}}"
         bindtap="onPickDay"
-      >{{item}}</view>
+      >
+        <text class="day-name">{{item}}</text>
+        <text class="day-sec">{{tempStartSec === tempEndSec ? '第 ' + tempStartSec + ' 节' : '第 ' + tempStartSec + ' 节 — 第 ' + tempEndSec + ' 节'}}</text>
+      </view>
     </view>
     <view class="week-label">开始节</view>
-    <scroll-view class="week-scroll" scroll-x>
-      <view class="chip-row nowrap">
-        <view
-          wx:for="{{sectionNums}}"
-          wx:key="*this"
-          class="chip num {{tempStartSec === item ? 'on' : ''}}"
-          hover-class="chip-on"
-          data-v="{{item}}"
-          bindtap="onPickStartSec"
-        >{{item}}</view>
-      </view>
-    </scroll-view>
+    <view class="cell-grid small">
+      <view
+        wx:for="{{sectionNums}}"
+        wx:key="*this"
+        class="cell {{tempStartSec === item ? 'on' : ''}}"
+        hover-class="cell-on"
+        data-v="{{item}}"
+        bindtap="onPickStartSec"
+      >{{item}}</view>
+    </view>
     <view class="week-label">结束节</view>
-    <scroll-view class="week-scroll" scroll-x>
-      <view class="chip-row nowrap">
-        <view
-          wx:for="{{sectionNums}}"
-          wx:key="*this"
-          class="chip num {{tempEndSec === item ? 'on' : ''}}"
-          hover-class="chip-on"
-          data-v="{{item}}"
-          bindtap="onPickEndSec"
-        >{{item}}</view>
-      </view>
-    </scroll-view>
-    <view class="sheet-actions">
-      <view class="s-btn ghost" hover-class="s-btn-on" bindtap="closeSlot">取消</view>
-      <view class="s-btn primary" hover-class="s-btn-on" bindtap="confirmSlot">确定</view>
+    <view class="cell-grid small">
+      <view
+        wx:for="{{sectionNums}}"
+        wx:key="*this"
+        class="cell {{tempEndSec === item ? 'on' : ''}}"
+        hover-class="cell-on"
+        data-v="{{item}}"
+        bindtap="onPickEndSec"
+      >{{item}}</view>
     </view>
-  </view>
-
-  <!-- 周数：起止两行数字胶囊，横向滑动 -->
-  <view wx:if="{{weekVisible}}" class="mask" bindtap="closeWeek"></view>
-  <view wx:if="{{weekVisible}}" class="sheet" catchtap="noop">
-    <view class="handle"></view>
-    <view class="sheet-title">上课周数</view>
-    <view class="week-label">起始周</view>
-    <scroll-view class="week-scroll" scroll-x>
-      <view class="chip-row nowrap">
-        <view
-          wx:for="{{weekNums}}"
-          wx:key="*this"
-          class="chip num {{tempStart === item ? 'on' : ''}}"
-          hover-class="chip-on"
-          data-v="{{item}}"
-          bindtap="onPickStart"
-        >{{item}}</view>
-      </view>
-    </scroll-view>
-    <view class="week-label">结束周</view>
-    <scroll-view class="week-scroll" scroll-x>
-      <view class="chip-row nowrap">
-        <view
-          wx:for="{{weekNums}}"
-          wx:key="*this"
-          class="chip num {{tempEnd === item ? 'on' : ''}}"
-          hover-class="chip-on"
-          data-v="{{item}}"
-          bindtap="onPickEnd"
-        >{{item}}</view>
-      </view>
-    </scroll-view>
-    <view class="sheet-actions">
-      <view class="s-btn ghost" hover-class="s-btn-on" bindtap="closeWeek">取消</view>
-      <view class="s-btn primary" hover-class="s-btn-on" bindtap="confirmWeek">确定</view>
-    </view>
+    <view class="go" hover-class="go-on" bindtap="confirmSlot">保存</view>
   </view>
 
   <view wx:if="{{roomPickerVisible}}" class="mask" bindtap="closeRoomPicker"></view>
   <view wx:if="{{roomPickerVisible}}" class="sheet" catchtap="noop">
-    <view class="handle"></view>
-    <view class="sheet-title">选教室（E 栋 {{roomList.length}} 间可选）</view>
+    <view class="sheet-top">
+      <text class="sheet-title">选教室（E 栋 {{roomList.length}} 间可选）</text>
+      <view class="sheet-x" hover-class="sheet-x-on" bindtap="closeRoomPicker">×</view>
+    </view>
 
     <view class="search">
       <input class="search-input" value="{{roomSearch}}" placeholder="输入教室号过滤，如 20" type="number" maxlength="3" bindinput="onRoomSearch" />

@@ -56,10 +56,20 @@ function weekRanges(weeks) {
 
 function activeInWeek(course, week) {
   const ranges = weekRanges(course.weeks);
-  if (ranges) {
-    return ranges.some((r) => r[0] <= week && week <= r[1]);
+  const hit = ranges
+    ? ranges.some((r) => r[0] <= week && week <= r[1])
+    : course.weekStart <= week && week <= course.weekEnd;
+  if (!hit) {
+    return false;
   }
-  return course.weekStart <= week && week <= course.weekEnd;
+  // 有的课只上单周或双周，没有这个字段就是每周都上
+  if (course.weekMode === 'odd' && week % 2 === 0) {
+    return false;
+  }
+  if (course.weekMode === 'even' && week % 2 !== 0) {
+    return false;
+  }
+  return true;
 }
 
 function colorOf(name) {
@@ -150,6 +160,8 @@ function decorate(course) {
     // 网格里窄块只放得下短标签：E 栋用教室号，其他场地用「B栋综合楼」这种前缀
     roomShort: course.roomId ? course.roomId : (place.split('-')[0] || ''),
     block: course.block,
+    // 单双周要跟着走，详情卡上的周数才能标出「（单周）」
+    weekMode: course.weekMode || 'all',
     // 小节范围必须带过来：网格按它算高度，丢了就只能按整个大节兜底，会多画几节
     sections: course.sections || '',
     blockLabel: BLOCK_LABEL[course.block - 1] || '',
@@ -206,10 +218,11 @@ function timeTextOf(course, times) {
 }
 
 function weekTextOf(course) {
+  const modeText = course.weekMode === 'odd' ? '（单周）' : course.weekMode === 'even' ? '（双周）' : '';
   if (course.weekStart === course.weekEnd) {
-    return '第 ' + course.weekStart + ' 周';
+    return '第 ' + course.weekStart + ' 周' + modeText;
   }
-  return '第 ' + course.weekStart + ' - ' + course.weekEnd + ' 周';
+  return '第 ' + course.weekStart + ' - ' + course.weekEnd + ' 周' + modeText;
 }
 
 // 某周某天要上的课，按大节从早到晚
