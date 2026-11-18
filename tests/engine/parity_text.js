@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * B-3 验收：文案与 A 侧离线样例逐句对齐。
+ * B-3 验收：路线结构与 A 侧离线样例逐项对齐。
  *
  * 样例来自 fixtures_python_routes.js（Python 版算法离线算出的
  * 229 / 120 / 515 三条真实路线，入口均为 entrance_north）。
@@ -9,12 +9,16 @@
  * 用法：
  *   node tests/engine/parity_text.js [夹具路径]
  *
- * 对比项：floors、segments 的 type/floor/points/标签、steps。
+ * 对比项：floors、segments 的 type/floor/points/标签、steps 条数。
  *
- * 已知且唯一的预期偏离：summary 与入口起点的首段文案。
- * Python 的 add_key() 跳过 entrance，样例里的 summary 不含入口；
- * JS 版把入口计入关键点，A 侧已在 issue #10 确认选 A（保留入口）。
- * 该偏离只允许出现在以 entrance 开头的路线上。
+ * 两处预期的、已确认的偏离：
+ * 1. summary 与入口起点的首段文案。Python 的 add_key() 跳过 entrance，
+ *    样例里的 summary 不含入口；JS 版把入口计入关键点（issue #10 选 A）。
+ * 2. 走廊走向措辞不再逐字跟随 Python。Python 的 edge_direction() 逐边取
+ *    主方向，会把「一间教室一个节点」的锯齿走廊念成「再向东、再向南、
+ *    再向东…」，北门到 105 能念出 5 个方向。JS 版改为先简化折线再取方向
+ *    （见 miniprogram/engine/pathShape.js），文案因此变短但依然成立。
+ *    这里只校验结构，措辞由 tests/engine/describe_text.test.js 负责。
  */
 
 const fs = require('fs');
@@ -99,18 +103,16 @@ function main() {
           if (expPts !== gotPts) {
             failures.push(`${roomId}: 第 ${i} 段 points 不同`);
           }
-          // 首段（入口出发）的 startLabel / text 属预期偏离，单独归类
+          // 文案属预期偏离（走廊走向改用简化折线），只校验两端标签
           const labelOk =
             exp.startLabel === got.startLabel && exp.endLabel === got.endLabel;
           const textOk = exp.text === got.text;
-          if (!labelOk || !textOk) {
-            if (i === 0) {
-              knownDiffs.push(`${roomId}: 首段入口文案（预期）py="${exp.text}" js="${got.text}"`);
-            } else {
-              failures.push(
-                `${roomId}: 第 ${i} 段文案不同\n  py=${exp.text}\n  js=${got.text}`
-              );
-            }
+          if (!labelOk) {
+            failures.push(
+              `${roomId}: 第 ${i} 段标签不同\n  py=${exp.startLabel}/${exp.endLabel}\n  js=${got.startLabel}/${got.endLabel}`
+            );
+          } else if (!textOk) {
+            knownDiffs.push(`${roomId}: 第 ${i} 段走向措辞（预期）py="${exp.text}" js="${got.text}"`);
           }
         } else {
           if (
@@ -126,7 +128,7 @@ function main() {
       }
     }
 
-    // steps：除首句入口措辞外应逐句一致
+    // steps：条数（分段逻辑）必须一致，句子措辞属预期偏离
     if (readable.steps.length !== expected.steps.length) {
       failures.push(
         `${roomId}: steps 条数不同 py=${expected.steps.length} js=${readable.steps.length}`
@@ -134,13 +136,7 @@ function main() {
     } else {
       for (let i = 0; i < readable.steps.length; i += 1) {
         if (readable.steps[i] !== expected.steps[i]) {
-          if (i === 0) {
-            knownDiffs.push(`${roomId}: 首句入口措辞（预期）py="${expected.steps[i]}" js="${readable.steps[i]}"`);
-          } else {
-            failures.push(
-              `${roomId}: 第 ${i} 句不同\n  py=${expected.steps[i]}\n  js=${readable.steps[i]}`
-            );
-          }
+          knownDiffs.push(`${roomId}: 第 ${i} 句措辞（预期）py="${expected.steps[i]}" js="${readable.steps[i]}"`);
         }
       }
     }
@@ -153,7 +149,7 @@ function main() {
 
   console.log(`对齐 ${checked} 条样例路线`);
   if (knownDiffs.length > 0) {
-    console.log('\n已知偏离（入口文案，已在 issue #10 确认）：');
+    console.log(`\n预期偏离 ${knownDiffs.length} 处（入口文案 + 走廊走向措辞）：`);
     for (const d of knownDiffs) {
       console.log(`  ${d}`);
     }
@@ -166,7 +162,7 @@ function main() {
     }
     process.exit(1);
   }
-  console.log('\n除入口文案外全部一致');
+  console.log('\n结构与标签全部一致');
 }
 
 main();

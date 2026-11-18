@@ -59,10 +59,11 @@ ClassPath/
 │       ├── index.js                    引擎出口，导出 computeRoute
 │       ├── astar.js                    A* 寻路（含跨层电梯边）
 │       ├── describe.js                 路径文字生成（步骤、分段、总览）
+│       ├── pathShape.js                走廊折线简化与走向判定（文案不逐边念锯齿）
 │       ├── mapData.js                  地图 JSON 展平为邻接表与坐标表
 │       ├── heap.js                     最小堆（比较规则对齐 Python 元组）
 │       └── data/map.js                 地图数据，61KB，随包内嵌
-├── tests/engine/                       引擎与 Python 版的逐项对齐脚本（不进包）
+├── tests/engine/                       引擎自测脚本（不进包）：结构校验、文案回归、与 Python 版的对照
 ├── tools/map-editor/                   地图可视化编辑器（本地开发工具，不进包）
 ├── project.config.json                 开发者工具项目配置（miniprogramRoot 指向 miniprogram/）
 ├── docs/

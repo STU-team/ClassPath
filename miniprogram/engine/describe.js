@@ -1,5 +1,7 @@
 'use strict';
 
+const { describeShape, floorScales } = require('./pathShape');
+
 /**
  * 路径文案生成，逐行移植自 backend/app.py 的 get_floor / node_name /
  * describe_walk / build_readable_route / build_route_segments。
@@ -10,6 +12,7 @@
 
 function createDescribe(graph) {
   const { pos, floorOfNode, typeOfNode } = graph;
+  const scales = floorScales(floorOfNode, pos);
 
   /**
    * 对应 app.py:get_floor()。
@@ -126,57 +129,40 @@ function createDescribe(graph) {
   }
 
   /**
-   * 对应 app.py:edge_direction()。
-   * 两个方向分量都小于 min_len 的短边返回 null（视为原地小挪动，不报方向）。
-   * 取绝对值较大的分量作为主方向；相等时优先东西向，与 Python 的 >= 一致。
+   * 一段走廊的走向。坐标交给 pathShape 做简化，再取方向。
+   *
+   * 不再沿用 app.py 的 edge_direction()/get_walk_directions()：那是逐边念，
+   * 走廊贴着墙逐门打点，念出来是「先向南，再向东，再向南，再向东…」。
+   * 现在先按该层图形尺度简化折线，超过 4 个方向的段改用净位移概括。
    */
-  function edgeDirection(a, b, minLen = 30) {
-    const [x1, y1] = pos.get(a);
-    const [x2, y2] = pos.get(b);
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    if (Math.abs(dx) < minLen && Math.abs(dy) < minLen) {
-      return null;
-    }
-    if (Math.abs(dx) >= Math.abs(dy)) {
-      return dx > 0 ? '东' : '西';
-    }
-    return dy > 0 ? '南' : '北';
+  function walkShape(block) {
+    const points = block.map((id) => pos.get(id));
+    const floor = getFloor(block[0]) || getFloor(block[block.length - 1]);
+    return describeShape(points, scales.get(floor) || 0);
   }
 
   /**
-   * 对应 app.py:get_walk_directions()。
-   * 竖向移动（电梯→电梯跨层）跳过；连续同向只保留第一个。
+   * 走向描述转文案。三种句式：
+   * - 没有方向         → 沿地图标出的路线前进
+   * - 方向数 <= 4      → 依次列出
+   * - 方向数 > 4       → 用复合方向概括（如「一路向东南方向前进」）
    */
-  function getWalkDirections(block) {
-    const directions = [];
-    for (let i = 0; i < block.length - 1; i += 1) {
-      if (isVerticalMove(block[i], block[i + 1])) {
-        continue;
-      }
-      const d = edgeDirection(block[i], block[i + 1]);
-      if (d && (directions.length === 0 || directions[directions.length - 1] !== d)) {
-        directions.push(d);
-      }
-    }
-    return directions;
-  }
-
-  /**
-   * 对应 app.py:direction_text()。三种句式，标点用全角逗号。
-   */
-  function directionText(directions) {
-    if (directions.length === 0) {
+  function directionText(shape) {
+    const turns = shape.turns;
+    if (turns.length === 0) {
       return '沿地图标出的路线前进';
     }
-    if (directions.length === 1) {
-      return `向${directions[0]}前进`;
+    if (shape.net) {
+      return `一路向${shape.net}方向前进`;
     }
-    if (directions.length === 2) {
-      return `先向${directions[0]}，再向${directions[1]}前进`;
+    if (turns.length === 1) {
+      return `向${turns[0]}前进`;
     }
-    const middle = directions.slice(1, -1).map((d) => `再向${d}`).join('，');
-    return `先向${directions[0]}，${middle}，最后向${directions[directions.length - 1]}前进`;
+    if (turns.length === 2) {
+      return `先向${turns[0]}，再向${turns[1]}前进`;
+    }
+    const middle = turns.slice(1, -1).map((d) => `再向${d}`).join('，');
+    return `先向${turns[0]}，${middle}，最后向${turns[turns.length - 1]}前进`;
   }
 
   /**
@@ -193,7 +179,7 @@ function createDescribe(graph) {
     const end = block[block.length - 1];
     const floor = getFloor(start) || getFloor(end);
     const floorText = floor ? `${floor}楼` : '当前楼层';
-    const dirs = directionText(getWalkDirections(block));
+    const dirs = directionText(walkShape(block));
 
     let prefix;
     if (isFirstBlock && isClassroom(start)) {
@@ -335,8 +321,7 @@ function createDescribe(graph) {
     isVerticalMove,
     elevatorName,
     nodeName,
-    edgeDirection,
-    getWalkDirections,
+    walkShape,
     directionText,
     describeWalk,
     buildReadableRoute,
