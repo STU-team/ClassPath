@@ -1,4 +1,5 @@
-// 地图编辑器前端：1-16 阶段支持写回地图 JSON（写前自动备份）。
+// 地图编辑器前端。
+// 交互原则：常用操作都摆在按钮上，快捷键只作为熟练后的加速。
 'use strict';
 
 const state = {
@@ -6,45 +7,45 @@ const state = {
   map: null, // 权威地图 JSON
   stats: { nodes: 0, edges: 0 },
   currentFloor: 1,
-  selection: null, // {kind:'node', id} 后续阶段扩展边；null 表示未选中
-  view: { scale: 1, tx: 0, ty: 0 }, // 图纸像素 → 屏幕像素
-  image: null, // 当前楼层底图（HTMLImageElement）
+  mode: 'select', // select | add | link
+  selection: null, // {kind:'node', id}；null 表示未选中
+  selectedEdge: null, // 选中边的下标（本层 edges 数组内）
+  view: { scale: 1, tx: 0, ty: 0 },
+  image: null,
   imageLoading: false,
-  dirty: false, // 有未保存改动时置 true，保存按钮据此提示
-  cursor: null, // 光标在画布上的屏幕坐标，新建节点用
-  linkFrom: null, // Shift 连边的第一个端点 id，null 表示尚未开始
-  selectedEdge: null // 选中边的下标（本层 edges 数组内），null 表示未选中
+  dirty: false,
+  cursor: null, // 光标在画布上的屏幕坐标
+  linkFrom: null // 连线的第一个端点 id
 };
 
-const el = {
-  floorTabs: document.getElementById('floorTabs'),
-  stats: document.getElementById('stats'),
-  saveBtn: document.getElementById('saveBtn'),
-  canvas: document.getElementById('board'),
-  canvasEmpty: document.getElementById('canvasEmpty'),
-  inspectorEmpty: document.getElementById('inspectorEmpty'),
-  inspectorFields: document.getElementById('inspectorFields'),
-  showNodes: document.getElementById('showNodes'),
-  showEdges: document.getElementById('showEdges'),
-  showLabels: document.getElementById('showLabels'),
-  showWeights: document.getElementById('showWeights'),
-  verticalFrom: document.getElementById('verticalFrom'),
-  verticalTo: document.getElementById('verticalTo'),
-  verticalWeight: document.getElementById('verticalWeight'),
-  verticalAdd: document.getElementById('verticalAdd'),
-  verticalList: document.getElementById('verticalList'),
-  verticalCount: document.getElementById('verticalCount'),
-  issueList: document.getElementById('issueList'),
-  issueCount: document.getElementById('issueCount'),
-  issueHint: document.getElementById('issueHint'),
-  checkBanner: document.getElementById('checkBanner'),
-  checkTitle: document.getElementById('checkTitle'),
-  checkBody: document.getElementById('checkBody'),
-  checkClose: document.getElementById('checkClose')
-};
+const el = {};
+function bindEls() {
+  const ids = [
+    'floorTabs', 'stats', 'saveBtn', 'helpBtn', 'helpMask', 'helpClose', 'helpOk',
+    'canvas', 'canvasEmpty', 'toolTip',
+    'showNodes', 'showEdges', 'showLabels', 'showWeights',
+    'verticalFrom', 'verticalTo', 'verticalWeight', 'verticalAdd', 'verticalList', 'verticalCount',
+    'issueList', 'issueCount', 'issueHint',
+    'inspectorEmpty', 'inspectorBody',
+    'checkBanner', 'checkTitle', 'checkList', 'checkBody', 'checkClose'
+  ];
+  for (const id of ids) el[id] = document.getElementById(id);
+  el.canvas = document.getElementById('board');
+  el.canvasWrap = document.querySelector('.canvas-wrap');
+  el.tools = Array.from(document.querySelectorAll('.tool'));
+}
 
-// 节点按类型取色：与地图语义对应，一眼能分清
 const NODE_TYPES = ['classroom', 'corridor', 'elevator', 'entrance'];
+
+// 界面上显示中文，数据里仍然存英文（引擎按英文判断类型）
+const TYPE_LABEL = {
+  classroom: '教室',
+  corridor: '走廊',
+  elevator: '电梯',
+  entrance: '入口',
+  unknown: '未知'
+};
+
 const NODE_STYLE = {
   classroom: { fill: '#2f6fed', stroke: '#ffffff', radius: 3.5 },
   corridor: { fill: '#1a9b5c', stroke: '#ffffff', radius: 2.5 },
@@ -53,11 +54,38 @@ const NODE_STYLE = {
   unknown: { fill: '#9aa3b2', stroke: '#ffffff', radius: 2.5 }
 };
 
+// 每个工具下的一句话说明，显示在工具栏中间
+const MODE_TIP = {
+  select: '点一下选中，按住拖动可以挪位置。选中后在右边能看到它的信息。',
+  add: '在图上点一下，就在那儿加一个点。加完会自动切回「选择」。',
+  link: '先后点两个点，把它们连起来。线的长度按两点距离自动算。'
+};
+
+let ctx = null;
+
 function nodeStyle(node) {
   return NODE_STYLE[node.type] || NODE_STYLE.unknown;
 }
 
-// 节点 id 在全图范围内唯一（引擎按 id 建全局邻接表），查重要跨层
+function typeLabel(type) {
+  return TYPE_LABEL[type] || TYPE_LABEL.unknown;
+}
+
+// ---------- 数据读取 ----------
+
+function currentFloorData() {
+  if (!state.map) return null;
+  return state.map.floors.find((f) => f.floor === state.currentFloor) || null;
+}
+
+function floorSize(floor) {
+  return state.floors.find((f) => f.floor === floor) || null;
+}
+
+function verticalLinks() {
+  return (state.map && state.map.vertical_connections) || [];
+}
+
 function allNodeIds() {
   const ids = new Set();
   if (!state.map) return ids;
@@ -67,50 +95,12 @@ function allNodeIds() {
   return ids;
 }
 
-// 给新建节点建议一个该层还没用过的走廊编号，如 1N120
-function suggestNodeId(floor) {
-  const ids = allNodeIds();
-  const prefix = `${floor}N`;
-  let max = 0;
-  for (const id of ids) {
-    if (!id.startsWith(prefix)) continue;
-    const num = Number(id.slice(prefix.length));
-    if (Number.isFinite(num) && num > max) max = num;
+function findNode(id) {
+  for (const f of state.map ? state.map.floors : []) {
+    const n = f.nodes.find((x) => x.id === id);
+    if (n) return n;
   }
-  let next = max + 1;
-  while (ids.has(prefix + next)) next += 1;
-  return prefix + next;
-}
-
-// 在给定图纸坐标新建节点；id 由用户输入，重名或非法一律拒绝
-function createNodeAt(worldX, worldY) {
-  const floorData = currentFloorData();
-  if (!floorData) return null;
-
-  const input = window.prompt('新节点编号（不能与全图已有节点重名）', suggestNodeId(state.currentFloor));
-  if (input === null) return null;
-  const id = input.trim();
-  if (!id) {
-    window.alert('编号不能为空');
-    return null;
-  }
-  if (allNodeIds().has(id)) {
-    window.alert(`编号 ${id} 已被占用`);
-    return null;
-  }
-
-  const node = {
-    id,
-    x: Math.round(worldX),
-    y: Math.round(worldY),
-    type: 'corridor'
-  };
-  floorData.nodes.push(node);
-  state.stats.nodes += 1;
-  markDirty();
-  renderStats();
-  selectNode(node);
-  return node;
+  return null;
 }
 
 function selectedNode() {
@@ -126,47 +116,15 @@ function selectedEdge() {
   return floorData.edges[state.selectedEdge] || null;
 }
 
-// 边命中：点到线段的屏幕距离足够近即算选中，阈值按屏幕像素固定
-function edgeAt(clientX, clientY) {
-  const floorData = currentFloorData();
-  if (!floorData) return null;
-  const pos = floorPositions(floorData);
-  const { scale, tx, ty } = state.view;
-  const rect = el.canvas.getBoundingClientRect();
-  const px = clientX - rect.left;
-  const py = clientY - rect.top;
-
-  let bestIdx = -1;
-  let bestDist = Infinity;
-  for (let i = 0; i < floorData.edges.length; i += 1) {
-    const e = floorData.edges[i];
-    const a = pos.get(e.node1);
-    const b = pos.get(e.node2);
-    if (!a || !b) continue;
-    const ax = tx + a[0] * scale;
-    const ay = ty + a[1] * scale;
-    const bx = tx + b[0] * scale;
-    const by = ty + b[1] * scale;
-    const d = distToSegment(px, py, ax, ay, bx, by);
-    if (d < bestDist) {
-      bestDist = d;
-      bestIdx = i;
-    }
-  }
-  return bestDist <= 5 ? bestIdx : -1;
+function floorPositions(floorData) {
+  if (!floorData) return new Map();
+  const pos = new Map();
+  for (const node of floorData.nodes) pos.set(node.id, [node.x, node.y]);
+  return pos;
 }
 
-function distToSegment(px, py, ax, ay, bx, by) {
-  const dx = bx - ax;
-  const dy = by - ay;
-  const lenSq = dx * dx + dy * dy;
-  if (lenSq === 0) return Math.hypot(px - ax, py - ay);
-  let t = ((px - ax) * dx + (py - ay) * dy) / lenSq;
-  t = Math.max(0, Math.min(1, t));
-  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
-}
+// ---------- 命中测试 ----------
 
-// 命中测试：取屏幕距离最近的节点，阈值按屏幕像素算，缩小时也能点中
 function nodeAt(clientX, clientY) {
   const floorData = currentFloorData();
   if (!floorData) return null;
@@ -186,82 +144,60 @@ function nodeAt(clientX, clientY) {
       best = node;
     }
   }
-  const hitRadius = Math.max(6, (best ? nodeStyle(best).radius : 3) + 4);
+  const hitRadius = Math.max(7, (best ? nodeStyle(best).radius : 3) + 5);
   return best && bestDist <= hitRadius ? best : null;
 }
 
-// 当前楼层的图数据；跨层竖向连接单独在 vertical_connections 里
-function currentFloorData() {
-  if (!state.map) return null;
-  return state.map.floors.find((f) => f.floor === state.currentFloor) || null;
+function distToSegment(px, py, ax, ay, bx, by) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq === 0) return Math.hypot(px - ax, py - ay);
+  let t = ((px - ax) * dx + (py - ay) * dy) / lenSq;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
 
-const ctx = el.canvas.getContext('2d');
-
-function floorSize(floor) {
-  return state.floors.find((f) => f.floor === floor) || null;
-}
-
-function renderFloorTabs() {
-  el.floorTabs.innerHTML = '';
-  for (const f of state.floors) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'floor-tab' + (f.floor === state.currentFloor ? ' on' : '');
-    btn.textContent = f.floor + 'F';
-    btn.title = `${f.width} × ${f.height}`;
-    btn.addEventListener('click', () => switchFloor(f.floor));
-    el.floorTabs.appendChild(btn);
-  }
-}
-
-function renderStats() {
-  const size = floorSize(state.currentFloor);
-  const dim = size ? `${size.width}×${size.height}` : '—';
-  const mark = state.dirty ? ' · 有未保存改动' : '';
-  const link = state.linkFrom ? ` · 连边起点 ${state.linkFrom}（Shift 点第二个节点）` : '';
-  el.stats.textContent = `节点 ${state.stats.nodes} · 边 ${state.stats.edges} · 本层 ${dim}${mark}${link}`;
-}
-
-function markDirty() {
-  state.dirty = true;
-  renderStats();
-  renderIssues();
-}
-
-// 数据体检：只提示不拦截，结构性错误在保存时由服务端拒绝
-function renderIssues() {
-  const res = window.MapValidate.validateMap(state.map);
-  const items = [
-    ...res.errors.map((text) => ({ level: 'error', text })),
-    ...res.warnings.map((text) => ({ level: 'warn', text }))
-  ];
-
-  el.issueCount.textContent = String(items.length);
-  el.issueList.innerHTML = '';
-  for (const it of items) {
-    const li = document.createElement('li');
-    li.className = 'issue ' + it.level;
-    li.textContent = it.text;
-    el.issueList.appendChild(li);
-  }
-  el.issueHint.textContent = items.length
-    ? `错误 ${res.errors.length} 条（会阻止保存）· 提示 ${res.warnings.length} 条`
-    : '未发现问题';
-}
-
-
-// 画布按自身显示尺寸与设备像素比重设分辨率，避免高分屏发虚
-function resizeCanvas() {
+function edgeAt(clientX, clientY) {
+  const floorData = currentFloorData();
+  if (!floorData) return -1;
+  const pos = floorPositions(floorData);
+  const { scale, tx, ty } = state.view;
   const rect = el.canvas.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
-  el.canvas.width = Math.max(1, Math.round(rect.width * dpr));
-  el.canvas.height = Math.max(1, Math.round(rect.height * dpr));
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  draw();
+  const px = clientX - rect.left;
+  const py = clientY - rect.top;
+
+  let bestIdx = -1;
+  let bestDist = Infinity;
+  for (let i = 0; i < floorData.edges.length; i += 1) {
+    const e = floorData.edges[i];
+    const a = pos.get(e.node1);
+    const b = pos.get(e.node2);
+    if (!a || !b) continue;
+    const d = distToSegment(
+      px, py,
+      tx + a[0] * scale, ty + a[1] * scale,
+      tx + b[0] * scale, ty + b[1] * scale
+    );
+    if (d < bestDist) {
+      bestDist = d;
+      bestIdx = i;
+    }
+  }
+  return bestDist <= 5 ? bestIdx : -1;
 }
 
-// 让整层图刚好放进画布并居中
+// ---------- 视图 ----------
+
+function toWorld(clientX, clientY) {
+  const rect = el.canvas.getBoundingClientRect();
+  const { scale, tx, ty } = state.view;
+  return {
+    x: (clientX - rect.left - tx) / scale,
+    y: (clientY - rect.top - ty) / scale
+  };
+}
+
 function fitView() {
   const size = floorSize(state.currentFloor);
   if (!size) return;
@@ -276,111 +212,6 @@ function fitView() {
   state.view.ty = (rect.height - size.height * state.view.scale) / 2;
 }
 
-// 画布交互：滚轮缩放以光标为锚，按住拖拽平移，双击复位
-function bindCanvasEvents() {
-  el.canvas.addEventListener(
-    'wheel',
-    (e) => {
-      e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
-      zoomAt(e.clientX, e.clientY, factor);
-    },
-    { passive: false }
-  );
-
-  let mode = null; // 'pan' | 'node'
-  let lastX = 0;
-  let lastY = 0;
-  let downX = 0;
-  let downY = 0;
-  let dragNode = null;
-  let dragStart = null; // {x,y} 拖动开始时节点的图纸坐标
-
-  el.canvas.addEventListener('mousedown', (e) => {
-    if (e.button !== 0) return;
-    downX = e.clientX;
-    downY = e.clientY;
-    lastX = e.clientX;
-    lastY = e.clientY;
-
-    const hit = nodeAt(e.clientX, e.clientY);
-    if (hit && e.shiftKey) {
-      // Shift 连边：不进入拖动模式，否则会误改坐标
-      startOrFinishLink(hit);
-      return;
-    }
-    if (hit) {
-      selectNode(hit);
-      mode = 'node';
-      dragNode = hit;
-      dragStart = { x: hit.x, y: hit.y, cx: e.clientX, cy: e.clientY };
-      el.canvas.style.cursor = 'move';
-    } else {
-      mode = 'pan';
-      el.canvas.style.cursor = 'grabbing';
-    }
-  });
-
-  window.addEventListener('mousemove', (e) => {
-    if (!mode) return;
-    if (mode === 'pan') {
-      state.view.tx += e.clientX - lastX;
-      state.view.ty += e.clientY - lastY;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      draw();
-      return;
-    }
-    // 节点拖动：按图纸坐标位移，取整后写回节点
-    const dx = (e.clientX - dragStart.cx) / state.view.scale;
-    const dy = (e.clientY - dragStart.cy) / state.view.scale;
-    dragNode.x = Math.round(dragStart.x + dx);
-    dragNode.y = Math.round(dragStart.y + dy);
-    markDirty();
-    renderInspector();
-    draw();
-  });
-
-  window.addEventListener('mouseup', (e) => {
-    if (!mode) return;
-    const wasMode = mode;
-    const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
-    mode = null;
-    dragNode = null;
-    dragStart = null;
-    el.canvas.style.cursor = '';
-
-    // 没拖动就是一次点击：点空白则清空选中
-    if (wasMode === 'pan' && moved <= 3) {
-      selectAt(e.clientX, e.clientY);
-    }
-  });
-
-  el.canvas.addEventListener('dblclick', () => {
-    fitView();
-    draw();
-  });
-
-  // 记录光标位置，N 键据此决定新节点落在哪
-  el.canvas.addEventListener('mousemove', (e) => {
-    state.cursor = { x: e.clientX, y: e.clientY };
-  });
-  el.canvas.addEventListener('mouseleave', () => {
-    state.cursor = null;
-  });
-}
-
-// 屏幕坐标（CSS 像素，相对 canvas 左上角）→ 图纸坐标
-function toWorld(clientX, clientY) {
-  const rect = el.canvas.getBoundingClientRect();
-  const { scale, tx, ty } = state.view;
-  return {
-    x: (clientX - rect.left - tx) / scale,
-    y: (clientY - rect.top - ty) / scale
-  };
-}
-
-// 以某个屏幕点为锚缩放，保证锚点下的图纸位置不动
 function zoomAt(clientX, clientY, factor) {
   const rect = el.canvas.getBoundingClientRect();
   const sx = clientX - rect.left;
@@ -391,6 +222,15 @@ function zoomAt(clientX, clientY, factor) {
   state.view.scale = next;
   state.view.tx = sx - before.x * next;
   state.view.ty = sy - before.y * next;
+  draw();
+}
+
+function resizeCanvas() {
+  const rect = el.canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  el.canvas.width = Math.max(1, Math.round(rect.width * dpr));
+  el.canvas.height = Math.max(1, Math.round(rect.height * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   draw();
 }
 
@@ -405,7 +245,7 @@ function loadFloorImage(floor) {
   }
   const img = new Image();
   img.onload = () => {
-    if (state.currentFloor !== floor) return; // 期间又切层了，丢弃
+    if (state.currentFloor !== floor) return;
     state.image = img;
     state.imageLoading = false;
     draw();
@@ -418,6 +258,8 @@ function loadFloorImage(floor) {
   img.src = size.image;
 }
 
+// ---------- 绘制 ----------
+
 function draw() {
   const rect = el.canvas.getBoundingClientRect();
   ctx.clearRect(0, 0, rect.width, rect.height);
@@ -429,7 +271,6 @@ function draw() {
   const w = size.width * scale;
   const h = size.height * scale;
 
-  // 图纸底背景，图片没到位时也能看清边界
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(tx, ty, w, h);
 
@@ -451,15 +292,6 @@ function draw() {
   drawNodes();
 }
 
-// 本层边的端点坐标表：id → [x, y]，避免每条边都遍历一遍节点
-function floorPositions(floorData) {
-  if (!floorData) return new Map();
-  const pos = new Map();
-  for (const node of floorData.nodes) pos.set(node.id, [node.x, node.y]);
-  return pos;
-}
-
-// 边：本层水平边按坐标画直线，两端缺点的悬空边跳过并计数
 function drawEdges() {
   if (!el.showEdges.checked) return;
   const floorData = currentFloorData();
@@ -470,8 +302,6 @@ function drawEdges() {
   const showWeights = el.showWeights.checked;
   let dangling = 0;
 
-  ctx.lineWidth = 1.2;
-  ctx.strokeStyle = 'rgba(47, 111, 237, 0.55)';
   for (let i = 0; i < floorData.edges.length; i += 1) {
     const edge = floorData.edges[i];
     const a = pos.get(edge.node1);
@@ -506,13 +336,12 @@ function drawEdges() {
     ctx.fillStyle = '#d9483b';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText(`本层有 ${dangling} 条边端点缺失`, tx + 8, ty + 8);
+    ctx.fillText(`本层有 ${dangling} 条线的端点找不到`, tx + 8, ty + 8);
   }
 }
 
-// 竖向连接：只画与本层相关的那些，用虚线短桩标出通往哪一层
 function drawVerticalLinks(pos) {
-  const links = (state.map && state.map.vertical_connections) || [];
+  const links = verticalLinks();
   if (links.length === 0) return;
 
   const floorData = currentFloorData();
@@ -537,7 +366,6 @@ function drawVerticalLinks(pos) {
     const y = ty + p[1] * scale;
     const len = 22;
 
-    // 竖向桩：从这里向上/向下延伸一小段虚线，末端写目标楼层
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.lineTo(x, y - len);
@@ -548,13 +376,12 @@ function drawVerticalLinks(pos) {
     ctx.fillStyle = '#8b5cf6';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
-    const label = otherFloor ? `${otherFloor}F` : other.slice(-2);
+    const label = otherFloor ? `去 ${otherFloor} 楼` : other.slice(-2);
     ctx.fillText(showWeights ? `${label} (${link.weight})` : label, x, y - len - 1);
   }
   ctx.restore();
 }
 
-// 节点：圆心在图纸坐标，半径按屏幕像素固定，缩放时不会变得不可见
 function drawNodes() {
   if (!el.showNodes.checked) return;
   const floorData = currentFloorData();
@@ -566,13 +393,13 @@ function drawNodes() {
     const x = tx + node.x * scale;
     const y = ty + node.y * scale;
     const isSel = state.selection && state.selection.kind === 'node' && state.selection.id === node.id;
-    const isLinkFrom = state.linkFrom === node.id;
+    const isFrom = state.linkFrom === node.id;
     ctx.beginPath();
-    ctx.arc(x, y, isSel || isLinkFrom ? style.radius + 3 : style.radius, 0, Math.PI * 2);
+    ctx.arc(x, y, isSel || isFrom ? style.radius + 3 : style.radius, 0, Math.PI * 2);
     ctx.fillStyle = style.fill;
     ctx.fill();
-    ctx.lineWidth = isSel || isLinkFrom ? 2 : 1;
-    ctx.strokeStyle = isSel ? '#111827' : isLinkFrom ? '#f59e0b' : style.stroke;
+    ctx.lineWidth = isSel || isFrom ? 2 : 1;
+    ctx.strokeStyle = isSel ? '#111827' : isFrom ? '#f59e0b' : style.stroke;
     ctx.stroke();
   }
 
@@ -590,221 +417,72 @@ function drawNodes() {
   }
 }
 
-// 右侧属性面板：节点可改类型/删除，边可改权重/删除
-function renderInspector() {
-  const node = selectedNode();
-  el.inspectorFields.innerHTML = '';
-  if (!node) {
-    const edge = selectedEdge();
-    if (!edge) {
-      el.inspectorEmpty.style.display = '';
-      return;
-    }
-    el.inspectorEmpty.style.display = 'none';
-    renderEdgeInspector(edge);
-    return;
+// ---------- 工具栏 ----------
+
+function setMode(mode) {
+  state.mode = mode;
+  state.linkFrom = null;
+  for (const btn of el.tools) {
+    btn.classList.toggle('on', btn.dataset.mode === mode);
   }
-  el.inspectorEmpty.style.display = 'none';
-
-  const floorData = currentFloorData();
-  const deg = floorData.edges.filter((e) => e.node1 === node.id || e.node2 === node.id).length;
-  const verticalDeg = ((state.map && state.map.vertical_connections) || []).filter(
-    (v) => v.from === node.id || v.to === node.id
-  ).length;
-
-  const rows = [
-    ['编号', node.id],
-    ['坐标', `x ${node.x} · y ${node.y}`],
-    ['本层连边', String(deg)],
-    ['跨层连接', String(verticalDeg)],
-    ['楼层', String(state.currentFloor)]
-  ];
-  for (const [k, v] of rows) {
-    const dt = document.createElement('dt');
-    dt.textContent = k;
-    const dd = document.createElement('dd');
-    dd.textContent = v;
-    el.inspectorFields.appendChild(dt);
-    el.inspectorFields.appendChild(dd);
-  }
-
-  // 类型：只提供与引擎语义对应的四种，避免写出引擎不认识的值
-  const typeDt = document.createElement('dt');
-  typeDt.textContent = '类型';
-  const typeDd = document.createElement('dd');
-  const typeSel = document.createElement('select');
-  typeSel.className = 'field-input';
-  for (const t of NODE_TYPES) {
-    const opt = document.createElement('option');
-    opt.value = t;
-    opt.textContent = t;
-    if ((node.type || 'unknown') === t) opt.selected = true;
-    typeSel.appendChild(opt);
-  }
-  typeSel.addEventListener('change', () => {
-    node.type = typeSel.value;
-    markDirty();
-    draw();
-  });
-  typeDd.appendChild(typeSel);
-  el.inspectorFields.appendChild(typeDt);
-  el.inspectorFields.appendChild(typeDd);
-
-  // 删除
-  const delDt = document.createElement('dt');
-  delDt.textContent = '操作';
-  const delDd = document.createElement('dd');
-  const delBtn = document.createElement('button');
-  delBtn.type = 'button';
-  delBtn.className = 'btn danger';
-  delBtn.textContent = '删除节点';
-  delBtn.disabled = node.type === 'entrance';
-  delBtn.title = node.type === 'entrance' ? '入口是页面写死的起点，不能直接删' : '';
-  delBtn.addEventListener('click', () => deleteNode(node));
-  delDd.appendChild(delBtn);
-  el.inspectorFields.appendChild(delDt);
-  el.inspectorFields.appendChild(delDd);
-}
-
-// 边属性：可改权重、可删除；权重影响 A* 的路径选择，改完建议重跑路线预览
-function renderEdgeInspector(edge) {
-  const floorData = currentFloorData();
-  const pos = floorPositions(floorData);
-  const a = pos.get(edge.node1);
-  const b = pos.get(edge.node2);
-  const geometric =
-    a && b ? Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) * 100) / 100 : null;
-
-  const rows = [
-    ['两端', `${edge.node1} — ${edge.node2}`],
-    ['几何距离', geometric === null ? '端点缺失' : String(geometric)],
-    ['楼层', String(state.currentFloor)]
-  ];
-  for (const [k, v] of rows) {
-    const dt = document.createElement('dt');
-    dt.textContent = k;
-    const dd = document.createElement('dd');
-    dd.textContent = v;
-    el.inspectorFields.appendChild(dt);
-    el.inspectorFields.appendChild(dd);
-  }
-
-  const wt = document.createElement('dt');
-  wt.textContent = '权重';
-  const wd = document.createElement('dd');
-  const input = document.createElement('input');
-  input.type = 'number';
-  input.className = 'field-input';
-  input.step = '0.01';
-  input.min = '0';
-  input.value = String(edge.weight);
-  input.addEventListener('change', () => {
-    const v = Number(input.value);
-    if (!Number.isFinite(v) || v <= 0) {
-      window.alert('权重必须是正数');
-      input.value = String(edge.weight);
-      return;
-    }
-    edge.weight = Math.round(v * 100) / 100;
-    markDirty();
-    renderInspector(); // 重绘以刷新"权重与几何距离不同"的提示
-    draw();
-  });
-  wd.appendChild(input);
-  el.inspectorFields.appendChild(wt);
-  el.inspectorFields.appendChild(wd);
-
-  if (geometric !== null && Math.abs(edge.weight - geometric) > 0.01) {
-    const hint = document.createElement('dd');
-    hint.className = 'hint';
-    hint.textContent = '权重与几何距离不同（可能是刻意调整或数据遗留）';
-    el.inspectorFields.appendChild(hint);
-  }
-
-  const dt = document.createElement('dt');
-  dt.textContent = '操作';
-  const dd = document.createElement('dd');
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'btn danger';
-  btn.textContent = '删除这条边';
-  btn.addEventListener('click', () => deleteEdge(edge));
-  dd.appendChild(btn);
-  el.inspectorFields.appendChild(dt);
-  el.inspectorFields.appendChild(dd);
-}
-
-function deleteEdge(edge) {
-  const floorData = currentFloorData();
-  if (!floorData) return;
-  if (!window.confirm(`确定删除边 ${edge.node1} — ${edge.node2}？`)) return;
-  const idx = floorData.edges.indexOf(edge);
-  if (idx >= 0) floorData.edges.splice(idx, 1);
-  state.stats.edges -= 1;
-  state.selectedEdge = null;
-  markDirty();
+  el.canvasWrap.classList.remove('mode-add', 'mode-link');
+  if (mode === 'add') el.canvasWrap.classList.add('mode-add');
+  if (mode === 'link') el.canvasWrap.classList.add('mode-link');
+  el.toolTip.textContent = MODE_TIP[mode] || '';
   renderStats();
-  renderInspector();
   draw();
 }
 
-// 删除节点：连同本层边与跨层连接一起清掉，避免留下悬空边
-function deleteNode(node) {
+// ---------- 编辑操作 ----------
+
+function markDirty() {
+  state.dirty = true;
+  renderStats();
+  renderIssues();
+}
+
+function suggestNodeId(floor) {
+  const ids = allNodeIds();
+  const prefix = `${floor}N`;
+  let max = 0;
+  for (const id of ids) {
+    if (!id.startsWith(prefix)) continue;
+    const num = Number(id.slice(prefix.length));
+    if (Number.isFinite(num) && num > max) max = num;
+  }
+  let next = max + 1;
+  while (ids.has(prefix + next)) next += 1;
+  return prefix + next;
+}
+
+function createNodeAt(worldX, worldY) {
   const floorData = currentFloorData();
-  if (!floorData) return;
-  const relatedEdges = floorData.edges.filter((e) => e.node1 === node.id || e.node2 === node.id);
-  const relatedVertical = ((state.map && state.map.vertical_connections) || []).filter(
-    (v) => v.from === node.id || v.to === node.id
+  if (!floorData) return null;
+
+  const input = window.prompt(
+    `给这个点起个名字（${state.currentFloor} 楼的走廊一般叫 ${suggestNodeId(state.currentFloor)} 这样）`,
+    suggestNodeId(state.currentFloor)
   );
-
-  const parts = [`节点 ${node.id}`];
-  if (relatedEdges.length) parts.push(`本层 ${relatedEdges.length} 条边`);
-  if (relatedVertical.length) parts.push(`跨层 ${relatedVertical.length} 条连接`);
-  if (!window.confirm(`确定删除${parts.join('、')}？`)) return;
-
-  floorData.nodes = floorData.nodes.filter((n) => n.id !== node.id);
-  floorData.edges = floorData.edges.filter((e) => e.node1 !== node.id && e.node2 !== node.id);
-  if (state.map.vertical_connections) {
-    state.map.vertical_connections = state.map.vertical_connections.filter(
-      (v) => v.from !== node.id && v.to !== node.id
-    );
+  if (input === null) return null;
+  const id = input.trim();
+  if (!id) {
+    window.alert('名字不能空着');
+    return null;
   }
-  state.stats.nodes -= 1;
-  state.stats.edges -= relatedEdges.length + relatedVertical.length;
-  state.selection = null;
+  if (allNodeIds().has(id)) {
+    window.alert(`已经有叫「${id}」的点了，换个名字`);
+    return null;
+  }
+
+  const node = { id, x: Math.round(worldX), y: Math.round(worldY), type: 'corridor' };
+  floorData.nodes.push(node);
+  state.stats.nodes += 1;
   markDirty();
-  renderStats();
-  renderInspector();
-  draw();
+  setMode('select');
+  selectNode(node);
+  return node;
 }
 
-function selectNode(node) {
-  state.selection = node ? { kind: 'node', id: node.id } : null;
-  if (node) state.selectedEdge = null;
-  renderInspector();
-  draw();
-}
-
-// 选中边：清掉节点选中，两者互斥，属性面板只展示一个对象
-function selectEdge(index) {
-  state.selectedEdge = index;
-  if (index !== null) state.selection = null;
-  renderInspector();
-  draw();
-}
-
-// 点击优先级：节点 > 边 > 空白
-function selectAt(clientX, clientY) {
-  const node = nodeAt(clientX, clientY);
-  if (node) {
-    selectNode(node);
-    return;
-  }
-  const idx = edgeAt(clientX, clientY);
-  selectEdge(idx >= 0 ? idx : null);
-}
-
-// 欧氏距离取两位小数，与地图 JSON 里既有权重的精度一致
 function edgeWeightOf(a, b) {
   return Math.round(Math.hypot(a.x - b.x, a.y - b.y) * 100) / 100;
 }
@@ -815,8 +493,7 @@ function findEdge(floorData, id1, id2) {
   );
 }
 
-// Shift 连边：第一次记录起点，第二次落边；同一个点再点一次则取消
-function startOrFinishLink(node) {
+function linkStep(node) {
   const floorData = currentFloorData();
   if (!floorData) return;
 
@@ -834,44 +511,249 @@ function startOrFinishLink(node) {
     draw();
     return;
   }
-  if (findEdge(floorData, fromId, node.id)) {
-    window.alert(`${fromId} 与 ${node.id} 之间已有边`);
-    draw();
-    return;
-  }
-
   const a = floorData.nodes.find((n) => n.id === fromId);
-  const b = node;
-  if (!a || !b) {
+  if (!a) {
+    draw();
+    return;
+  }
+  if (findEdge(floorData, fromId, node.id)) {
+    window.alert(`「${fromId}」和「${node.id}」已经连着了`);
     draw();
     return;
   }
 
-  const weight = edgeWeightOf(a, b);
+  const weight = edgeWeightOf(a, node);
   floorData.edges.push({ node1: fromId, node2: node.id, weight });
   state.stats.edges += 1;
   markDirty();
-  renderStats();
   renderInspector();
   draw();
 }
 
-// 切换楼层：清空选中与连边起点，重新适配视图并载入底图
-function switchFloor(floor) {
-  if (floor === state.currentFloor) return;
-  state.currentFloor = floor;
+function deleteEdge(edge) {
+  const floorData = currentFloorData();
+  if (!floorData) return;
+  if (!window.confirm(`删掉「${edge.node1}」到「${edge.node2}」这条线？`)) return;
+  const idx = floorData.edges.indexOf(edge);
+  if (idx >= 0) floorData.edges.splice(idx, 1);
+  state.stats.edges -= 1;
+  state.selectedEdge = null;
+  markDirty();
+  renderInspector();
+  draw();
+}
+
+function deleteNode(node) {
+  const floorData = currentFloorData();
+  if (!floorData) return;
+  const relatedEdges = floorData.edges.filter((e) => e.node1 === node.id || e.node2 === node.id);
+  const relatedVertical = verticalLinks().filter((v) => v.from === node.id || v.to === node.id);
+
+  const parts = [`点「${node.id}」`];
+  if (relatedEdges.length) parts.push(`连着它的 ${relatedEdges.length} 条线`);
+  if (relatedVertical.length) parts.push(`${relatedVertical.length} 条电梯连接`);
+  if (!window.confirm(`删掉${parts.join('，还有')}？`)) return;
+
+  floorData.nodes = floorData.nodes.filter((n) => n.id !== node.id);
+  floorData.edges = floorData.edges.filter((e) => e.node1 !== node.id && e.node2 !== node.id);
+  if (state.map.vertical_connections) {
+    state.map.vertical_connections = state.map.vertical_connections.filter(
+      (v) => v.from !== node.id && v.to !== node.id
+    );
+  }
+  state.stats.nodes -= 1;
+  state.stats.edges -= relatedEdges.length + relatedVertical.length;
   state.selection = null;
-  state.linkFrom = null;
+  markDirty();
+  renderVerticalPanel();
   renderInspector();
-  renderFloorTabs();
-  renderStats();
-  resizeCanvas();
-  fitView();
-  loadFloorImage(floor);
   draw();
 }
 
-// 跨层连接面板：两端只能选电梯节点，与既有数据的构成保持一致
+// ---------- 选中 ----------
+
+function selectNode(node) {
+  state.selection = node ? { kind: 'node', id: node.id } : null;
+  if (node) state.selectedEdge = null;
+  renderInspector();
+  draw();
+}
+
+function selectEdge(index) {
+  state.selectedEdge = index;
+  // index 为 null 表示点到了空白处：点和线一起清空
+  state.selection = null;
+  renderInspector();
+  draw();
+}
+
+function selectAt(clientX, clientY) {
+  const node = nodeAt(clientX, clientY);
+  if (node) {
+    selectNode(node);
+    return;
+  }
+  const idx = edgeAt(clientX, clientY);
+  selectEdge(idx >= 0 ? idx : null);
+}
+
+// ---------- 画布事件 ----------
+
+function bindCanvasEvents() {
+  el.canvas.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 1 / 1.12);
+    },
+    { passive: false }
+  );
+
+  let mode = null; // 'pan' | 'node'
+  let lastX = 0;
+  let lastY = 0;
+  let downX = 0;
+  let downY = 0;
+  let dragNode = null;
+  let dragStart = null;
+
+  el.canvas.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    downX = e.clientX;
+    downY = e.clientY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+
+    const hit = nodeAt(e.clientX, e.clientY);
+
+    // 加点模式：点哪加哪，不进入拖动
+    if (state.mode === 'add') {
+      if (hit) {
+        window.alert('这里已经有点了。想加新的，往旁边空一点的地方点。');
+        return;
+      }
+      const p = toWorld(e.clientX, e.clientY);
+      createNodeAt(p.x, p.y);
+      return;
+    }
+
+    // 连线模式：两次点击各取一个端点
+    if (state.mode === 'link') {
+      if (!hit) {
+        window.alert('请点在圆点上。要连的是两个已有的点。');
+        return;
+      }
+      linkStep(hit);
+      return;
+    }
+
+    // 选择模式：按住的若是点就拖动，否则平移画布
+    if (hit) {
+      selectNode(hit);
+      mode = 'node';
+      dragNode = hit;
+      dragStart = { x: hit.x, y: hit.y, cx: e.clientX, cy: e.clientY };
+      el.canvas.style.cursor = 'move';
+    } else {
+      mode = 'pan';
+      el.canvas.style.cursor = 'grabbing';
+    }
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!mode) return;
+    if (mode === 'pan') {
+      state.view.tx += e.clientX - lastX;
+      state.view.ty += e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      draw();
+      return;
+    }
+    const dx = (e.clientX - dragStart.cx) / state.view.scale;
+    const dy = (e.clientY - dragStart.cy) / state.view.scale;
+    dragNode.x = Math.round(dragStart.x + dx);
+    dragNode.y = Math.round(dragStart.y + dy);
+    markDirty();
+    renderInspector();
+    draw();
+  });
+
+  window.addEventListener('mouseup', (e) => {
+    if (!mode) return;
+    const wasPan = mode === 'pan';
+    const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+    mode = null;
+    dragNode = null;
+    dragStart = null;
+    el.canvas.style.cursor = '';
+
+    if (wasPan && moved <= 3) selectAt(e.clientX, e.clientY);
+  });
+
+  el.canvas.addEventListener('dblclick', () => {
+    fitView();
+    draw();
+  });
+
+  el.canvas.addEventListener('mousemove', (e) => {
+    state.cursor = { x: e.clientX, y: e.clientY };
+  });
+  el.canvas.addEventListener('mouseleave', () => {
+    state.cursor = null;
+  });
+}
+
+// ---------- 左栏 ----------
+
+function renderFloorTabs() {
+  el.floorTabs.innerHTML = '';
+  for (const f of state.floors) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'floor-tab' + (f.floor === state.currentFloor ? ' on' : '');
+    btn.textContent = f.floor + 'F';
+    btn.title = `${f.width} × ${f.height} 像素`;
+    btn.addEventListener('click', () => switchFloor(f.floor));
+    el.floorTabs.appendChild(btn);
+  }
+}
+
+function renderStats() {
+  const size = floorSize(state.currentFloor);
+  const dim = size ? `${size.width}×${size.height}` : '—';
+  const mark = state.dirty ? ' · 有改动未保存' : '';
+  const link = state.linkFrom ? ` · 已选起点「${state.linkFrom}」，再点第二个点` : '';
+  el.stats.textContent = `${state.stats.nodes} 个点 · ${state.stats.edges} 条线 · 本层 ${dim}${mark}${link}`;
+}
+
+function renderIssues() {
+  const res = window.MapValidate.validateMap(state.map);
+  const items = [
+    ...res.errors.map((text) => ({ level: 'error', text })),
+    ...res.warnings.map((text) => ({ level: 'warn', text }))
+  ];
+
+  el.issueCount.textContent = String(items.length);
+  el.issueList.innerHTML = '';
+  for (const it of items) {
+    const li = document.createElement('li');
+    li.className = 'issue ' + it.level;
+    li.textContent = it.text;
+    el.issueList.appendChild(li);
+  }
+
+  if (!items.length) {
+    el.issueHint.textContent = '没有发现问题。';
+  } else if (res.errors.length) {
+    el.issueHint.textContent = `${res.errors.length} 个问题会让保存失败（红色），${res.warnings.length} 个只是提醒（黄色）。`;
+  } else {
+    el.issueHint.textContent = `${res.warnings.length} 个提醒，不影响保存。`;
+  }
+}
+
+// ---------- 电梯连接面板 ----------
+
 function elevatorNodes() {
   const out = [];
   if (!state.map) return out;
@@ -888,14 +770,14 @@ function fillSelect(sel, items, selectedId) {
   for (const it of items) {
     const opt = document.createElement('option');
     opt.value = it.id;
-    opt.textContent = `F${it.floor} · ${it.id}`;
+    opt.textContent = `${it.floor} 楼 · ${it.id}`;
     if (it.id === selectedId) opt.selected = true;
     sel.appendChild(opt);
   }
 }
 
 function renderVerticalPanel() {
-  const links = (state.map && state.map.vertical_connections) || [];
+  const links = verticalLinks();
   const elevators = elevatorNodes();
 
   fillSelect(el.verticalFrom, elevators, el.verticalFrom.value);
@@ -908,14 +790,14 @@ function renderVerticalPanel() {
     const li = document.createElement('li');
     li.className = 'vitem';
     const span = document.createElement('span');
-    span.textContent = `${link.from} → ${link.to}（${link.weight}）`;
+    span.textContent = `${link.from} → ${link.to}`;
     li.appendChild(span);
 
     const del = document.createElement('button');
     del.type = 'button';
     del.className = 'vdel';
     del.textContent = '×';
-    del.title = '删除这条跨层连接';
+    del.title = '删掉这条电梯连接';
     del.addEventListener('click', () => deleteVertical(i));
     li.appendChild(del);
 
@@ -924,59 +806,190 @@ function renderVerticalPanel() {
 }
 
 function addVertical() {
-  const links = (state.map && state.map.vertical_connections) || [];
+  const links = verticalLinks();
   const from = el.verticalFrom.value;
   const to = el.verticalTo.value;
   const weight = Number(el.verticalWeight.value);
 
   if (!from || !to) {
-    window.alert('两端都要选电梯节点');
+    window.alert('两端的电梯都要选');
     return;
   }
   if (from === to) {
-    window.alert('两端不能是同一个节点');
+    window.alert('两端不能是同一个点');
     return;
   }
   if (!Number.isFinite(weight) || weight <= 0) {
-    window.alert('权重必须是正数');
+    window.alert('代价要填正数');
     return;
   }
   const dup = links.find(
     (v) => (v.from === from && v.to === to) || (v.from === to && v.to === from)
   );
   if (dup) {
-    window.alert('这两个节点之间已有跨层连接');
+    window.alert('这两个电梯之间已经连着了');
     return;
   }
 
   links.push({ from, to, weight: Math.round(weight * 100) / 100 });
   state.stats.edges += 1;
   markDirty();
-  renderStats();
   renderVerticalPanel();
   draw();
 }
 
 function deleteVertical(index) {
-  const links = (state.map && state.map.vertical_connections) || [];
+  const links = verticalLinks();
   const link = links[index];
   if (!link) return;
-  if (!window.confirm(`确定删除跨层连接 ${link.from} → ${link.to}？`)) return;
+  if (!window.confirm(`删掉 ${link.from} → ${link.to} 这条电梯连接？`)) return;
   links.splice(index, 1);
   state.stats.edges -= 1;
   markDirty();
-  renderStats();
   renderVerticalPanel();
   draw();
 }
 
-// 保存：确认 → 提交 → 备份信息回显；失败时保留 dirty 状态以便重试
-async function saveNow() {
-  if (!state.dirty) {
-    window.alert('没有需要保存的改动');
+// ---------- 右栏属性 ----------
+
+// 一行「标签 —— 值」
+function row(parent, label, valueNode) {
+  const div = document.createElement('div');
+  div.className = 'row';
+  const l = document.createElement('span');
+  l.className = 'row-label';
+  l.textContent = label;
+  const v = document.createElement('span');
+  v.className = 'row-value';
+  if (typeof valueNode === 'string') v.textContent = valueNode;
+  else v.appendChild(valueNode);
+  div.appendChild(l);
+  div.appendChild(v);
+  parent.appendChild(div);
+  return v;
+}
+
+function renderInspector() {
+  el.inspectorBody.innerHTML = '';
+  const node = selectedNode();
+  const edge = node ? null : selectedEdge();
+
+  if (!node && !edge) {
+    el.inspectorEmpty.style.display = '';
     return;
   }
-  if (!window.confirm('确定写回 backend/building_E_simplified_map.json？写前会自动备份。')) return;
+  el.inspectorEmpty.style.display = 'none';
+
+  if (node) renderNodeInspector(node);
+  else renderEdgeInspector(edge);
+}
+
+function renderNodeInspector(node) {
+  const floorData = currentFloorData();
+  const deg = floorData.edges.filter((e) => e.node1 === node.id || e.node2 === node.id).length;
+  const vdeg = verticalLinks().filter((v) => v.from === node.id || v.to === node.id).length;
+
+  row(el.inspectorBody, '名字', node.id);
+  row(el.inspectorBody, '在第几层', `${state.currentFloor} 楼`);
+  row(el.inspectorBody, '位置', `x ${node.x} · y ${node.y}`);
+  row(el.inspectorBody, '连着几条线', String(deg));
+  if (vdeg) row(el.inspectorBody, '电梯连接', `${vdeg} 条`);
+
+  // 类型用彩色药丸按钮代替下拉：一眼知道有哪些、当前是哪个
+  const pills = document.createElement('div');
+  pills.className = 'type-pills';
+  for (const t of NODE_TYPES) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'type-pill' + ((node.type || 'unknown') === t ? ' on' : '');
+    b.dataset.type = t;
+    b.textContent = typeLabel(t);
+    b.addEventListener('click', () => {
+      node.type = t;
+      markDirty();
+      renderInspector();
+      draw();
+    });
+    pills.appendChild(b);
+  }
+  row(el.inspectorBody, '这是个什么点', pills);
+
+  if (node.type === 'entrance') {
+    const note = document.createElement('div');
+    note.className = 'note';
+    note.textContent =
+      '入口是小程序里的出发选项，删掉它路线页面会出错，所以这里不给删。';
+    el.inspectorBody.appendChild(note);
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+  const del = document.createElement('button');
+  del.type = 'button';
+  del.className = 'btn danger';
+  del.textContent = '删掉这个点';
+  del.disabled = node.type === 'entrance';
+  del.addEventListener('click', () => deleteNode(node));
+  actions.appendChild(del);
+  el.inspectorBody.appendChild(actions);
+}
+
+function renderEdgeInspector(edge) {
+  const floorData = currentFloorData();
+  const pos = floorPositions(floorData);
+  const a = pos.get(edge.node1);
+  const b = pos.get(edge.node2);
+  const geometric = a && b ? Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) * 100) / 100 : null;
+
+  row(el.inspectorBody, '这条线连着', `${edge.node1} ↔ ${edge.node2}`);
+  row(el.inspectorBody, '两点直线距离', geometric === null ? '端点找不到' : String(geometric));
+
+  const input = document.createElement('input');
+  input.type = 'number';
+  input.className = 'field-input';
+  input.step = '0.01';
+  input.min = '0';
+  input.value = String(edge.weight);
+  input.addEventListener('change', () => {
+    const v = Number(input.value);
+    if (!Number.isFinite(v) || v <= 0) {
+      window.alert('代价要填正数');
+      input.value = String(edge.weight);
+      return;
+    }
+    edge.weight = Math.round(v * 100) / 100;
+    markDirty();
+    renderInspector();
+    draw();
+  });
+  row(el.inspectorBody, '走这段的代价', input);
+
+  if (geometric !== null && Math.abs(edge.weight - geometric) > 0.01) {
+    const note = document.createElement('div');
+    note.className = 'note';
+    note.textContent = `代价和直线距离（${geometric}）不一样。如果是故意调的就没问题。`;
+    el.inspectorBody.appendChild(note);
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+  const del = document.createElement('button');
+  del.type = 'button';
+  del.className = 'btn danger';
+  del.textContent = '删掉这条线';
+  del.addEventListener('click', () => deleteEdge(edge));
+  actions.appendChild(del);
+  el.inspectorBody.appendChild(actions);
+}
+
+// ---------- 保存 ----------
+
+async function saveNow() {
+  if (!state.dirty) {
+    window.alert('还没有改动，不用保存。');
+    return;
+  }
+  if (!window.confirm('保存会直接改仓库里的地图文件（改之前会自动备份一份）。继续？')) return;
 
   el.saveBtn.disabled = true;
   el.saveBtn.textContent = '保存中…';
@@ -997,37 +1010,95 @@ async function saveNow() {
     window.alert('保存失败：' + (err && err.message));
   } finally {
     el.saveBtn.disabled = false;
-    el.saveBtn.textContent = '保存';
+    el.saveBtn.textContent = '保存改动';
   }
 }
 
-// 把 gen_map 与完整性校验的结果贴在画布上，失败项一眼可见
+// 检查结果：先给人话摘要，原始输出折起来
 function showChecks(result) {
   const c = result.checks || {};
-  const gen = c.genMap || { ok: false, output: '未执行' };
-  const integ = c.integrity || { ok: false, output: '未执行' };
+  const gen = c.genMap || { ok: false, output: '没有执行' };
+  const integ = c.integrity || { ok: false, output: '没有执行' };
+  const allOk = gen.ok && integ.ok;
 
-  const lines = [
-    `备份：${result.backup}`,
-    `节点 ${result.before.nodes} → ${result.after.nodes}，边 ${result.before.edges} → ${result.after.edges}`,
-    '',
-    `[gen_map] ${gen.ok ? '通过' : gen.skipped ? '跳过' : '失败'}`,
-    gen.output || '',
-    '',
-    `[完整性校验] ${integ.ok ? '通过' : integ.skipped ? '跳过' : '失败'}`,
-    integ.output || ''
+  el.checkTitle.textContent = allOk ? '已保存，同步和检查都通过了' : '已保存，但有一步没通过';
+
+  const items = [
+    {
+      label: '同步到小程序',
+      state: gen.ok ? 'ok' : gen.skipped ? 'skip' : 'bad',
+      text: gen.ok
+        ? '地图数据已重新生成，小程序里立刻生效'
+        : gen.skipped
+          ? '没找到生成脚本，跳过（数据本身已写入）'
+          : '生成失败，小程序里还是旧数据'
+    },
+    {
+      label: '路网检查',
+      state: integ.ok ? 'ok' : integ.skipped ? 'skip' : 'bad',
+      text: integ.ok
+        ? '连通性、节点结构都没问题'
+        : integ.skipped
+          ? '没找到检查脚本，跳过（PR #20 合入后自动生效）'
+          : '检查报错，展开下面的原始输出看是哪一条'
+    }
   ];
 
-  const allOk = gen.ok && integ.ok;
-  el.checkTitle.textContent = allOk ? '已保存，同步与校验通过' : '已保存，但有检查未通过';
-  el.checkBody.textContent = lines.join('\n');
+  el.checkList.innerHTML = '';
+  const flagText = { ok: '通过', skip: '跳过', bad: '失败' };
+  for (const it of items) {
+    const li = document.createElement('li');
+    const flag = document.createElement('span');
+    flag.className = 'check-flag ' + it.state;
+    flag.textContent = flagText[it.state];
+    const label = document.createElement('span');
+    label.textContent = it.label + '：' + it.text;
+    li.appendChild(flag);
+    li.appendChild(label);
+    el.checkList.appendChild(li);
+  }
+
+  el.checkBody.textContent = [
+    `备份文件：${result.backup}`,
+    `点 ${result.before.nodes} → ${result.after.nodes}，线 ${result.before.edges} → ${result.after.edges}`,
+    '',
+    '[同步] ' + (gen.output || '(无输出)'),
+    '',
+    '[检查] ' + (integ.output || '(无输出)')
+  ].join('\n');
+
   el.checkBanner.classList.toggle('bad', !allOk);
   el.checkBanner.classList.remove('hidden');
+}
+
+// ---------- 楼层切换与初始化 ----------
+
+function switchFloor(floor) {
+  if (floor === state.currentFloor) return;
+  state.currentFloor = floor;
+  state.selection = null;
+  state.selectedEdge = null;
+  state.linkFrom = null;
+  renderFloorTabs();
+  renderStats();
+  renderInspector();
+  resizeCanvas();
+  fitView();
+  loadFloorImage(floor);
+  draw();
 }
 
 function setEmptyText(text) {
   el.canvasEmpty.textContent = text;
   el.canvasEmpty.classList.toggle('hidden', !text);
+}
+
+function openHelp() {
+  el.helpMask.classList.remove('hidden');
+}
+
+function closeHelp() {
+  el.helpMask.classList.add('hidden');
 }
 
 async function loadAll() {
@@ -1051,49 +1122,81 @@ async function loadAll() {
   draw();
   renderVerticalPanel();
   renderIssues();
+  renderInspector();
   setEmptyText('');
   el.saveBtn.disabled = false;
 }
 
-window.addEventListener('resize', () => {
-  resizeCanvas();
-});
+function bindUi() {
+  ctx = el.canvas.getContext('2d');
+  bindCanvasEvents();
 
-bindCanvasEvents();
-
-el.verticalAdd.addEventListener('click', addVertical);
-el.saveBtn.addEventListener('click', saveNow);
-el.checkClose.addEventListener('click', () => el.checkBanner.classList.add('hidden'));
-
-window.addEventListener('keydown', (e) => {
-  const tag = (e.target && e.target.tagName) || '';
-  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-
-  if (e.key === 'Escape') {
-    selectNode(null);
-    return;
+  for (const btn of el.tools) {
+    btn.addEventListener('click', () => setMode(btn.dataset.mode));
   }
-  if (e.key === 'n' || e.key === 'N') {
-    if (!state.cursor) {
-      window.alert('请先把鼠标移到画布上，再按 N 新建节点');
+
+  el.verticalAdd.addEventListener('click', addVertical);
+  el.saveBtn.addEventListener('click', saveNow);
+  el.checkClose.addEventListener('click', () => el.checkBanner.classList.add('hidden'));
+  el.helpBtn.addEventListener('click', openHelp);
+  el.helpClose.addEventListener('click', closeHelp);
+  el.helpOk.addEventListener('click', closeHelp);
+  el.helpMask.addEventListener('click', (e) => {
+    if (e.target === el.helpMask) closeHelp();
+  });
+
+  for (const box of [el.showNodes, el.showEdges, el.showLabels, el.showWeights]) {
+    box.addEventListener('change', draw);
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+
+  // 键盘只作加速：按钮上能做的事，这里都能做
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    if (e.key === 'Escape') {
+      if (!el.helpMask.classList.contains('hidden')) {
+        closeHelp();
+        return;
+      }
+      if (state.mode !== 'select') {
+        setMode('select');
+        return;
+      }
+      if (state.linkFrom) {
+        state.linkFrom = null;
+        renderStats();
+        draw();
+        return;
+      }
+      selectNode(null);
       return;
     }
-    e.preventDefault();
-    const p = toWorld(state.cursor.x, state.cursor.y);
-    createNodeAt(p.x, p.y);
-    return;
-  }
-  if (e.key === 'Delete' || e.key === 'Backspace') {
-    const node = selectedNode();
-    if (!node) return;
-    e.preventDefault();
-    deleteNode(node);
-  }
-});
+    if (e.key === '1') { setMode('select'); return; }
+    if (e.key === '2') { setMode('add'); return; }
+    if (e.key === '3') { setMode('link'); return; }
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      const node = selectedNode();
+      if (node) {
+        e.preventDefault();
+        deleteNode(node);
+        return;
+      }
+      const edge = selectedEdge();
+      if (edge) {
+        e.preventDefault();
+        deleteEdge(edge);
+      }
+    }
+  });
 
-for (const box of [el.showNodes, el.showEdges, el.showLabels, el.showWeights]) {
-  box.addEventListener('change', draw);
+  setMode('select');
 }
+
+bindEls();
+bindUi();
 
 loadAll().catch((err) => {
   setEmptyText('加载失败：' + (err && err.message));
