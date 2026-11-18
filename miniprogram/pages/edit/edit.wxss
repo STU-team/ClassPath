@@ -383,12 +383,14 @@
 /* 上课时间滚轮：三列一起转，中间高亮条由 picker-view 自己画 */
 .wheel-head {
   display: flex;
+  width: 100%;
   margin-top: 6rpx;
-  padding: 0 4rpx;
+  padding: 0;
 }
 
 .wheel-col-title {
-  flex: 1;
+  flex: 1 1 0;
+  width: 0;
   text-align: center;
   font-size: 22rpx;
   color: var(--cp-text-weak);
@@ -398,21 +400,30 @@
 .wheel {
   position: relative;
   overflow: hidden;
-  margin: 4rpx calc(-1 * (var(--cp-gap) - 8rpx)) 0;
+  width: 100%;
+  margin: 4rpx 0 0;
   background: #ffffff;
   border-radius: 26rpx;
 }
 
 .wheel-cols {
   display: flex;
+  width: 100%;
   height: 100%;
 }
 
 /* 每列外面套一层，右侧压一条同色窄边，把滚动条位置整条盖住 */
 .wcol {
   position: relative;
-  flex: 1;
+  flex: 1 1 0;
+  width: 0;
   height: 100%;
+}
+
+/* 两列时各占一半，内容严格落在各自中心 */
+.wheel-cols.two .wcol {
+  flex: 0 0 50%;
+  width: 50%;
 }
 
 .wcol::after {
@@ -440,8 +451,8 @@
 /* 中间那条选中带：只做一层很淡的底，不加粗也不描边 */
 .wheel-line {
   position: absolute;
-  left: 12rpx;
-  right: 12rpx;
+  left: 0;
+  right: 0;
   border-radius: 18rpx;
   background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 2rpx 10rpx rgba(38, 68, 120, 0.08);
