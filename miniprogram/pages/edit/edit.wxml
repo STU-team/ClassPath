@@ -137,7 +137,7 @@
       <text class="wheel-col-title">开始节</text>
       <text class="wheel-col-title">结束节</text>
     </view>
-    <picker-view class="wheel" indicator-style="height: 112rpx; background: transparent;" indicator-class="wheel-indicator" value="{{wheelValue}}" bindchange="onWheelChange">
+    <picker-view class="wheel" indicator-style="height: 132rpx; background: transparent;" indicator-class="wheel-indicator" value="{{wheelValue}}" bindchange="onWheelChange">
       <picker-view-column>
         <view class="wheel-item {{item.cls}}" wx:for="{{dayWheel}}" wx:key="i">{{item.label}}</view>
       </picker-view-column>
