@@ -19,8 +19,31 @@ const el = {
   canvas: document.getElementById('board'),
   canvasEmpty: document.getElementById('canvasEmpty'),
   inspectorEmpty: document.getElementById('inspectorEmpty'),
-  inspectorFields: document.getElementById('inspectorFields')
+  inspectorFields: document.getElementById('inspectorFields'),
+  showNodes: document.getElementById('showNodes'),
+  showEdges: document.getElementById('showEdges'),
+  showLabels: document.getElementById('showLabels'),
+  showWeights: document.getElementById('showWeights')
 };
+
+// 节点按类型取色：与地图语义对应，一眼能分清
+const NODE_STYLE = {
+  classroom: { fill: '#2f6fed', stroke: '#ffffff', radius: 3.5 },
+  corridor: { fill: '#1a9b5c', stroke: '#ffffff', radius: 2.5 },
+  elevator: { fill: '#8b5cf6', stroke: '#ffffff', radius: 3.5 },
+  entrance: { fill: '#e2574c', stroke: '#ffffff', radius: 5 },
+  unknown: { fill: '#9aa3b2', stroke: '#ffffff', radius: 2.5 }
+};
+
+function nodeStyle(node) {
+  return NODE_STYLE[node.type] || NODE_STYLE.unknown;
+}
+
+// 当前楼层的图数据；跨层竖向连接单独在 vertical_connections 里
+function currentFloorData() {
+  if (!state.map) return null;
+  return state.map.floors.find((f) => f.floor === state.currentFloor) || null;
+}
 
 const ctx = el.canvas.getContext('2d');
 
@@ -193,6 +216,42 @@ function draw() {
   ctx.strokeStyle = '#c8cfdb';
   ctx.lineWidth = 1;
   ctx.strokeRect(tx + 0.5, ty + 0.5, w - 1, h - 1);
+
+  drawNodes();
+}
+
+// 节点：圆心在图纸坐标，半径按屏幕像素固定，缩放时不会变得不可见
+function drawNodes() {
+  if (!el.showNodes.checked) return;
+  const floorData = currentFloorData();
+  if (!floorData) return;
+
+  const { scale, tx, ty } = state.view;
+  for (const node of floorData.nodes) {
+    const style = nodeStyle(node);
+    const x = tx + node.x * scale;
+    const y = ty + node.y * scale;
+    ctx.beginPath();
+    ctx.arc(x, y, style.radius, 0, Math.PI * 2);
+    ctx.fillStyle = style.fill;
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = style.stroke;
+    ctx.stroke();
+  }
+
+  if (el.showLabels.checked) {
+    ctx.font = '11px -apple-system, "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#3d4451';
+    for (const node of floorData.nodes) {
+      const style = nodeStyle(node);
+      const x = tx + node.x * scale;
+      const y = ty + node.y * scale;
+      ctx.fillText(node.id, x + style.radius + 3, y);
+    }
+  }
 }
 
 function switchFloor(floor) {
@@ -240,6 +299,10 @@ window.addEventListener('resize', () => {
 });
 
 bindCanvasEvents();
+
+for (const box of [el.showNodes, el.showEdges, el.showLabels, el.showWeights]) {
+  box.addEventListener('change', draw);
+}
 
 loadAll().catch((err) => {
   setEmptyText('加载失败：' + (err && err.message));
