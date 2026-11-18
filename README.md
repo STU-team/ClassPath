@@ -62,6 +62,7 @@ ClassPath/
 │       ├── heap.js                     最小堆（比较规则对齐 Python 元组）
 │       └── data/map.js                 地图数据，61KB，随包内嵌
 ├── tests/engine/                       引擎与 Python 版的逐项对齐脚本（不进包）
+├── tools/map-editor/                   地图可视化编辑器（本地开发工具，不进包）
 ├── project.config.json                 开发者工具项目配置（miniprogramRoot 指向 miniprogram/）
 ├── docs/
 │   ├── 接口契约.md                     A/B 双方共同约定的函数名、字段名、常量与坐标口径
@@ -147,6 +148,14 @@ node schedule/gen_rooms.cjs         # 教室节点变动时同步 data/rooms.js
 
 真机上读不到仓库根目录的 `backend/`，所以地图数据必须内嵌。`map.js` 是生成产物，不要手改。
 提交前建议跑一次 `--check`，避免改了 JSON 忘记重新生成。
+
+改节点坐标、连边、加入口这类操作，用可视化编辑器比手写 JSON 直观：
+
+```bash
+node tools/map-editor/server.js   # 打开 http://127.0.0.1:5180/
+```
+
+编辑器保存时会自动执行上面的生成与校验，详见 `tools/map-editor/README.md`。
 
 ## 已知限制
 
