@@ -139,13 +139,13 @@
     </view>
     <picker-view class="wheel" indicator-style="height: 112rpx; background: transparent;" indicator-class="wheel-indicator" value="{{wheelValue}}" bindchange="onWheelChange">
       <picker-view-column>
-        <view class="wheel-item" wx:for="{{dayPick}}" wx:key="*this">{{item}}</view>
+        <view class="wheel-item {{item.cls}}" wx:for="{{dayWheel}}" wx:key="i">{{item.label}}</view>
       </picker-view-column>
       <picker-view-column>
-        <view class="wheel-item" wx:for="{{sectionNums}}" wx:key="*this">{{item}}</view>
+        <view class="wheel-item {{item.cls}}" wx:for="{{startWheel}}" wx:key="i">{{item.label}}</view>
       </picker-view-column>
       <picker-view-column>
-        <view class="wheel-item" wx:for="{{sectionNums}}" wx:key="*this">{{item}}</view>
+        <view class="wheel-item {{item.cls}}" wx:for="{{endWheel}}" wx:key="i">{{item.label}}</view>
       </picker-view-column>
     </picker-view>
     <view class="go" hover-class="go-on" bindtap="confirmSlot">保存</view>

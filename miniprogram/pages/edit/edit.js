@@ -82,6 +82,13 @@ function wheelColor(angle, dist, radius) {
   };
   return '#' + mix(r) + mix(g) + mix(b);
 }
+// 滚轮的远近：居中的那格放大加粗，紧邻的两格略小，再远的更淡更小
+function wheelItems(labels, selected) {
+  return labels.map((label, i) => {
+    const d = Math.abs(i - selected);
+    return { label, i, cls: d === 0 ? 'near' : d === 1 ? 'near1' : 'far' };
+  });
+}
 Page({
   data: {
     isNew: true,
@@ -117,6 +124,9 @@ Page({
     floorPick: FLOOR_PICK,
     floorTabs: floorTabs(0),
     wheelValue: [0, 0, 1],
+    dayWheel: [],
+    startWheel: [],
+    endWheel: [],
     floorPickIndex: 0,
     roomList: [],
     roomPickerVisible: false,
@@ -366,7 +376,10 @@ Page({
       tempDay: slot.dayIndex,
       tempStartSec: slot.startSec,
       tempEndSec: slot.endSec,
-      wheelValue: [slot.dayIndex, slot.startSec - 1, slot.endSec - 1]
+      wheelValue: [slot.dayIndex, slot.startSec - 1, slot.endSec - 1],
+      dayWheel: wheelItems(DAY_PICK, slot.dayIndex),
+      startWheel: wheelItems(SECTION_NUMS, slot.startSec - 1),
+      endWheel: wheelItems(SECTION_NUMS, slot.endSec - 1)
     });
   },
 
@@ -383,7 +396,10 @@ Page({
       tempDay: day,
       tempStartSec: start,
       tempEndSec: end,
-      wheelValue: [day, start - 1, end - 1]
+      wheelValue: [day, start - 1, end - 1],
+      dayWheel: wheelItems(DAY_PICK, day),
+      startWheel: wheelItems(SECTION_NUMS, start - 1),
+      endWheel: wheelItems(SECTION_NUMS, end - 1)
     });
   },
 

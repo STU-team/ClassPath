@@ -443,10 +443,32 @@
 }
 
 
+/* 远近效果：居中的那格最大最实，相邻一格略小，越远越淡越小 */
 .wheel-item {
   line-height: 112rpx;
   height: 112rpx;
   text-align: center;
   font-size: 30rpx;
   color: var(--cp-text);
+  transform-origin: center center;
+  transition: transform 160ms ease-out, opacity 160ms ease-out, font-size 160ms ease-out;
+}
+
+.wheel-item.near {
+  font-size: 38rpx;
+  font-weight: 700;
+  opacity: 1;
+  transform: scale(1.04);
+}
+
+.wheel-item.near1 {
+  font-size: 28rpx;
+  opacity: 0.8;
+  transform: scale(0.94);
+}
+
+.wheel-item.far {
+  font-size: 24rpx;
+  opacity: 0.45;
+  transform: scale(0.86);
 }
