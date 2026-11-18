@@ -148,10 +148,10 @@ Page({
     let XLSX;
     try {
       XLSX = require('../../libs/xlsx.full.min.js');
-      this.step('加载解析库', true, '');
+      this.step('准备解析', true, '');
     } catch (err) {
-      this.step('加载解析库', false, err && err.message ? err.message : '加载失败');
-      this.setData({ status: 'failed', error: '解析库没加载起来，重新编译项目再试' });
+      this.step('准备解析', false, err && err.message ? err.message : '没准备好');
+      this.setData({ status: 'failed', error: '文件没法读取解析，退出重进后再试一次' });
       return;
     }
     let wb;
@@ -268,17 +268,17 @@ Page({
     this.setData({ formatLabel: info.label });
     this.step('识别文件格式', info.kind !== 'unknown', info.label + ' 头 ' + info.hex);
     if (info.kind === 'unknown') {
-      this.setData({ status: 'failed', error: '这个文件既不是 Excel，也不是 HTML 表格，可能是别的格式改了扩展名' });
+      this.setData({ status: 'failed', error: '这个文件里读不出表格内容，换一份教务系统直接导出的文件试试' });
       return;
     }
 
     let XLSX;
     try {
       XLSX = require('../../libs/xlsx.full.min.js');
-      this.step('加载解析库', true, '');
+      this.step('准备解析', true, '');
     } catch (err) {
-      this.step('加载解析库', false, err && err.message ? err.message : '加载失败');
-      this.setData({ status: 'failed', error: '解析库没加载起来，重新编译项目再试' });
+      this.step('准备解析', false, err && err.message ? err.message : '没准备好');
+      this.setData({ status: 'failed', error: '文件没法读取解析，退出重进后再试一次' });
       return;
     }
 
@@ -304,10 +304,10 @@ Page({
     let XLSX;
     try {
       XLSX = require('../../libs/xlsx.full.min.js');
-      this.step('加载解析库', true, '');
+      this.step('准备解析', true, '');
     } catch (err) {
-      this.step('加载解析库', false, err && err.message ? err.message : '加载失败');
-      this.setData({ status: 'failed', error: '解析库没加载起来，重新编译项目再试' });
+      this.step('准备解析', false, err && err.message ? err.message : '没准备好');
+      this.setData({ status: 'failed', error: '文件没法读取解析，退出重进后再试一次' });
       return;
     }
     let wb;
@@ -387,7 +387,7 @@ Page({
         status: 'failed',
         error: this.data.formatLabel.indexOf('HTML') >= 0
           ? '这张表里没有「星期一」到「星期日」的表头，可能不是教务系统导出的那张课表'
-          : '表格里没有「星期一」到「星期日」的表头。如果文件确实是对的，把下面「表格原文」截图发我，我按实际格式适配',
+          : '表格里没找到「星期一」到「星期日」的表头，可能选错了工作表，换一张试试；也可以改用「粘贴文字」方式导入',
         sheetName: first,
         rowCount: rows0.length,
         rawPreview: rows0.slice(0, 8).map((r) => {
@@ -412,7 +412,7 @@ Page({
     if (!result.courses.length) {
       this.setData({
         status: 'failed',
-        error: '这张表里有星期表头，但没读到带教室的课程，把「表格原文」截图发我',
+        error: '这张表有星期表头，但没读到带教室的课，先确认是不是导错了工作表；也可以改用「粘贴文字」方式再试',
         sheetName: picked,
         rowCount: pickedRows.length,
         rawPreview
@@ -517,7 +517,7 @@ Page({
           return;
         }
         if (!storage.setCourses(this.parsedCourses)) {
-          wx.showModal({ title: '存不进去', content: '本地存储写入失败，先清一下手机存储再试', showCancel: false });
+          wx.showModal({ title: '存不进去', content: '保存失败了，稍后再试一次；如果一直失败，清理一下手机空间再试', showCancel: false });
           return;
         }
         const patch = {};

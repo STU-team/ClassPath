@@ -34,7 +34,7 @@ Page({
     const course = storage.getCourses().filter((c) => c.id === query.id)[0];
     if (!course) {
       // 本地课表里没有这门课（比如刚重置过数据），给个能看懂的提示，不要停在 loading
-      this.setData({ state: 'missing', tip: '本地课表里没有这门课，先回首页导入或添加课表' });
+      this.setData({ state: 'missing', tip: '课表里没有这门课，先回首页导入或添加课表' });
       wx.showToast({ title: '没找到这门课', icon: 'none' });
       return;
     }

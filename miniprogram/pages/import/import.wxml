@@ -7,7 +7,7 @@
   <block wx:if="{{mode === 'file'}}">
     <view class="lead">
       <view class="lead-title">从教务系统导出的课表文件导入</view>
-      <view class="lead-text">在教务系统点导出，把 .xls 文件先发到微信任意聊天（发给「文件传输助手」最方便），再从这里选进来。</view>
+      <view class="lead-text">在教务系统点导出，把导出的课表文件先发到微信任意聊天，再从下面选进来。</view>
     </view>
 
     <view class="dropzone {{fileName ? 'picked' : ''}}" bindtap="onChooseFile">
@@ -15,7 +15,6 @@
       <view class="dz-title">{{fileName ? '重新选择文件' : '点这里选择课表文件'}}</view>
       <view wx:if="{{fileName}}" class="dz-file">{{fileName}}{{fileSize ? ' · ' + fileSize : ''}}</view>
       <view wx:else class="dz-sub">支持 .xls / .xlsx / .csv，一次一个文件</view>
-      <view class="dz-tip">小程序没有把文件拖进页面的能力；在电脑版微信里把文件拖进任意聊天窗口，再从这里选出来即可</view>
     </view>
   </block>
 
@@ -82,7 +81,7 @@
     <view class="stat">读到 {{courses.length}} 门课{{unscheduled.length ? '，另有 ' + unscheduled.length + ' 门无排课' : ''}}</view>
 
     <view wx:if="{{unmapped.length}}" class="warn">
-      有 {{unmapped.length}} 个教室不在地图里：{{unmapped}}。这些课点进去画不出路线，先确认教室号再导入。
+      有 {{unmapped.length}} 间教室在教学楼里没查到：{{unmapped}}。这些课导入后看不到路线，先核对教室号。
     </view>
 
     <view class="list">
@@ -93,7 +92,7 @@
         </view>
         <view class="row-sub">
           <text>{{item.when}}</text>
-          <text class="rwhere">{{item.where}}{{item.bad ? ' 未命中' : ''}}</text>
+          <text class="rwhere">{{item.where}}{{item.bad ? ' 教室号待核对' : ''}}</text>
           <text class="rweeks">{{item.weeks}}</text>
         </view>
         <view wx:if="{{expandedId === item.id}}" class="row-raw">{{item.rawText}}</view>
