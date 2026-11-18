@@ -1,0 +1,34 @@
+<view wx:if="{{visible}}" class="mask" bindtap="onCancel"></view>
+<view wx:if="{{visible}}" class="sheet" catchtap="noop">
+  <view class="sheet-top">
+    <text class="sheet-title">{{title}}</text>
+    <view class="sheet-x" hover-class="sheet-x-on" bindtap="onCancel">×</view>
+  </view>
+
+  <view class="wheel" style="height:{{viewPx}}px">
+    <view class="wheel-line" style="height:{{itemPx}}px;top:{{padPx}}px"></view>
+    <view class="wheel-cols">
+      <view class="wcol" wx:for="{{cols}}" wx:for-item="col" wx:for-index="ci" wx:key="ci">
+        <scroll-view
+          class="wheel-col"
+          scroll-y
+          show-scrollbar="{{false}}"
+          enhanced="{{true}}"
+          scroll-with-animation
+          scroll-top="{{col.top}}"
+          data-col="{{ci}}"
+          bindscroll="onScroll"
+          bindtouchend="onEnd"
+        >
+          <view style="height:{{padPx}}px"></view>
+          <view class="wheel-item {{it.cls}}" wx:for="{{col.items}}" wx:for-item="it" wx:key="i" style="height:{{col.itemPx}}px;line-height:{{col.itemPx}}px">{{it.label}}</view>
+          <view style="height:{{padPx}}px"></view>
+        </scroll-view>
+      </view>
+    </view>
+    <view class="wheel-fade top"></view>
+    <view class="wheel-fade bottom"></view>
+  </view>
+
+  <view class="go" hover-class="go-on" bindtap="onConfirm">确定</view>
+</view>

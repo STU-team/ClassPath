@@ -38,9 +38,25 @@
   color: var(--cp-brand);
 }
 
-.picker {
-  flex: 1;
-  text-align: right;
+.seg {
+  display: flex;
+  margin-left: auto;
+  padding: 4rpx;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1rpx solid var(--cp-glass-edge);
+  border-radius: 999rpx;
+}
+
+.seg-item {
+  padding: 10rpx 24rpx;
+  font-size: 26rpx;
+  color: var(--cp-text);
+  border-radius: 999rpx;
+}
+
+.seg-item.on {
+  color: #ffffff;
+  background: var(--cp-brand);
 }
 
 .summary {
@@ -81,9 +97,25 @@
   overflow: hidden;
 }
 
-.route-canvas {
+.route-stage {
+  position: relative;
   width: 100%;
   height: 420rpx;
+  overflow: hidden;
+  background: #f5f6f8;
+}
+
+/* 底图垫在 canvas 下面，canvas 只画折线和光点 */
+.floor-img {
+  position: absolute;
+}
+
+.route-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .legend {

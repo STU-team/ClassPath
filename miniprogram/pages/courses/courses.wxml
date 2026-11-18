@@ -1,5 +1,4 @@
 <view class="page">
-  <view wx:if="{{usingSeed}}" class="cp-hint tip">这些是内置课表，改任意一门会存成你自己的课表</view>
   <view wx:if="{{list.length === 0}}" class="cp-hint tip">还没有课程，点下面按钮加一门</view>
 
   <view class="cp-card item" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="tapItem">

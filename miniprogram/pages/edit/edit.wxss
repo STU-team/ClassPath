@@ -68,15 +68,7 @@
   color: var(--cp-text-weak);
 }
 
-.sec-del {
-  padding: 6rpx 10rpx;
-  font-size: 24rpx;
-  color: var(--cp-danger);
-}
 
-.sec-del-on {
-  opacity: 0.6;
-}
 
 .mask {
   position: fixed;
@@ -95,7 +87,8 @@
   bottom: 0;
   z-index: 11;
   padding: 20rpx var(--cp-gap) calc(24rpx + env(safe-area-inset-bottom));
-  background: var(--cp-glass-strong);
+  /* 面板用实色底：半透明玻璃底会把下面编辑页的行卡透成一条条色块，看着像多余的色条 */
+  background: #ffffff;
   border: 1rpx solid var(--cp-glass-edge);
   border-bottom: none;
   border-radius: 32rpx 32rpx 0 0;
@@ -194,10 +187,6 @@
   box-sizing: border-box;
 }
 
-.cell-grid.small .cell {
-  padding: 14rpx 0;
-  font-size: 26rpx;
-}
 
 .cell.on {
   color: #ffffff;
@@ -210,11 +199,6 @@
   transform: scale(0.96);
 }
 
-.week-label {
-  margin: 10rpx 0 8rpx;
-  font-size: 24rpx;
-  color: var(--cp-text-weak);
-}
 
 
 
@@ -236,69 +220,36 @@
   opacity: 0.92;
 }
 
-/* 楼层用一排标签切换，不再弹原生滚轮 */
-.floor-scroll {
-  margin-top: 8rpx;
-  white-space: nowrap;
+/* 教室列表右侧同样压一条同色窄边，把滚动条盖掉 */
+.rcw {
+  position: relative;
 }
 
-.floor-tabs {
-  display: flex;
-  padding: 6rpx 0 12rpx;
+.rcw::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 30rpx;
+  z-index: 2;
+  background: #ffffff;
+  pointer-events: none;
 }
 
-.floor-tab {
-  flex-shrink: 0;
-  margin-right: 16rpx;
-  padding: 12rpx 24rpx;
-  font-size: 26rpx;
-  color: var(--cp-brand);
-  background: rgba(255, 255, 255, 0.55);
-  border: 1rpx solid var(--cp-glass-edge);
-  border-radius: 999rpx;
-}
-
-.floor-tab.on {
-  color: #ffffff;
-  background: var(--cp-brand);
-  border-color: var(--cp-brand);
-}
-
-.floor-count {
-  margin-left: 8rpx;
-  font-size: 22rpx;
-  opacity: 0.7;
-}
-
-.search {
-  margin-top: 4rpx;
-}
-
-.search-input {
-  padding: 14rpx 20rpx;
-  background: rgba(255, 255, 255, 0.55);
-  border: 1rpx solid var(--cp-glass-edge);
-  border-radius: 12rpx;
-  font-size: 26rpx;
-}
-
-.room-scroll {
-  margin-top: 12rpx;
-  max-height: 48vh;
-}
-
-/* 教室格子 4 列居中，最后一行不满也居左排齐，不歪 */
+/* 教室格子一行四间，宽度按剩余空间均分，两边不留大片空白 */
 .room-grid {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  padding: 0 4rpx;
+  justify-content: flex-start;
+  padding: 0 6rpx;
 }
 
 .room-cell {
-  width: 23%;
+  width: calc((100% - 48rpx) / 4);
+  margin: 0 3rpx 12rpx;
   padding: 16rpx 0;
-  margin: 0 1% 12rpx;
+  box-sizing: border-box;
   text-align: center;
   font-size: 26rpx;
   color: var(--cp-text);
@@ -363,21 +314,68 @@
   padding-left: 16rpx;
 }
 
-.grow {
-  flex: 1;
-  text-align: right;
-}
 
-/* 色盘：圆形 canvas 居中，下面一行当前色 + 恢复自动 */
-.wheel-wrap {
+/* 调色盘：左边饱和度/明度方块，右边一条竖色相条，整组在面板里居中 */
+.cp-body {
   display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 8rpx 0 12rpx;
+  padding: 8rpx 8rpx 4rpx;
 }
 
-.color-wheel {
-  width: 460rpx;
-  height: 460rpx;
+.sv-box {
+  position: relative;
+  flex: 0 0 420rpx;
+  width: 420rpx;
+  height: 400rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+/* 横向白到纯色相，再纵向叠一层黑做明度，纯样式渐变，不依赖 canvas */
+.sv-hue,
+.sv-dark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sv-dark {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 100%);
+}
+
+.sv-dot {
+  position: absolute;
+  width: 34rpx;
+  height: 34rpx;
+  margin: -17rpx 0 0 -17rpx;
+  border-radius: 50%;
+  border: 3rpx solid #fff;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+.hue-bar {
+  position: relative;
+  width: 48rpx;
+  height: 420rpx;
+  margin-left: 20rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(180deg, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+}
+
+.hue-thumb {
+  position: absolute;
+  left: 50%;
+  width: 60rpx;
+  height: 22rpx;
+  margin: -11rpx 0 0 -30rpx;
+  border-radius: 12rpx;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.22);
+  pointer-events: none;
 }
 
 .color-now {
@@ -403,10 +401,6 @@
   color: var(--cp-brand);
 }
 
-.center {
-  text-align: center;
-  padding: 8rpx 0 4rpx;
-}
 /* 单双周：区间内但奇偶对不上的周留个淡影，一眼看出哪些周不上 */
 .cell.dim {
   color: rgba(47, 111, 237, 0.42);
@@ -416,59 +410,128 @@
 /* 上课时间滚轮：三列一起转，中间高亮条由 picker-view 自己画 */
 .wheel-head {
   display: flex;
+  width: 100%;
   margin-top: 6rpx;
-  padding: 0 4rpx;
+  padding: 0;
 }
 
 .wheel-col-title {
-  flex: 1;
+  flex: 1 1 0;
+  width: 0;
   text-align: center;
   font-size: 22rpx;
   color: var(--cp-text-weak);
 }
 
-/* 滚轮铺一层白底，把组件自带的那条淡色高亮条压掉 */
+/* 滚筒：三列各自一卷，中间一条高亮带标出选中的那一格 */
 .wheel {
-  height: 380rpx;
-  margin-top: 4rpx;
-  background: rgba(255, 255, 255, 0.62);
-  border-radius: 20rpx;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  margin: 4rpx 0 0;
+  background: #ffffff;
+  border-radius: 26rpx;
 }
 
-/* 选中条不要底色、不要描边，上下保留组件自带的渐隐，看着才像滚轮 */
-.wheel-indicator {
-  background: transparent;
-  border-top: none;
-  border-bottom: none;
+.wheel-cols {
+  display: flex;
+  width: 100%;
+  height: 100%;
 }
 
+/* 每列外面套一层，右侧压一条同色窄边，把滚动条位置整条盖住 */
+.wcol {
+  position: relative;
+  flex: 1 1 0;
+  width: 0;
+  height: 100%;
+}
 
-/* 远近效果：居中的那格最大最实，相邻一格略小，越远越淡越小 */
+/* 列宽按份数写死，不靠剩余空间分配，几列都严格居中 */
+.wheel-cols.two .wcol {
+  flex: 0 0 50%;
+  width: 50%;
+}
+
+.wheel-cols.three .wcol {
+  flex: 0 0 33.3333%;
+  width: 33.3333%;
+}
+
+.wcol::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 16rpx;
+  background: #ffffff;
+}
+
+.wheel-col {
+  height: 100%;
+}
+
+/* 三列都不显示滚动条，滚起来只剩内容在动 */
+.wheel-col::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+  color: transparent;
+}
+
+/* 中间那条选中带：只做一层很淡的底，不加粗也不描边 */
+.wheel-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: 18rpx;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2rpx 10rpx rgba(38, 68, 120, 0.08);
+}
+
+/* 远近：中间最大最实，上下按距离递减，全部同一字重 */
 .wheel-item {
-  line-height: 112rpx;
-  height: 112rpx;
   text-align: center;
-  font-size: 30rpx;
+  font-size: 34rpx;
   color: var(--cp-text);
   transform-origin: center center;
-  transition: transform 160ms ease-out, opacity 160ms ease-out, font-size 160ms ease-out;
+  transition: transform 200ms ease-out, opacity 200ms ease-out;
 }
 
 .wheel-item.near {
   font-size: 38rpx;
-  font-weight: 700;
   opacity: 1;
-  transform: scale(1.04);
+  transform: scale(1.02);
 }
 
 .wheel-item.near1 {
-  font-size: 28rpx;
-  opacity: 0.8;
+  font-size: 32rpx;
+  opacity: 0.72;
   transform: scale(0.94);
 }
 
 .wheel-item.far {
-  font-size: 24rpx;
-  opacity: 0.45;
+  font-size: 28rpx;
+  opacity: 0.4;
   transform: scale(0.86);
+}
+
+/* 上下两条渐隐，用的是纯白到底的过渡，不叠任何底色 */
+.wheel-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 96rpx;
+  pointer-events: none;
+}
+
+.wheel-fade.top {
+  top: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+.wheel-fade.bottom {
+  bottom: 0;
+  background: linear-gradient(0deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 100%);
 }

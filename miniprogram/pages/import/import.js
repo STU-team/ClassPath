@@ -6,7 +6,14 @@ const schedule = require('../../utils/schedule');
 
 const DAY_LABEL = schedule.DAY_LABEL;
 
-// 文件头判类型：老版 xls 是 OLE 复合文档，xlsx 是 zip，教务系统还常用「假 xls」（其实是 HTML 表格）
+// 解析结果先存一份到本地，看完文件预览回来还能直接导入，不用再选一次文件
+const DRAFT_KEY = 'cp.import.draft';
+const DRAFT_FIELDS = [
+  'fileName', 'fileSize', 'filePath', 'formatLabel', 'sheetName', 'rowCount',
+  'rawPreview', 'metaText', 'courses', 'unscheduled', 'unmapped', 'canImport'
+];
+
+// 按文件头判类型：xls 是 OLE、xlsx 是 zip，教务系统还有「假 xls」（实为 HTML）
 function sniff(bytes) {
   const head = Array.prototype.slice.call(bytes, 0, 8);
   const hex = head.map((b) => (b < 16 ? '0' : '') + b.toString(16)).join(' ');
@@ -53,10 +60,54 @@ Page({
   },
 
   resetSteps() {
+    this.clearDraft();
     this.setData({ steps: [], status: 'idle', error: '', courses: [], canImport: false });
   },
 
-  // 粘贴文字：同样交给 SheetJS 按文本解析，制表符（Excel 复制）和逗号（CSV）都认
+  // 预览文件会离开页面，回来时页面可能被重进，把上次解析结果从本地读回来
+  onShow() {
+    if (this.data.status === 'parsed') {
+      return;
+    }
+    const draft = this.readDraft();
+    if (!draft || !draft.courses || !draft.courses.length) {
+      return;
+    }
+    this.parsedCourses = draft.parsedCourses;
+    this.parsedMeta = draft.meta || {};
+    const patch = { status: 'parsed', error: '', steps: draft.steps || [] };
+    DRAFT_FIELDS.forEach((k) => {
+      patch[k] = draft[k];
+    });
+    this.setData(patch);
+  },
+
+  saveDraft(extra) {
+    try {
+      const draft = Object.assign({ parsedCourses: this.parsedCourses, meta: this.parsedMeta }, extra);
+      wx.setStorageSync(DRAFT_KEY, draft);
+    } catch (err) {
+      // 存不进只影响「回来还能导入」这个便利，不影响本次解析结果
+    }
+  },
+
+  readDraft() {
+    try {
+      return wx.getStorageSync(DRAFT_KEY) || null;
+    } catch (err) {
+      return null;
+    }
+  },
+
+  clearDraft() {
+    try {
+      wx.removeStorageSync(DRAFT_KEY);
+    } catch (err) {
+      // 清不掉也无所谓，下次解析会覆盖
+    }
+  },
+
+  // 粘贴文字同样交给 SheetJS 解析，制表符和逗号都认
   onPasteInput(e) {
     this.setData({ pasteText: e.detail.value });
   },
@@ -97,15 +148,15 @@ Page({
     let XLSX;
     try {
       XLSX = require('../../libs/xlsx.full.min.js');
-      this.step('加载解析库', true, '');
+      this.step('准备解析', true, '');
     } catch (err) {
-      this.step('加载解析库', false, err && err.message ? err.message : '加载失败');
-      this.setData({ status: 'failed', error: '解析库没加载起来，重新编译项目再试' });
+      this.step('准备解析', false, err && err.message ? err.message : '没准备好');
+      this.setData({ status: 'failed', error: '文件没法读取解析，退出重进后再试一次' });
       return;
     }
     let wb;
     try {
-      // 从 Excel 复制出来是制表符分隔，从网页或记事本复制多是逗号，显式告诉它用哪个分隔符
+      // Excel 复制是制表符，网页/记事本多是逗号，显式指定分隔符
       const fs = text.indexOf('\t') >= 0 ? '\t' : ',';
       wb = XLSX.read(text, { type: 'string', FS: fs });
     } catch (err) {
@@ -150,7 +201,7 @@ Page({
   },
 
   // 文本文件按 utf8 读，二进制按 base64 读再还原成字节数组：
-  // 直接让 readFile 吐 ArrayBuffer 时，不同机型拿到的东西不一样，容易被当成文本
+  // readFile 拿 ArrayBuffer 时机型差异大，容易被当成文本
   readFile(file) {
     const isText = /\.(csv|txt)$/i.test(file.name || '');
     wx.getFileSystemManager().readFile({
@@ -217,17 +268,17 @@ Page({
     this.setData({ formatLabel: info.label });
     this.step('识别文件格式', info.kind !== 'unknown', info.label + ' 头 ' + info.hex);
     if (info.kind === 'unknown') {
-      this.setData({ status: 'failed', error: '这个文件既不是 Excel，也不是 HTML 表格，可能是别的格式改了扩展名' });
+      this.setData({ status: 'failed', error: '这个文件里读不出表格内容，换一份教务系统直接导出的文件试试' });
       return;
     }
 
     let XLSX;
     try {
       XLSX = require('../../libs/xlsx.full.min.js');
-      this.step('加载解析库', true, '');
+      this.step('准备解析', true, '');
     } catch (err) {
-      this.step('加载解析库', false, err && err.message ? err.message : '加载失败');
-      this.setData({ status: 'failed', error: '解析库没加载起来，重新编译项目再试' });
+      this.step('准备解析', false, err && err.message ? err.message : '没准备好');
+      this.setData({ status: 'failed', error: '文件没法读取解析，退出重进后再试一次' });
       return;
     }
 
@@ -253,10 +304,10 @@ Page({
     let XLSX;
     try {
       XLSX = require('../../libs/xlsx.full.min.js');
-      this.step('加载解析库', true, '');
+      this.step('准备解析', true, '');
     } catch (err) {
-      this.step('加载解析库', false, err && err.message ? err.message : '加载失败');
-      this.setData({ status: 'failed', error: '解析库没加载起来，重新编译项目再试' });
+      this.step('准备解析', false, err && err.message ? err.message : '没准备好');
+      this.setData({ status: 'failed', error: '文件没法读取解析，退出重进后再试一次' });
       return;
     }
     let wb;
@@ -336,7 +387,7 @@ Page({
         status: 'failed',
         error: this.data.formatLabel.indexOf('HTML') >= 0
           ? '这张表里没有「星期一」到「星期日」的表头，可能不是教务系统导出的那张课表'
-          : '表格里没有「星期一」到「星期日」的表头。如果文件确实是对的，把下面「表格原文」截图发我，我按实际格式适配',
+          : '表格里没找到「星期一」到「星期日」的表头，可能选错了工作表，换一张试试；也可以改用「粘贴文字」方式导入',
         sheetName: first,
         rowCount: rows0.length,
         rawPreview: rows0.slice(0, 8).map((r) => {
@@ -361,7 +412,7 @@ Page({
     if (!result.courses.length) {
       this.setData({
         status: 'failed',
-        error: '这张表里有星期表头，但没读到带教室的课程，把「表格原文」截图发我',
+        error: '这张表有星期表头，但没读到带教室的课，先确认是不是导错了工作表；也可以改用「粘贴文字」方式再试',
         sheetName: picked,
         rowCount: pickedRows.length,
         rawPreview
@@ -428,6 +479,23 @@ Page({
       error: '',
       canImport: courses.length > 0 && unmapped.length === 0
     });
+
+    // 解析结果落一份草稿，页面被重进或看完文件预览回来都能接着导入
+    this.saveDraft({
+      fileName: this.data.fileName,
+      fileSize: this.data.fileSize,
+      filePath: this.data.filePath,
+      formatLabel: this.data.formatLabel,
+      sheetName,
+      rowCount,
+      rawPreview,
+      metaText: metaParts.join(' · '),
+      courses: view,
+      unscheduled: result.unscheduled,
+      unmapped,
+      canImport: courses.length > 0 && unmapped.length === 0,
+      steps: this.data.steps
+    });
   },
 
   // 点课程行展开原始单元格原文，用来看字段有没有被读歪
@@ -449,7 +517,7 @@ Page({
           return;
         }
         if (!storage.setCourses(this.parsedCourses)) {
-          wx.showModal({ title: '存不进去', content: '本地存储写入失败，先清一下手机存储再试', showCancel: false });
+          wx.showModal({ title: '存不进去', content: '保存失败了，稍后再试一次；如果一直失败，清理一下手机空间再试', showCancel: false });
           return;
         }
         const patch = {};
@@ -471,6 +539,7 @@ Page({
           storage.setSettings(patch);
         }
         wx.showToast({ title: '已导入', icon: 'success' });
+        this.clearDraft();
         setTimeout(() => {
           wx.navigateBack();
         }, 600);

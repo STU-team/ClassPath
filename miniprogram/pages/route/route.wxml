@@ -26,9 +26,15 @@
   <view class="cp-card route-card">
     <view class="row">
       <text class="label">从哪里出发</text>
-      <picker class="picker" range="{{entrancePick}}" range-key="label" value="{{entranceIndex}}" bindchange="onPickEntrance">
-        <view class="value">{{entrancePick[entranceIndex].label}}</view>
-      </picker>
+      <view class="seg">
+        <view
+          wx:for="{{entrancePick}}"
+          wx:key="id"
+          class="seg-item {{index === entranceIndex ? 'on' : ''}}"
+          data-index="{{index}}"
+          bindtap="onPickEntrance"
+        >{{item.label}}</view>
+      </view>
     </view>
 
     <view wx:if="{{state === 'ready'}}" class="summary">{{summary}}</view>
@@ -44,7 +50,18 @@
     </view>
 
     <view wx:if="{{state === 'ready'}}" class="canvas-wrap">
-      <canvas type="2d" id="route-canvas" class="route-canvas"></canvas>
+      <view class="route-stage">
+        <image
+          wx:if="{{floorImg}}"
+          class="floor-img"
+          src="{{floorImg}}"
+          mode="scaleToFill"
+          style="left:{{imgX}}px;top:{{imgY}}px;width:{{imgW}}px;height:{{imgH}}px"
+          bindload="onFloorLoad"
+          binderror="onFloorError"
+        ></image>
+        <canvas type="2d" id="route-canvas" class="route-canvas"></canvas>
+      </view>
       <view class="legend">
         <text class="dot start"></text>
         <text class="legend-text">{{legendStart || '起点'}}</text>

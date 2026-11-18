@@ -4,7 +4,6 @@ const timetableUtil = require('../../utils/timetable');
 const engine = require('../../utils/engine');
 const routeView = require('../../utils/routeView');
 const floorsData = require('../../data/floors');
-const seed = require('../../data/courses');
 
 const ENTRANCE_PICK = [
   { id: floorsData.ENTRANCE.north.id, label: floorsData.ENTRANCE.north.label },
@@ -32,9 +31,10 @@ Page({
   },
 
   onLoad(query) {
-    const list = storage.hasCourses() ? storage.getCourses() : seed.courses;
-    const course = list.filter((c) => c.id === query.id)[0];
+    const course = storage.getCourses().filter((c) => c.id === query.id)[0];
     if (!course) {
+      // 本地课表里没有这门课（比如刚重置过数据），给个能看懂的提示，不要停在 loading
+      this.setData({ state: 'missing', tip: '课表里没有这门课，先回首页导入或添加课表' });
       wx.showToast({ title: '没找到这门课', icon: 'none' });
       return;
     }
@@ -82,6 +82,8 @@ Page({
         self.canvas.height = info.height * dpr;
         self.canvasCtx = self.canvas.getContext('2d');
         self.canvasCtx.scale(dpr, dpr);
+        // 量到尺寸后先把底图铺好，再画折线，否则第一帧只有线没有底图
+        self.syncFloor();
         self.draw();
         self.startAnimation();
       });
@@ -130,7 +132,8 @@ Page({
   },
 
   onPickEntrance(e) {
-    const idx = Number(e.detail.value);
+    const ds = e.currentTarget && e.currentTarget.dataset;
+    const idx = Number(ds && ds.index !== undefined ? ds.index : e.detail.value);
     this.setData({
       entranceIndex: idx,
       fromId: ENTRANCE_PICK[idx].id
@@ -153,6 +156,7 @@ Page({
       legendStart: labels.start,
       legendEnd: labels.end
     });
+    this.syncFloor();
     this.draw();
     this.startAnimation();
   },
@@ -169,32 +173,58 @@ Page({
 
   onUnload() {
     this.stopAnimation();
-    this.floorImages = null;
-    this.floorImgState = null;
     this.canvasCtx = null;
     this.canvas = null;
   },
 
-  // 底图按需加载：先画折线，图到了再重画一次，不阻塞首屏
-  ensureFloorImage(floor) {
-    this.floorImages = this.floorImages || {};
-    this.floorImgState = this.floorImgState || {};
-    if (this.floorImgState[floor] || !this.canvas || !this.canvas.createImage) {
+  // 底图按楼层铺在 canvas 下面：位置和缩放跟折线用同一套 fitBox，
+  // 换层只换 src 和尺寸，不靠 canvas 解码
+  syncFloor() {
+    if (!this.canvasWidth || !this.canvasHeight) {
       return;
     }
-    this.floorImgState[floor] = 'pending';
+    const floor = this.data.currentFloor;
+    const box = routeView.fitBox(floor, this.canvasWidth, this.canvasHeight);
+    this.setData({
+      floorImg: floorsData.FLOOR_IMG(floor),
+      imgX: box.offsetX,
+      imgY: box.offsetY,
+      imgW: box.width * box.scale,
+      imgH: box.height * box.scale
+    });
+  },
+  // 底图正常由 image 承载；万一某个机型连 PNG 都读不出来，
+  // 这里兜底让 canvas 自己把同一张图铺在最底层，不至于只剩一条折线
+  onFloorLoad() {
+    this.floorFailed = false;
+  },
+
+  onFloorError() {
+    this.floorFailed = true;
+    this.loadFloorImage();
+  },
+
+  loadFloorImage() {
+    const src = this.data.floorImg;
+    if (!src || !this.canvas || !this.canvas.createImage) {
+      return;
+    }
+    if (this.floorSrc === src && this.floorImage) {
+      return;
+    }
     const img = this.canvas.createImage();
+    this.floorSrc = src;
+    this.floorImage = img;
     img.onload = () => {
-      this.floorImgState[floor] = 'ok';
-      this.floorImages[floor] = img;
-      if (this.data.currentFloor === floor) {
+      if (this.floorFailed) {
         this.draw();
       }
     };
     img.onerror = () => {
-      this.floorImgState[floor] = 'fail';
+      this.floorSrc = '';
+      this.floorImage = null;
     };
-    img.src = floorsData.FLOOR_IMG(floor);
+    img.src = src;
   },
 
   draw(progress) {
@@ -207,15 +237,19 @@ Page({
     const floor = this.data.currentFloor;
     const box = routeView.fitBox(floor, w, h);
     const layer = routeView.layerOf(this.route, floor, w, h);
-    const img = this.floorImages && this.floorImages[floor];
     ctx.clearRect(0, 0, w, h);
-    if (img) {
-      ctx.drawImage(img, box.offsetX, box.offsetY, box.width * box.scale, box.height * box.scale);
-    } else {
-      ctx.fillStyle = '#f5f6f8';
-      ctx.fillRect(0, 0, w, h);
-      this.ensureFloorImage(floor);
+
+    // 兜底模式：image 标签没读出来时，把底图直接画进 canvas 最底层
+    if (this.floorFailed && this.floorImage && this.floorImage.width) {
+      ctx.drawImage(
+        this.floorImage,
+        box.offsetX,
+        box.offsetY,
+        box.width * box.scale,
+        box.height * box.scale
+      );
     }
+
     if (layer.points.length < 2) {
       return;
     }

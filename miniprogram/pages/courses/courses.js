@@ -1,16 +1,14 @@
 const storage = require('../../utils/storage');
 const schedule = require('../../utils/schedule');
-const seed = require('../../data/courses');
 
 Page({
   data: {
-    list: [],
-    usingSeed: false
+    list: []
   },
 
   onShow() {
-    const has = storage.hasCourses();
-    const raw = has ? storage.getCourses() : seed.courses;
+    // 没存过课表就是空的，不拿示例数据凑数
+    const raw = storage.getCourses();
     const list = raw
       .slice()
       .sort((a, b) => (a.day - b.day) || (a.block - b.block))
@@ -20,7 +18,7 @@ Page({
         item.weekText = c.weekStart === c.weekEnd ? '第 ' + c.weekStart + ' 周' : c.weekStart + '-' + c.weekEnd + ' 周';
         return item;
       });
-    this.setData({ list, usingSeed: !has });
+    this.setData({ list });
   },
 
   tapItem(e) {

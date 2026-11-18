@@ -115,15 +115,6 @@
   color: var(--cp-text-weak);
 }
 
-.dz-tip {
-  margin-top: 20rpx;
-  padding-top: 16rpx;
-  border-top: 1rpx solid var(--cp-line);
-  font-size: 22rpx;
-  line-height: 1.6;
-  color: var(--cp-text-weak);
-}
-
 .file-card {
   margin-top: 24rpx;
   padding: 20rpx 24rpx;

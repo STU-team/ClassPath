@@ -5,11 +5,9 @@
       <switch checked="{{fixedDuration}}" color="#2f6fed" bindchange="toggleFixed" />
     </view>
     <view wx:if="{{fixedDuration}}" class="tip cp-hint">改某一节的时间，后面的节次会跟着顺延</view>
-    <view class="row">
+    <view class="row" bindtap="openMinutesWheel">
       <text class="label">每节课时长</text>
-      <picker class="picker" range="{{minutePick}}" value="{{minuteIndex}}" bindchange="changeMinutes">
-        <view class="value">{{periodMinutes}} 分钟</view>
-      </picker>
+      <text class="value">{{periodMinutes}} 分钟 ›</text>
     </view>
   </view>
 
@@ -24,29 +22,25 @@
   <view class="cp-card">
     <view class="time-row" wx:for="{{times}}" wx:key="no">
       <text class="no">第 {{item.no}} 节</text>
-      <picker
-        class="tp"
-        mode="time"
-        value="{{item.start}}"
-        data-index="{{index}}"
-        data-field="start"
-        bindchange="changeTime"
-      >
-        <view class="t">{{item.start}}</view>
-      </picker>
+      <view class="tp" data-index="{{index}}" data-field="start" bindtap="openTimeWheel">
+        <text class="t">{{item.start}}</text>
+      </view>
       <text class="dash">-</text>
-      <picker
-        class="tp"
-        mode="time"
-        value="{{item.end}}"
-        data-index="{{index}}"
-        data-field="end"
-        bindchange="changeTime"
-      >
-        <view class="t">{{item.end}}</view>
-      </picker>
+      <view class="tp" data-index="{{index}}" data-field="end" bindtap="openTimeWheel">
+        <text class="t">{{item.end}}</text>
+      </view>
     </view>
   </view>
 
   <button class="btn primary" bindtap="save">保存</button>
+
+  <cp-wheel
+    visible="{{wheelVisible}}"
+    title="{{wheelTitle}}"
+    labels="{{wheelLabels}}"
+    index="{{wheelIndex}}"
+    columns="{{wheelColumns}}"
+    bindcancel="onWheelCancel"
+    bindconfirm="onWheelConfirm"
+  />
 </view>

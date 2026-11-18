@@ -31,6 +31,8 @@ const SPEC = {
       firstDay: 1,
       showSaturday: true,
       showSunday: true,
+      // 网格线：none 无线、dashed 虚线、solid 实线
+      gridLine: 'none',
       periodsPerDay: 13,
       totalWeeks: 20,
       rowHeight: 96,
@@ -109,7 +111,13 @@ function mergeSettings(saved) {
 
 // 早期设置页把选择器下标直接当数值存了（选「120」存成 4），
 // 读出来会把整张网格压成一条缝，这里统一按合法值修一遍
+// 网格线只认三个值，旧数据或手改过的值一律回到无线
+function repairGridLine(v) {
+  return v === 'dashed' || v === 'solid' ? v : 'none';
+}
+
 function repairSettings(s) {
+  s.gridLine = repairGridLine(s.gridLine);
   if (s.rowHeight < 48 || s.rowHeight > 200) {
     const list = [72, 84, 96, 108, 120];
     s.rowHeight = list[s.rowHeight] || 96;
@@ -133,11 +141,24 @@ function getCourses() {
   return read(KEYS.courses);
 }
 
-// 键是否存在。用来区分「从没导入过课表」和「用户把课表删空了」，
-// 两者都是空数组，但前者要显示内置种子，后者要显示空课表。
+// 键是否存在。用来区分「从没导入过课表」和「用户把课表删空了」：
+// 两者都是空数组，但前者首页要进导入引导，后者直接给空课表。
 function hasCourses() {
   try {
     return !!wx.getStorageSync(KEYS.courses);
+  } catch (err) {
+    return false;
+  }
+}
+
+// 清掉本机保存的全部东西，回到「全新安装」：课表、设置、周次一起删，
+// 删完之后 hasCourses() 为假，首页才会重新进导入引导
+function resetAll() {
+  try {
+    wx.removeStorageSync(KEYS.courses);
+    wx.removeStorageSync(KEYS.settings);
+    wx.removeStorageSync(KEYS.week);
+    return true;
   } catch (err) {
     return false;
   }
@@ -159,16 +180,19 @@ function setSettings(patch) {
   return write(KEYS.settings, Object.assign(getSettings(), patch || {}));
 }
 
+// 周次带一个「自动」标记：auto 为真表示跟着开学日期算，
+// 用户自己翻到某一周之后 auto 变假，下次进来就停在他看的那一周
 function getWeek() {
-  return read(KEYS.week);
+  const w = read(KEYS.week);
+  return { now: w.now, auto: w.auto !== false };
 }
 
-function setWeek(now) {
+function setWeek(now, auto) {
   const n = Number(now);
   if (!Number.isInteger(n) || n < 1) {
     return false;
   }
-  return write(KEYS.week, { now: n });
+  return write(KEYS.week, { now: n, auto: auto !== false });
 }
 
 module.exports = {
@@ -178,6 +202,7 @@ module.exports = {
   setCourses,
   clearCourses,
   hasCourses,
+  resetAll,
   getSettings,
   setSettings,
   getWeek,

@@ -1,12 +1,11 @@
 const storage = require('../../utils/storage');
 const schedule = require('../../utils/schedule');
 const timetableUtil = require('../../utils/timetable');
-const seed = require('../../data/courses');
-const timetable = require('../../data/timetable');
 
 Page({
   data: {
-    tab: 'today',
+    tab: 'week',
+    firstRun: false,
     weekNow: 1,
     dayLabel: '',
     todayCourses: [],
@@ -15,9 +14,8 @@ Page({
     rowH: 96,
     radius: 8,
     gridHeight: 1248,
+    gridLine: 'none',
     weekEmpty: true,
-    usingSeed: false,
-    seedCount: 0,
     canJumpToday: false,
     sheetVisible: false,
     sheet: null
@@ -26,34 +24,22 @@ Page({
   onShow() {
     this.loadCourses();
     this.loadSettings();
-    this.initSeedTerm();
-    this.setData({ weekNow: storage.getWeek().now });
+    this.setData({ weekNow: this.currentWeek() });
     this.refresh();
   },
 
-  // 内置课表是 2026 秋季学期，第一次进来没设开学日期时补上，
-  // 否则一直停在第 1 周，而课从第 3 周才开始，看起来像空课表
-  initSeedTerm() {
-    if (this.settings.termStart || !this.data.usingSeed) {
-      return;
-    }
-    const week = timetableUtil.weekOfTerm(timetable.SEED_TERM_START, this.settings.totalWeeks);
-    storage.setSettings({ termStart: timetable.SEED_TERM_START });
-    this.settings.termStart = timetable.SEED_TERM_START;
-    if (week) {
-      storage.setWeek(week);
-    }
+  // 该看哪一周：没手动翻过就按开学日期算，翻了就停在翻到的那一周
+  currentWeek() {
+    const w = storage.getWeek();
+    const cur = timetableUtil.weekOfTerm(this.settings.termStart, this.settings.totalWeeks);
+    return w.auto !== false && cur ? cur : w.now;
   },
 
+  // 新用户本地没有任何课表：不铺示例数据，直接空网格 + 导入引导
   loadCourses() {
-    if (storage.hasCourses()) {
-      this.courses = storage.getCourses();
-      this.setData({ usingSeed: false });
-      return;
-    }
-    // 从没导入也没编辑过时用内置种子，避免首页白屏
-    this.courses = seed.courses;
-    this.setData({ usingSeed: true, seedCount: seed.courses.length });
+    const has = storage.hasCourses();
+    this.courses = has ? storage.getCourses() : [];
+    this.setData({ firstRun: !has });
   },
 
   loadSettings() {
@@ -70,6 +56,7 @@ Page({
       fontSizeRoom: Math.max(16, fs - 2),
       // 行高压到 72 时，左侧三行小字放不下，只留节次和开始时间
       dense: (settings.rowHeight || 96) < 88,
+      gridLine: settings.gridLine || 'none',
       gridHeight: (settings.periodsPerDay || this.times.length) * settings.rowHeight
     });
     wx.setNavigationBarTitle({ title: settings.name || 'ClassPath' });
@@ -93,6 +80,8 @@ Page({
     const currentWeek = timetableUtil.weekOfTerm(settings.termStart, settings.totalWeeks);
     const dayDate = timetableUtil.dateOfTerm(settings.termStart, week, today);
     const dayLabel = schedule.DAY_LABEL[today - 1];
+    // 网格线跟课程块共用同一份行高与列数：改字号/行高/圆角时线自己跟着走，不会错位
+    const lines = schedule.gridLines(grid.rows.length, grid.cols.length, settings.rowHeight);
     this.setData({
       dayLabel,
       // 顶栏和空态要「周三」这种写法，网格表头才用单字「三」
@@ -102,6 +91,8 @@ Page({
       todayCourses: todayList,
       rows: grid.rows,
       cols: grid.cols,
+      lineTops: lines.tops,
+      lineLefts: lines.lefts,
       weekEmpty: grid.cols.every((c) => c.blocks.length === 0),
       canJumpToday: !!currentWeek
     });
@@ -122,7 +113,8 @@ Page({
     if (next === this.data.weekNow) {
       return;
     }
-    storage.setWeek(next);
+    // 手动翻周就不自动跟着开学日期走了
+    storage.setWeek(next, false);
     this.setData({ weekNow: next });
     this.refresh();
   },
@@ -133,7 +125,8 @@ Page({
     if (!target || target === this.data.weekNow) {
       return;
     }
-    storage.setWeek(target);
+    // 回到本周 = 交还给自动，之后按日期算
+    storage.setWeek(target, true);
     this.setData({ weekNow: target });
     this.refresh();
   },
@@ -172,6 +165,11 @@ Page({
 
   goImport() {
     wx.navigateTo({ url: '/pages/import/import' });
+  },
+
+  // 引导卡里的「手动添加」：直接开一张空白的编辑页
+  goAdd() {
+    wx.navigateTo({ url: '/pages/edit/edit' });
   },
 
   // 长按课程：直接跳去教室那一页

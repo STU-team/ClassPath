@@ -5,29 +5,21 @@
       <text class="label">课表名称</text>
       <input class="input" value="{{name}}" placeholder="我的课表" bindblur="saveName" />
     </view>
-    <view class="row">
+    <view class="row" bindtap="openTermWheel">
       <text class="label">开学时间</text>
-      <picker class="picker" mode="date" value="{{termStart}}" bindchange="changeTermStart">
-        <view class="value">{{termStart || '未设置'}}</view>
-      </picker>
+      <text class="value">{{termStart || '未设置'}} ›</text>
     </view>
-    <view class="row">
+    <view class="row" data-key="firstDay" bindtap="openWheel">
       <text class="label">每周起始日</text>
-      <picker class="picker" range="{{firstDayPick}}" value="{{firstDayIndex}}" bindchange="changeFirstDay">
-        <view class="value">{{firstDayPick[firstDayIndex]}}</view>
-      </picker>
+      <text class="value">{{firstDayPick[firstDayIndex]}} ›</text>
     </view>
-    <view class="row">
+    <view class="row" data-key="week" bindtap="openWheel">
       <text class="label">当前周</text>
-      <picker class="picker" range="{{weekPick}}" value="{{weekIndex}}" bindchange="changeWeek">
-        <view class="value">第 {{weekNow}} 周</view>
-      </picker>
+      <text class="value">第 {{weekNow}} 周 ›</text>
     </view>
-    <view class="row">
+    <view class="row" data-key="totalWeeks" bindtap="openWheel">
       <text class="label">学期周数</text>
-      <picker class="picker" range="{{totalWeekPick}}" value="{{totalWeekIndex}}" bindchange="changeTotalWeeks">
-        <view class="value">{{totalWeekIndex + 1}} 周</view>
-      </picker>
+      <text class="value">{{totalWeekPick[totalWeekIndex]}} ›</text>
     </view>
   </view>
 
@@ -37,11 +29,9 @@
       <text class="label">上课时间</text>
       <text class="value link">{{periodIndex + 1}} 节 · 点击修改</text>
     </view>
-    <view class="row">
+    <view class="row" data-key="periods" bindtap="openWheel">
       <text class="label">一天课程节数</text>
-      <picker class="picker" range="{{periodPick}}" value="{{periodIndex}}" bindchange="changePeriods">
-        <view class="value">{{periodPick[periodIndex]}}</view>
-      </picker>
+      <text class="value">{{periodPick[periodIndex]}} ›</text>
     </view>
     <view class="row" bindtap="goCourses">
       <text class="label">管理已添加课程</text>
@@ -50,6 +40,10 @@
     <view class="row" bindtap="goImport">
       <text class="label">导入课表</text>
       <text class="value link">从 Excel 导入</text>
+    </view>
+    <view class="row" bindtap="resetAll">
+      <text class="label">重置本地数据</text>
+      <text class="value link">清空课表与设置</text>
     </view>
   </view>
 
@@ -63,25 +57,33 @@
       <text class="label">显示周日</text>
       <switch checked="{{showSunday}}" color="#2f6fed" bindchange="toggleSunday" />
     </view>
-    <view class="row">
+    <view class="row" data-key="rowHeight" bindtap="openWheel">
       <text class="label">课程格子高度</text>
-      <picker class="picker" range="{{rowPick}}" value="{{rowIndex}}" bindchange="changeRowHeight">
-        <view class="value">{{rowPick[rowIndex]}}</view>
-      </picker>
+      <text class="value">{{rowPick[rowIndex]}} ›</text>
     </view>
-    <view class="row">
+    <view class="row" data-key="radius" bindtap="openWheel">
       <text class="label">格子圆角</text>
-      <picker class="picker" range="{{radiusPick}}" value="{{radiusIndex}}" bindchange="changeRadius">
-        <view class="value">{{radiusPick[radiusIndex]}}</view>
-      </picker>
+      <text class="value">{{radiusPick[radiusIndex]}} ›</text>
     </view>
-    <view class="row">
+    <view class="row" data-key="font" bindtap="openWheel">
       <text class="label">课程字号</text>
-      <picker class="picker" range="{{fontPick}}" value="{{fontIndex}}" bindchange="changeFont">
-        <view class="value">{{fontPick[fontIndex]}}</view>
-      </picker>
+      <text class="value">{{fontPick[fontIndex]}} ›</text>
+    </view>
+    <view class="row" data-key="gridLine" bindtap="openWheel">
+      <text class="label">网格线</text>
+      <text class="value">{{gridPick[gridIndex]}} ›</text>
     </view>
   </view>
 
-  <view class="foot cp-hint">当前周次 {{weekNow}} · {{usingSeed ? '内置课表 ' : '共 '}}{{courseCount}} 门课{{usingSeed ? '（改任意一门就存成你自己的）' : ''}}</view>
+  <view class="foot cp-hint">当前周次 {{weekNow}} · 共 {{courseCount}} 门课{{courseCount ? '' : '（还没有课表，去「导入课表」或手动添加）'}}</view>
+
+  <cp-wheel
+    visible="{{wheelVisible}}"
+    title="{{wheelTitle}}"
+    labels="{{wheelLabels}}"
+    index="{{wheelIndex}}"
+    columns="{{wheelColumns}}"
+    bindcancel="onWheelCancel"
+    bindconfirm="onWheelConfirm"
+  />
 </view>

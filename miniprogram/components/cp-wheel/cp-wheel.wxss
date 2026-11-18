@@ -1,0 +1,178 @@
+/* 面板与滚筒样式：数值跟编辑页滚筒一致，改这里要两边一起改 */
+.mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(23, 27, 33, 0.34);
+  z-index: 10;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 11;
+  padding: 20rpx var(--cp-gap) calc(24rpx + env(safe-area-inset-bottom));
+  background: #ffffff;
+  border: 1rpx solid var(--cp-glass-edge);
+  border-bottom: none;
+  border-radius: 32rpx 32rpx 0 0;
+  box-shadow: 0 -12rpx 48rpx rgba(38, 68, 120, 0.16);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.sheet-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56rpx;
+  margin-bottom: 12rpx;
+}
+
+.sheet-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--cp-text);
+}
+
+.sheet-x {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 56rpx;
+  height: 56rpx;
+  line-height: 52rpx;
+  text-align: center;
+  font-size: 30rpx;
+  color: var(--cp-text-weak);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1rpx solid var(--cp-glass-edge);
+  border-radius: 50%;
+}
+
+.sheet-x-on {
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.wheel {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  margin: 4rpx 0 0;
+  background: #ffffff;
+  border-radius: 26rpx;
+}
+
+.wheel-cols {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+/* 列外面套一层，右侧压一条同色窄边，把滚动条整条盖掉 */
+.wcol {
+  position: relative;
+  flex: 1 1 0;
+  width: 0;
+  height: 100%;
+}
+
+.wcol::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 16rpx;
+  background: #ffffff;
+}
+
+.wheel-col {
+  height: 100%;
+}
+
+.wheel-col::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+  color: transparent;
+}
+
+/* 中间那条选中带：只做一层很淡的底，不加粗也不描边 */
+.wheel-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: 18rpx;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2rpx 10rpx rgba(38, 68, 120, 0.08);
+}
+
+/* 远近：中间最大最实，上下按距离递减，全部同一字重 */
+.wheel-item {
+  text-align: center;
+  font-size: 34rpx;
+  color: var(--cp-text);
+  transform-origin: center center;
+  transition: transform 200ms ease-out, opacity 200ms ease-out;
+}
+
+.wheel-item.near {
+  font-size: 38rpx;
+  opacity: 1;
+  transform: scale(1.02);
+}
+
+.wheel-item.near1 {
+  font-size: 32rpx;
+  opacity: 0.72;
+  transform: scale(0.94);
+}
+
+.wheel-item.far {
+  font-size: 28rpx;
+  opacity: 0.4;
+  transform: scale(0.86);
+}
+
+/* 上下两条渐隐：纯白到底的过渡，不叠底色 */
+.wheel-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 96rpx;
+  pointer-events: none;
+}
+
+.wheel-fade.top {
+  top: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+.wheel-fade.bottom {
+  bottom: 0;
+  background: linear-gradient(0deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+.go {
+  margin-top: 16rpx;
+  padding: 26rpx 0;
+  text-align: center;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--cp-brand);
+  border-radius: 16rpx;
+  box-shadow: 0 12rpx 26rpx rgba(47, 111, 237, 0.26);
+}
+
+.go-on {
+  transform: scale(0.98);
+  opacity: 0.92;
+}

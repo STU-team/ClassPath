@@ -40,17 +40,19 @@
           <switch class="sw" checked="{{item.customOn}}" color="#2f6fed" data-i="{{si}}" bindchange="onToggleCustom" />
         </view>
       </view>
-      <view wx:if="{{item.customOn}}" class="row tap">
+      <view wx:if="{{item.customOn}}" class="row tap" hover-class="row-on" data-i="{{si}}" data-target="start" bindtap="openTimePicker">
         <text class="label sub">开始时间</text>
-        <picker class="grow" mode="time" value="{{item.customStart}}" data-i="{{si}}" bindchange="onCustomStart">
+        <view class="row-right">
           <text class="value">{{item.customStart || '未设置'}}</text>
-        </picker>
+          <text class="chev">›</text>
+        </view>
       </view>
-      <view wx:if="{{item.customOn}}" class="row tap">
+      <view wx:if="{{item.customOn}}" class="row tap" hover-class="row-on" data-i="{{si}}" data-target="end" bindtap="openTimePicker">
         <text class="label sub">结束时间</text>
-        <picker class="grow" mode="time" value="{{item.customEnd}}" data-i="{{si}}" bindchange="onCustomEnd">
+        <view class="row-right">
           <text class="value">{{item.customEnd || '未设置'}}</text>
-        </picker>
+          <text class="chev">›</text>
+        </view>
       </view>
     </view>
   </view>
@@ -73,15 +75,22 @@
 
   <view class="go" hover-class="go-on" bindtap="save">保存</view>
 
-  <!-- 颜色：色盘取色，点哪取哪，右下角小窗是当前色 -->
+  <!-- 颜色：饱和度/明度方块 + 色相条，点哪取哪 -->
   <view wx:if="{{colorPickVisible}}" class="mask" bindtap="closeColorPicker"></view>
   <view wx:if="{{colorPickVisible}}" class="sheet" catchtap="noop">
     <view class="sheet-top">
       <text class="sheet-title">课程颜色</text>
       <view class="sheet-x" hover-class="sheet-x-on" bindtap="closeColorPicker">×</view>
     </view>
-    <view class="wheel-wrap">
-      <canvas type="2d" id="colorWheel" class="color-wheel" bindtouchstart="onWheelTap"></canvas>
+    <view class="cp-body">
+      <view class="sv-box" id="svBox" bindtouchstart="onSvTouch" bindtouchmove="onSvTouch">
+        <view class="sv-hue" style="background: linear-gradient(90deg, #ffffff 0%, {{hueHex}} 100%)"></view>
+        <view class="sv-dark"></view>
+        <view class="sv-dot" style="left:{{satPct}}%;top:{{valPct}}%"></view>
+      </view>
+      <view class="hue-bar" id="hueBar" bindtouchstart="onHueTouch" bindtouchmove="onHueTouch">
+        <view class="hue-thumb" style="top:{{huePct}}%"></view>
+      </view>
     </view>
     <view class="color-now">
       <view class="swatch" style="background:{{colorDraft || swatchColor}}"></view>
@@ -137,18 +146,120 @@
       <text class="wheel-col-title">开始节</text>
       <text class="wheel-col-title">结束节</text>
     </view>
-    <picker-view class="wheel" indicator-style="height: 112rpx; background: transparent;" indicator-class="wheel-indicator" value="{{wheelValue}}" bindchange="onWheelChange">
-      <picker-view-column>
-        <view class="wheel-item {{item.cls}}" wx:for="{{dayWheel}}" wx:key="i">{{item.label}}</view>
-      </picker-view-column>
-      <picker-view-column>
-        <view class="wheel-item {{item.cls}}" wx:for="{{startWheel}}" wx:key="i">{{item.label}}</view>
-      </picker-view-column>
-      <picker-view-column>
-        <view class="wheel-item {{item.cls}}" wx:for="{{endWheel}}" wx:key="i">{{item.label}}</view>
-      </picker-view-column>
-    </picker-view>
+    <view class="wheel" style="height:{{wheelViewPx}}px">
+      <view class="wheel-line" style="height:{{wheelItemPx}}px;top:{{wheelPadPx}}px"></view>
+      <view class="wheel-cols three">
+        <view class="wcol">
+        <scroll-view
+          class="wheel-col"
+          scroll-y
+          show-scrollbar="{{false}}"
+          enhanced="{{true}}"
+          scroll-with-animation
+          scroll-top="{{dayTop}}"
+          data-col="0"
+          bindscroll="onWheelScroll"
+          bindtouchend="onWheelEnd"
+        >
+          <view style="height:{{wheelPadPx}}px"></view>
+          <view class="wheel-item {{item.cls}}" wx:for="{{dayWheel}}" wx:key="i" style="height:{{wheelItemPx}}px;line-height:{{wheelItemPx}}px">{{item.label}}</view>
+          <view style="height:{{wheelPadPx}}px"></view>
+        </scroll-view>
+        </view>
+        <view class="wcol">
+        <scroll-view
+          class="wheel-col"
+          scroll-y
+          show-scrollbar="{{false}}"
+          enhanced="{{true}}"
+          scroll-with-animation
+          scroll-top="{{startTop}}"
+          data-col="1"
+          bindscroll="onWheelScroll"
+          bindtouchend="onWheelEnd"
+        >
+          <view style="height:{{wheelPadPx}}px"></view>
+          <view class="wheel-item {{item.cls}}" wx:for="{{startWheel}}" wx:key="i" style="height:{{wheelItemPx}}px;line-height:{{wheelItemPx}}px">{{item.label}}</view>
+          <view style="height:{{wheelPadPx}}px"></view>
+        </scroll-view>
+        </view>
+        <view class="wcol">
+        <scroll-view
+          class="wheel-col"
+          scroll-y
+          show-scrollbar="{{false}}"
+          enhanced="{{true}}"
+          scroll-with-animation
+          scroll-top="{{endTop}}"
+          data-col="2"
+          bindscroll="onWheelScroll"
+          bindtouchend="onWheelEnd"
+        >
+          <view style="height:{{wheelPadPx}}px"></view>
+          <view class="wheel-item {{item.cls}}" wx:for="{{endWheel}}" wx:key="i" style="height:{{wheelItemPx}}px;line-height:{{wheelItemPx}}px">{{item.label}}</view>
+          <view style="height:{{wheelPadPx}}px"></view>
+        </scroll-view>
+        </view>
+      </view>
+      <view class="wheel-fade top"></view>
+      <view class="wheel-fade bottom"></view>
+    </view>
     <view class="go" hover-class="go-on" bindtap="confirmSlot">保存</view>
+  </view>
+
+  <!-- 自定义时间：时、分两列滚筒，和上课时间用同一套写法 -->
+  <view wx:if="{{timeVisible}}" class="mask" bindtap="closeTimePicker"></view>
+  <view wx:if="{{timeVisible}}" class="sheet" catchtap="noop">
+    <view class="sheet-top">
+      <text class="sheet-title">{{timeTitle}}</text>
+      <view class="sheet-x" hover-class="sheet-x-on" bindtap="closeTimePicker">×</view>
+    </view>
+    <view class="wheel-head">
+      <text class="wheel-col-title">时</text>
+      <text class="wheel-col-title">分</text>
+    </view>
+    <view class="wheel" style="height:{{wheelViewPx}}px">
+      <view class="wheel-line" style="height:{{wheelItemPx}}px;top:{{wheelPadPx}}px"></view>
+      <view class="wheel-cols two">
+        <view class="wcol">
+          <scroll-view
+            class="wheel-col"
+            scroll-y
+            show-scrollbar="{{false}}"
+            enhanced="{{true}}"
+            scroll-with-animation="{{false}}"
+            scroll-top="{{hourTop}}"
+            data-col="0"
+            bindscroll="onTimeScroll"
+            bindtouchend="onTimeEnd"
+          >
+            <view style="height:{{wheelPadPx}}px"></view>
+            <view class="wheel-item {{item.cls}}" wx:for="{{hourWheel}}" wx:key="i" style="height:{{wheelItemPx}}px;line-height:{{wheelItemPx}}px">{{item.label}}</view>
+            <view style="height:{{wheelPadPx}}px"></view>
+          </scroll-view>
+        </view>
+        <view class="wcol">
+          <scroll-view
+            class="wheel-col"
+            scroll-y
+            show-scrollbar="{{false}}"
+            enhanced="{{true}}"
+            scroll-with-animation="{{false}}"
+            scroll-top="{{minTop}}"
+            data-col="1"
+            bindscroll="onTimeScroll"
+            bindtouchend="onTimeEnd"
+          >
+            <view style="height:{{wheelPadPx}}px"></view>
+            <view class="wheel-item {{item.cls}}" wx:for="{{minWheel}}" wx:key="i" style="height:{{wheelItemPx}}px;line-height:{{wheelItemPx}}px">{{item.label}}</view>
+            <view style="height:{{wheelPadPx}}px"></view>
+          </scroll-view>
+        </view>
+      </view>
+      <view class="wheel-fade top"></view>
+      <view class="wheel-fade bottom"></view>
+    </view>
+    <view class="go" hover-class="go-on" bindtap="confirmTime">确定</view>
   </view>
 
   <view wx:if="{{roomPickerVisible}}" class="mask" bindtap="closeRoomPicker"></view>
@@ -162,29 +273,61 @@
       <input class="search-input" value="{{roomSearch}}" placeholder="输入教室号过滤，如 20" type="number" maxlength="3" bindinput="onRoomSearch" />
     </view>
 
-    <scroll-view wx:if="{{!roomSearch}}" class="floor-scroll" scroll-x>
-      <view class="floor-tabs">
-        <view
-          wx:for="{{floorTabs}}"
-          wx:key="f"
-          class="floor-tab {{item.on ? 'on' : ''}}"
-          data-i="{{item.i}}"
-          bindtap="onPickFloorTab"
-        >{{item.label}}<text class="floor-count">{{item.count}}</text></view>
+    <view class="row tap" hover-class="row-on" bindtap="openFloorPicker">
+      <text class="label sub">楼层</text>
+      <view class="row-right">
+        <text class="value">{{floorLabel}}</text>
+        <text class="chev">›</text>
       </view>
-    </scroll-view>
+    </view>
 
-    <scroll-view class="room-scroll" scroll-y>
-      <view class="room-grid">
-        <view
-          wx:for="{{roomList}}"
-          wx:key="*this"
-          class="room-cell {{item === room ? 'on' : ''}}"
-          data-id="{{item}}"
-          bindtap="onChooseRoom"
-        >{{item}}</view>
+    <view class="rcw">
+      <scroll-view class="room-scroll" scroll-y show-scrollbar="{{false}}" enhanced="{{true}}">
+        <view class="room-grid">
+          <view
+            wx:for="{{roomList}}"
+            wx:key="*this"
+            class="room-cell {{item === room ? 'on' : ''}}"
+            data-id="{{item}}"
+            bindtap="onChooseRoom"
+          >{{item}}</view>
+        </view>
+        <view wx:if="{{!roomList.length}}" class="cp-hint empty">没有匹配的教室</view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 选楼层：一列滚筒，进来只看到当前楼层 -->
+  <view wx:if="{{floorVisible}}" class="mask" bindtap="closeFloorPicker"></view>
+  <view wx:if="{{floorVisible}}" class="sheet" catchtap="noop">
+    <view class="sheet-top">
+      <text class="sheet-title">选择楼层</text>
+      <view class="sheet-x" hover-class="sheet-x-on" bindtap="closeFloorPicker">×</view>
+    </view>
+    <view class="wheel" style="height:{{wheelViewPx}}px">
+      <view class="wheel-line" style="height:{{wheelItemPx}}px;top:{{wheelPadPx}}px"></view>
+      <view class="wheel-cols">
+        <view class="wcol">
+          <scroll-view
+            class="wheel-col"
+            scroll-y
+            show-scrollbar="{{false}}"
+            enhanced="{{true}}"
+            scroll-with-animation
+            scroll-top="{{floorTop}}"
+            data-col="0"
+            bindscroll="onFloorScroll"
+            bindtouchend="onFloorEnd"
+          >
+            <view style="height:{{wheelPadPx}}px"></view>
+            <view class="wheel-item {{item.cls}}" wx:for="{{floorWheel}}" wx:key="i" style="height:{{wheelItemPx}}px;line-height:{{wheelItemPx}}px">{{item.label}}</view>
+            <view style="height:{{wheelPadPx}}px"></view>
+          </scroll-view>
+        </view>
       </view>
-      <view wx:if="{{!roomList.length}}" class="cp-hint empty">没有匹配的教室</view>
-    </scroll-view>
+      <view class="wheel-fade top"></view>
+      <view class="wheel-fade bottom"></view>
+    </view>
+    <view class="go" hover-class="go-on" bindtap="confirmFloor">确定</view>
   </view>
 </view>

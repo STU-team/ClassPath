@@ -279,14 +279,15 @@ function layoutLanes(blocks) {
   return blocks.map((b) => {
     const info = laid[b.id] || { lane: 0, count: 1 };
     const n = info.count;
+    // 每块在格子里左右各留 2% 的边，开了网格线时课程正好落在格子中间
     if (n <= 1) {
-      return Object.assign({}, b, { leftPct: 0.5, widthPct: 99 });
+      return Object.assign({}, b, { leftPct: 2, widthPct: 96 });
     }
     const unit = 100 / n;
-    // 留一点缝隙，几门课并排时不至于糊成一块
+    // 并排时每块自己也留缝，几门课不至于糊成一块
     return Object.assign({}, b, {
-      leftPct: info.lane * unit + 0.5,
-      widthPct: unit - 1,
+      leftPct: info.lane * unit + 2,
+      widthPct: unit - 4,
       narrow: n >= 3
     });
   });
@@ -316,6 +317,21 @@ function fixAdjacentColors(blocks) {
     used.push(color);
     return b.color === color ? b : Object.assign({}, b, { color });
   });
+}
+
+// 网格线位置：横向按行高逐行累加，纵向把课程区按列数等分。
+// 课程块和线共用同一组数字，改行高/字号或增减周末列，线都会跟着重算
+function gridLines(rowCount, colCount, rowH) {
+  const tops = [];
+  for (let i = 0; i <= rowCount; i++) {
+    tops.push(i * rowH);
+  }
+  const lefts = [];
+  const n = colCount > 0 ? colCount : 1;
+  for (let i = 0; i <= n; i++) {
+    lefts.push(Number(((i * 100) / n).toFixed(4)));
+  }
+  return { tops, lefts };
 }
 
 // 网格视图：左侧时间行 + 每天一列，课程块用绝对定位跨行
@@ -409,6 +425,7 @@ module.exports = {
   hslToHex,
   coursesOfDay,
   buildGrid,
+  gridLines,
   todayIndex,
   clampWeek
 };

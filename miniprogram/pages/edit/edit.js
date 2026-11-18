@@ -1,11 +1,15 @@
 const storage = require('../../utils/storage');
 const schedule = require('../../utils/schedule');
-const seed = require('../../data/courses');
 const roomsData = require('../../data/rooms');
 
 const DAY_PICK = schedule.DAY_LABEL.map((label) => '周' + label);
 // 小节是 1-13 的连续编号，直接按节选起止，不再套「大节」那套固定分组
 const LAST_ROW = schedule.BLOCK_ROWS[schedule.BLOCK_ROWS.length - 1][1];
+const WHEEL_ITEM_RPX = 120;
+const HOUR_LABELS = Array.from({ length: 24 }, (v, i) => (i < 10 ? '0' + i : '' + i));
+const MIN_LABELS = Array.from({ length: 60 }, (v, i) => (i < 10 ? '0' + i : '' + i));
+const pad2 = (n) => (Number(n) < 10 ? '0' + Number(n) : '' + Number(n));
+const WHEEL_VIEW_RPX = 480;
 const SECTION_NUMS = [];
 for (let i = 1; i <= LAST_ROW; i++) {
   SECTION_NUMS.push(i);
@@ -31,11 +35,11 @@ ROOM_IDS.forEach((id) => {
   }
   ROOMS_BY_FLOOR[floor].push(id);
 });
-const FLOOR_PICK = FLOORS.map((f) => f + ' 楼（' + ROOMS_BY_FLOOR[f].length + '）');
+const FLOOR_LABELS = FLOORS.map((f) => f + ' 楼');
 
-// 教室面板上方用一排楼层标签，取代原生滚轮选择
-function floorTabs(active) {
-  return FLOORS.map((f, i) => ({ i, f, label: f + ' 楼', count: ROOMS_BY_FLOOR[f].length, on: i === active }));
+// 楼层行只写当前那一层，点它再开滚筒换层
+function floorLabelOf(idx) {
+  return FLOOR_LABELS[Math.max(0, Math.min(FLOOR_LABELS.length - 1, idx))];
 }
 
 // 一门课可能一周上两次，页面上按「时段」排队，一个时段最后存成一条课程记录
@@ -68,19 +72,69 @@ function fillSlotText(slot) {
 
 // 色盘取色：色相按角度、明度按半径，中心最浅，边缘最饱和，
 // 和 canvas 上画的那一层白色径向渐变完全对应
-function wheelColor(angle, dist, radius) {
-  const hue = ((angle * 180) / Math.PI + 360) % 360;
-  const t = radius ? Math.min(1, dist / radius) : 0;
-  const alpha = t <= 0.55 ? 1 - (t / 0.55) * 0.45 : 0.55 - ((t - 0.55) / 0.45) * 0.55;
-  const hex = schedule.hslToHex(hue / 360, 0.55, 0.62).slice(1);
-  const r = parseInt(hex.slice(0, 2), 16);
-  const g = parseInt(hex.slice(2, 4), 16);
-  const b = parseInt(hex.slice(4, 6), 16);
-  const mix = (v) => {
-    const n = Math.round(v * (1 - alpha) + 255 * alpha);
-    return (n < 16 ? '0' : '') + n.toString(16);
+// HSV 转十六进制，饱和度/明度方块取色用
+function hsvToHex(h, s, v) {
+  const c = v * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = v - c;
+  const rgb = [
+    [c, x, 0],
+    [x, c, 0],
+    [0, c, x],
+    [0, x, c],
+    [x, 0, c],
+    [c, 0, x]
+  ][Math.floor(h / 60) % 6];
+  const hex = (n) => {
+    const v2 = Math.round((n + m) * 255);
+    const s2 = Math.max(0, Math.min(255, v2)).toString(16);
+    return (s2.length < 2 ? '0' : '') + s2;
   };
-  return '#' + mix(r) + mix(g) + mix(b);
+  return '#' + hex(rgb[0]) + hex(rgb[1]) + hex(rgb[2]);
+}
+
+// 已有颜色回填到方块上，重新打开面板时游标停在原地
+function hexToHsv(hex) {
+  const clean = String(hex || '').replace('#', '');
+  if (clean.length !== 6) {
+    return { h: 0, s: 1, v: 1 };
+  }
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  let h = 0;
+  if (d) {
+    if (max === r) {
+      h = ((g - b) / d) % 6;
+    } else if (max === g) {
+      h = (b - r) / d + 2;
+    } else {
+      h = (r - g) / d + 4;
+    }
+    h = Math.round(h * 60);
+    if (h < 0) {
+      h += 360;
+    }
+  }
+  return { h, s: max ? d / max : 0, v: max };
+}
+// 时、分这种首尾相接的列：同三份标签铺开，滚到边上也能看见 59 接 00
+// 高亮按环形距离算，第 0 项上面一格就是最后一项
+function ringWheel(labels, real) {
+  const n = labels.length;
+  const out = [];
+  for (let i = 0; i < n * 3; i++) {
+    const r = i % n;
+    let d = Math.abs(r - real);
+    if (d > n / 2) {
+      d = n - d;
+    }
+    out.push({ label: labels[r], i, cls: d === 0 ? 'near' : d === 1 ? 'near1' : 'far' });
+  }
+  return out;
 }
 // 滚轮的远近：居中的那格放大加粗，紧邻的两格略小，再远的更淡更小
 function wheelItems(labels, selected) {
@@ -91,7 +145,6 @@ function wheelItems(labels, selected) {
 }
 Page({
   data: {
-    isNew: true,
     id: '',
     name: '',
     teacher: '',
@@ -103,13 +156,17 @@ Page({
     // 空串代表按课名自动配色，选了就固定用这个颜色
     color: '',
     colorDraft: '',
-    colorPalette: schedule.COLORS,
     swatchColor: '',
     colorPickVisible: false,
+    // 调色盘：色相 0-360，饱和度与明度为 0-1，百分比只给游标定位用
+    colorHue: 0,
+    colorSat: 1,
+    colorVal: 1,
+    huePct: 0,
+    satPct: 100,
+    valPct: 0,
+    hueHex: '#ff0000',
     slots: [],
-    slotIdx: 0,
-    dayPick: DAY_PICK,
-    sectionNums: SECTION_NUMS,
     // 行上显示的文案，由 syncRoom() 与时段文案各自算出来
     roomText: '',
     slotVisible: false,
@@ -121,13 +178,28 @@ Page({
     tempEnd: 18,
     tempMode: 'all',
     weekChips: [],
-    floorPick: FLOOR_PICK,
-    floorTabs: floorTabs(0),
-    wheelValue: [0, 0, 1],
+    floorIndex: 0,
+    floorLabel: floorLabelOf(0),
+    floorVisible: false,
+    floorWheel: [],
+    floorTop: 0,
+    wheelItemPx: 60,
+    wheelViewPx: 240,
+    wheelPadPx: 90,
+    dayTop: 0,
+    startTop: 0,
+    endTop: 0,
+    hourTop: 0,
+    minTop: 0,
+    hourWheel: [],
+    minWheel: [],
+    timeVisible: false,
+    timeTitle: '',
+    timeHour: 0,
+    timeMin: 0,
     dayWheel: [],
     startWheel: [],
     endWheel: [],
-    floorPickIndex: 0,
     roomList: [],
     roomPickerVisible: false,
     roomSearch: '',
@@ -136,7 +208,9 @@ Page({
   },
 
   onLoad(query) {
-    this.list = storage.hasCourses() ? storage.getCourses() : seed.courses.slice();
+    // 只认本地课表：没导入过就是空数组，不能拿内置示例当底稿，
+    // 否则新用户添加一门课会把十几门示例一起写进存储
+    this.list = storage.getCourses().slice();
 
     if (query.id) {
       const course = this.list.filter((c) => c.id === query.id)[0];
@@ -144,7 +218,6 @@ Page({
         this.course = course;
         const span = schedule.parseSections(course);
         const base = {
-          isNew: false,
           id: course.id,
           name: course.name,
           teacher: course.teacher || '',
@@ -268,17 +341,121 @@ Page({
     this.writeSlots(slots);
   },
 
-  onCustomStart(e) {
+  // 自定义时间：时、分两列滚筒，写法与上课时间完全一致
+  openTimePicker(e) {
     const i = Number(e.currentTarget.dataset.i);
-    const slots = this.data.slots.slice();
-    slots[i].customStart = e.detail.value;
-    this.writeSlots(slots);
+    const target = e.currentTarget.dataset.target === 'end' ? 'end' : 'start';
+    const slot = this.data.slots[i];
+    const m = this.wheelMetrics();
+    const raw = target === 'end' ? slot.customEnd : slot.customStart;
+    let hour;
+    let min;
+    if (/^\d{1,2}:\d{1,2}$/.test(raw || '')) {
+      hour = Number(raw.split(':')[0]);
+      min = Number(raw.split(':')[1]);
+    } else {
+      // 没设过就落到这门课原本的上/下课时间
+      const base = (this.times || [])[target === 'end' ? slot.endSec - 1 : slot.startSec - 1] || {};
+      const text = String((target === 'end' ? base.end : base.start) || '08:00');
+      hour = Number(text.split(':')[0]) || 0;
+      min = Number(text.split(':')[1]) || 0;
+    }
+    this.timeSlot = i;
+    this.timeTarget = target;
+    // 中间那一份的第 hour/min 项前后都有邻居，所以初始位置要加上一份的长度
+    this.hourOffsets = (HOUR_LABELS.length + hour) * m.item;
+    this.minOffsets = (MIN_LABELS.length + min) * m.item;
+    this.setData({
+      timeVisible: true,
+      timeTitle: (target === 'end' ? '结束' : '开始') + '时间',
+      timeHour: hour,
+      timeMin: min,
+      hourWheel: ringWheel(HOUR_LABELS, hour),
+      minWheel: ringWheel(MIN_LABELS, min),
+      hourTop: this.hourOffsets,
+      minTop: this.minOffsets
+    });
   },
 
-  onCustomEnd(e) {
-    const i = Number(e.currentTarget.dataset.i);
+  onTimeScroll(e) {
+    if (!this.itemPx) {
+      return;
+    }
+    const col = Number(e.currentTarget.dataset.col);
+    const labels = col === 0 ? HOUR_LABELS : MIN_LABELS;
+    const n = labels.length;
+    const total = n * 3;
+    let idx = Math.max(0, Math.min(total - 1, Math.round(e.detail.scrollTop / this.itemPx)));
+    // 一离开中间那一份就立刻等价平移回中间：三份内容完全一样，
+    // 平移前后像素一模一样，看着不会跳，也永远滚不到空白的边
+    if (idx < n) {
+      idx += n;
+    } else if (idx >= n * 2) {
+      idx -= n;
+    }
+    const real = idx % n;
+    const top = idx * this.itemPx;
+    if (col === 0) {
+      this.hourOffsets = top;
+      if (this.hourNear !== real || Math.abs(e.detail.scrollTop - top) > 1) {
+        this.hourNear = real;
+        this.setData({ hourWheel: ringWheel(labels, real), hourTop: top });
+      }
+    } else {
+      this.minOffsets = top;
+      if (this.minNear !== real || Math.abs(e.detail.scrollTop - top) > 1) {
+        this.minNear = real;
+        this.setData({ minWheel: ringWheel(labels, real), minTop: top });
+      }
+    }
+  },
+
+  onTimeEnd(e) {
+    if (!this.itemPx) {
+      return;
+    }
+    const col = Number(e.currentTarget.dataset.col);
+    const m = this.wheelMetrics();
+    const labels = col === 0 ? HOUR_LABELS : MIN_LABELS;
+    const n = labels.length;
+    const total = n * 3;
+    const off = col === 0 ? this.hourOffsets : this.minOffsets;
+    const idx = Math.max(0, Math.min(total - 1, Math.round((off || 0) / m.item)));
+    const real = idx % n;
+    // 停稳后把卷轴挪回中间那一份：前后三份内容一模一样，跳过去看不出痕迹
+    const recenter = (n + real) * m.item;
+    if (col === 0) {
+      this.hourNear = real;
+      this.hourOffsets = recenter;
+      this.setData({
+        timeHour: real,
+        hourTop: recenter,
+        hourWheel: ringWheel(labels, real)
+      });
+    } else {
+      this.minNear = real;
+      this.minOffsets = recenter;
+      this.setData({
+        timeMin: real,
+        minTop: recenter,
+        minWheel: ringWheel(labels, real)
+      });
+    }
+  },
+  closeTimePicker() {
+    this.setData({ timeVisible: false });
+  },
+
+  confirmTime() {
     const slots = this.data.slots.slice();
-    slots[i].customEnd = e.detail.value;
+    const slot = slots[this.timeSlot || 0];
+    const text = pad2(this.data.timeHour) + ':' + pad2(this.data.timeMin);
+    if (this.timeTarget === 'end') {
+      slot.customEnd = text;
+    } else {
+      slot.customStart = text;
+    }
+    this.setData({ timeVisible: false });
     this.writeSlots(slots);
   },
 
@@ -286,74 +463,82 @@ Page({
 
   openColorPicker() {
     const draft = this.data.color || this.data.swatchColor || schedule.colorOf(this.data.name || '新课程');
-    this.setData({ colorPickVisible: true, colorDraft: draft });
-    // 面板进场后才有 canvas 节点，下一帧再画
-    setTimeout(() => this.drawWheel(), 60);
+    const hsv = hexToHsv(draft);
+    this.setData({
+      colorPickVisible: true,
+      colorDraft: draft,
+      colorHue: hsv.h,
+      colorSat: hsv.s,
+      colorVal: hsv.v,
+      huePct: (hsv.h / 360) * 100,
+      satPct: hsv.s * 100,
+      valPct: (1 - hsv.v) * 100,
+      hueHex: hsvToHex(hsv.h, 1, 1)
+    });
+    // 面板进场后再量方块和色相条的位置，触摸换算要用
+    setTimeout(() => this.measureColor(), 80);
   },
 
   closeColorPicker() {
     this.setData({ colorPickVisible: false });
   },
 
-  // 画色盘：360 个色相扇区拼成圆，再盖一层白色径向渐变做明度
-  drawWheel() {
+  // 方块和色相条都用样式渐变画，不依赖 canvas 解码；这里只量位置
+  measureColor() {
     const q = wx.createSelectorQuery().in(this);
-    q
-      .select('#colorWheel')
-      .fields({ node: true, size: true })
-      .exec((res) => {
-        const info = res && res[0];
-        if (!info || !info.node) {
-          return;
-        }
-        const canvas = info.node;
-        const dpr = wx.getWindowInfo ? wx.getWindowInfo().pixelRatio : 2;
-        const w = info.width || 240;
-        const h = info.height || 240;
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        const ctx = canvas.getContext('2d');
-        ctx.scale(dpr, dpr);
-        ctx.clearRect(0, 0, w, h);
-        const cx = w / 2;
-        const cy = h / 2;
-        const radius = Math.min(w, h) / 2 - 2;
-        for (let a = 0; a < 360; a++) {
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.arc(cx, cy, radius, ((a - 90) * Math.PI) / 180, ((a + 1.6 - 90) * Math.PI) / 180);
-          ctx.closePath();
-          ctx.fillStyle = 'hsl(' + a + ',55%,62%)';
-          ctx.fill();
-        }
-        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-        grad.addColorStop(0, 'rgba(255,255,255,1)');
-        grad.addColorStop(0.55, 'rgba(255,255,255,0.55)');
-        grad.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.fill();
-        this.wheelGeom = { cx, cy, radius };
-      });
+    q.select('#svBox').boundingClientRect();
+    q.select('#hueBar').boundingClientRect();
+    q.exec((res) => {
+      const box = (res && res[0]) || {};
+      const bar = (res && res[1]) || {};
+      if (box.width && box.height) {
+        this.svRect = { w: box.width, h: box.height, top: box.top, left: box.left };
+      }
+      if (bar.height) {
+        this.hueRect = { w: bar.width, h: bar.height, top: bar.top, left: bar.left };
+      }
+    });
   },
 
-  // 点到色盘哪一下：角度算色相、半径算明度
-  onWheelTap(e) {
+  // 方块取色：横轴饱和度，纵轴明度
+  onSvTouch(e) {
     const t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || {};
     const x = t.x !== undefined ? t.x : t.clientX;
     const y = t.y !== undefined ? t.y : t.clientY;
-    const geom = this.wheelGeom;
-    if (!geom || x === undefined || y === undefined) {
+    const rect = this.svRect;
+    if (!rect || x === undefined || y === undefined) {
       return;
     }
-    const dx = x - geom.cx;
-    const dy = y - geom.cy;
-    const dist = Math.sqrt(dx * dx + dy * dy);
-    if (dist > geom.radius) {
+    const lx = x - (rect.left || 0);
+    const ly = y - (rect.top || 0);
+    const s = Math.max(0, Math.min(1, lx / rect.w));
+    const v = Math.max(0, Math.min(1, 1 - ly / rect.h));
+    this.setData({
+      colorSat: s,
+      colorVal: v,
+      satPct: s * 100,
+      valPct: (1 - v) * 100,
+      colorDraft: hsvToHex(this.data.colorHue, s, v)
+    });
+  },
+
+  // 色相条：纵向拖，换色相后整块方块跟着重画
+  onHueTouch(e) {
+    const t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || {};
+    const y = t.y !== undefined ? t.y : t.clientY;
+    const rect = this.hueRect;
+    if (!rect || y === undefined) {
       return;
     }
-    this.setData({ colorDraft: wheelColor(Math.atan2(dy, dx), dist, geom.radius) });
+    const ly = y - (rect.top || 0);
+    const ratio = Math.max(0, Math.min(1, ly / rect.h));
+    const hue = Math.min(359, Math.round(ratio * 360));
+    this.setData({
+      colorHue: hue,
+      huePct: (hue / 360) * 100,
+      hueHex: hsvToHex(hue, 1, 1),
+      colorDraft: hsvToHex(hue, this.data.colorSat, this.data.colorVal)
+    });
   },
 
   // 恢复按课名自动配色
@@ -367,65 +552,103 @@ Page({
 
   /* ---------- 上课时间面板：选星期，再选起止小节 ---------- */
 
+  // 一格的像素高度、可视高度、上下留白：三列共用，滚到哪一格中间就是哪一格
+  wheelMetrics() {
+    const win = (wx.getWindowInfo && wx.getWindowInfo()) || (wx.getSystemInfoSync && wx.getSystemInfoSync()) || {};
+    const ratio = (win.windowWidth || 375) / 750;
+    if (!this.itemPx) {
+      this.itemPx = WHEEL_ITEM_RPX * ratio;
+      this.viewPx = WHEEL_VIEW_RPX * ratio;
+      this.padPx = ((WHEEL_VIEW_RPX - WHEEL_ITEM_RPX) / 2) * ratio;
+    }
+    return { item: this.itemPx, view: this.viewPx, pad: this.padPx };
+  },
+
   openSlotSheet(e) {
     const i = Number(e.currentTarget.dataset.i);
     const slot = this.data.slots[i];
+    const m = this.wheelMetrics();
     this.slotIdx = i;
     this.setData({
       slotVisible: true,
-      tempDay: slot.dayIndex,
-      tempStartSec: slot.startSec,
-      tempEndSec: slot.endSec,
-      wheelValue: [slot.dayIndex, slot.startSec - 1, slot.endSec - 1],
-      dayWheel: wheelItems(DAY_PICK, slot.dayIndex),
-      startWheel: wheelItems(SECTION_NUMS, slot.startSec - 1),
-      endWheel: wheelItems(SECTION_NUMS, slot.endSec - 1)
+      wheelItemPx: m.item,
+      wheelViewPx: m.view,
+      wheelPadPx: m.pad
+    });
+    this.applyWheel(slot.dayIndex, slot.startSec - 1, slot.endSec - 1);
+  },
+
+  // 把三列的选中位置写进 data：类名负责远近，top 负责吸附到格子上
+  applyWheel(day, startIdx, endIdx) {
+    const m = this.wheelMetrics();
+    this.offsets = [day * m.item, startIdx * m.item, endIdx * m.item];
+    this.nearIdx = [day, startIdx, endIdx];
+    this.setData({
+      tempDay: day,
+      tempStartSec: startIdx + 1,
+      tempEndSec: endIdx + 1,
+      dayWheel: wheelItems(DAY_PICK, day),
+      startWheel: wheelItems(SECTION_NUMS, startIdx),
+      endWheel: wheelItems(SECTION_NUMS, endIdx),
+      dayTop: this.offsets[0],
+      startTop: this.offsets[1],
+      endTop: this.offsets[2]
     });
   },
 
-  // 滚轮一起出三列：星期、开始节、结束节；结束节被拉早于开始节时自动跟上
-  onWheelChange(e) {
-    const v = e.detail.value || [];
-    const day = v[0] || 0;
-    let start = (v[1] || 0) + 1;
-    let end = (v[2] || 0) + 1;
-    if (end < start) {
-      end = start;
+  // 滚的过程中只更新远近层次，避免每帧都动整个页面
+  onWheelScroll(e) {
+    if (!this.itemPx) {
+      return;
     }
-    this.setData({
-      tempDay: day,
-      tempStartSec: start,
-      tempEndSec: end,
-      wheelValue: [day, start - 1, end - 1],
-      dayWheel: wheelItems(DAY_PICK, day),
-      startWheel: wheelItems(SECTION_NUMS, start - 1),
-      endWheel: wheelItems(SECTION_NUMS, end - 1)
-    });
+    const col = Number(e.currentTarget.dataset.col);
+    const top = e.detail.scrollTop;
+    this.offsets = this.offsets || [0, 0, 0];
+    this.offsets[col] = top;
+    const list = [DAY_PICK, SECTION_NUMS, SECTION_NUMS][col];
+    const idx = Math.max(0, Math.min(list.length - 1, Math.round(top / this.itemPx)));
+    this.nearIdx = this.nearIdx || [0, 0, 0];
+    if (this.nearIdx[col] === idx) {
+      return;
+    }
+    this.nearIdx[col] = idx;
+    const patch = {};
+    patch[['dayWheel', 'startWheel', 'endWheel'][col]] = wheelItems(list, idx);
+    this.setData(patch);
+  },
+
+  // 手一松就吸附到最近的那一格，并把结束节拉回到不早于开始节
+  onWheelEnd(e) {
+    if (!this.itemPx) {
+      return;
+    }
+    const col = Number(e.currentTarget.dataset.col);
+    const list = [DAY_PICK, SECTION_NUMS, SECTION_NUMS][col];
+    const m = this.wheelMetrics();
+    const idx = Math.max(0, Math.min(list.length - 1, Math.round((this.offsets[col] || 0) / m.item)));
+    let day = this.data.tempDay;
+    let start = this.data.tempStartSec - 1;
+    let end = this.data.tempEndSec - 1;
+    if (col === 0) {
+      day = idx;
+    } else if (col === 1) {
+      start = idx;
+      if (end < start) {
+        end = start;
+      }
+    } else {
+      end = idx;
+      if (end < start) {
+        start = end;
+      }
+    }
+    this.applyWheel(day, start, end);
   },
 
   closeSlot() {
     this.setData({ slotVisible: false });
   },
 
-  onPickDay(e) {
-    this.setData({ tempDay: Number(e.currentTarget.dataset.i) });
-  },
-
-  onPickStartSec(e) {
-    const v = Number(e.currentTarget.dataset.v);
-    this.setData({
-      tempStartSec: v,
-      tempEndSec: v > this.data.tempEndSec ? v : this.data.tempEndSec
-    });
-  },
-
-  onPickEndSec(e) {
-    const v = Number(e.currentTarget.dataset.v);
-    this.setData({
-      tempEndSec: v,
-      tempStartSec: v < this.data.tempStartSec ? v : this.data.tempStartSec
-    });
-  },
 
   confirmSlot() {
     const slots = this.data.slots.slice();
@@ -528,8 +751,8 @@ Page({
     this.setData({
       roomSearch: '',
       roomPickerVisible: true,
-      floorPickIndex: idx,
-      floorTabs: floorTabs(idx),
+      floorIndex: idx,
+      floorLabel: floorLabelOf(idx),
       roomList: ROOMS_BY_FLOOR[FLOORS[idx]] || []
     });
   },
@@ -540,21 +763,51 @@ Page({
 
   noop() {},
 
-  onPickFloor(e) {
-    const idx = Number(e.detail.value);
+  // 楼层滚筒：一列，进来直接停当前那层
+  openFloorPicker() {
+    const m = this.wheelMetrics();
+    const idx = this.data.floorIndex;
+    this.floorOffsets = idx * m.item;
+    this.floorNear = idx;
     this.setData({
-      floorPickIndex: idx,
-      floorTabs: floorTabs(idx),
-      roomList: ROOMS_BY_FLOOR[FLOORS[idx]] || []
+      floorVisible: true,
+      floorWheel: wheelItems(FLOOR_LABELS, idx),
+      floorTop: idx * m.item
     });
   },
 
-  onPickFloorTab(e) {
-    const idx = Number(e.currentTarget.dataset.i);
+  onFloorScroll(e) {
+    if (!this.itemPx) {
+      return;
+    }
+    this.floorOffsets = e.detail.scrollTop;
+    const idx = Math.max(0, Math.min(FLOOR_LABELS.length - 1, Math.round(e.detail.scrollTop / this.itemPx)));
+    if (this.floorNear !== idx) {
+      this.floorNear = idx;
+      this.setData({ floorWheel: wheelItems(FLOOR_LABELS, idx) });
+    }
+  },
+
+  onFloorEnd() {
+    if (!this.itemPx) {
+      return;
+    }
+    const m = this.wheelMetrics();
+    const idx = Math.max(0, Math.min(FLOOR_LABELS.length - 1, Math.round((this.floorOffsets || 0) / m.item)));
+    this.floorNear = idx;
+    this.setData({ floorIndex: idx, floorTop: idx * m.item, floorWheel: wheelItems(FLOOR_LABELS, idx) });
+  },
+
+  closeFloorPicker() {
+    this.setData({ floorVisible: false });
+  },
+
+  confirmFloor() {
+    const idx = this.data.floorIndex;
     this.setData({
-      floorPickIndex: idx,
-      floorTabs: floorTabs(idx),
-      roomList: ROOMS_BY_FLOOR[FLOORS[idx]] || []
+      floorVisible: false,
+      floorLabel: floorLabelOf(idx),
+      roomList: this.data.roomSearch ? this.data.roomList : ROOMS_BY_FLOOR[FLOORS[idx]] || []
     });
   },
 
@@ -563,7 +816,7 @@ Page({
     const text = String(e.detail.value || '').replace(/\D/g, '').slice(0, 3);
     const list = text
       ? ROOM_IDS.filter((id) => id.indexOf(text) >= 0)
-      : ROOMS_BY_FLOOR[FLOORS[this.data.floorPickIndex]] || [];
+      : ROOMS_BY_FLOOR[FLOORS[this.data.floorIndex]] || [];
     this.setData({ roomSearch: text, roomList: list });
   },
 
