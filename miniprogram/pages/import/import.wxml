@@ -1,4 +1,18 @@
 <view class="page">
+  <view wx:if="{{status !== 'parsed' && lastImport}}" class="cp-card last-import">
+    <view class="li-title">上次导入</view>
+    <view class="li-file">{{lastImport.fileName}}</view>
+    <view class="li-sub">{{lastImport.time}} · {{lastImport.count}} 门课 · {{lastImport.mode}}到「{{lastImport.ttName}}」</view>
+  </view>
+
+  <view wx:if="{{status !== 'parsed' && hasTt}}" class="cp-card tt-now" bindtap="goTimetables">
+    <view class="tn-main">
+      <text class="tn-name">当前课表 · {{ttName}}</text>
+      <text class="tn-sub">{{ttCount}} 门课，再导入时可选覆盖或新建一套</text>
+    </view>
+    <text class="tn-arrow">›</text>
+  </view>
+
   <view class="seg">
     <view class="seg-item {{mode === 'file' ? 'on' : ''}}" data-mode="file" bindtap="switchMode">选文件</view>
     <view class="seg-item {{mode === 'paste' ? 'on' : ''}}" data-mode="paste" bindtap="switchMode">粘贴文字</view>
@@ -109,5 +123,40 @@
     <button class="import-btn {{canImport ? '' : 'off'}}" bindtap="onImport" disabled="{{!canImport}}">
       {{canImport ? '导入这 ' + courses.length + ' 门课' : '有教室没命中，先改好再导入'}}
     </button>
+  </view>
+</view>
+
+<view wx:if="{{importSheet}}" class="sheet-mask" bindtap="closeSheet">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-title">导入到哪套课表</view>
+
+    <view class="mode-row {{importMode === 'overwrite' ? 'on' : ''}}" data-mode="overwrite" bindtap="onPickMode">
+      <view class="mode-main">
+        <text class="mode-name">覆盖「{{ttName}}」</text>
+        <text class="mode-sub">{{ttCount}} 门课会换成这 {{courses.length}} 门</text>
+      </view>
+      <text class="mode-check">{{importMode === 'overwrite' ? '✓' : ''}}</text>
+    </view>
+
+    <view class="mode-row {{importMode === 'new' ? 'on' : ''}}" data-mode="new" bindtap="onPickMode">
+      <view class="mode-main">
+        <text class="mode-name">新建一套课表</text>
+        <text class="mode-sub">原来的课表留着，随时能切回去</text>
+      </view>
+      <text class="mode-check">{{importMode === 'new' ? '✓' : ''}}</text>
+    </view>
+
+    <input
+      wx:if="{{importMode === 'new'}}"
+      class="mode-input"
+      value="{{newName}}"
+      placeholder="给这套课表起个名字"
+      bindinput="onNameInput"
+    />
+
+    <view class="sheet-actions">
+      <view class="sheet-btn" hover-class="sheet-btn-on" bindtap="closeSheet">取消</view>
+      <view class="sheet-btn primary" hover-class="sheet-btn-on" bindtap="confirmImport">导入</view>
+    </view>
   </view>
 </view>

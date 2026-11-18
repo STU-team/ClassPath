@@ -1,4 +1,10 @@
 <view class="page">
+  <view wx:if="{{ttName}}" class="tt-chip-wrap">
+    <view class="tt-chip" hover-class="tt-chip-on" bindtap="goTimetables">
+      <text class="tt-chip-name">{{ttName}}</text>
+      <text class="tt-chip-arrow">▾</text>
+    </view>
+  </view>
   <view class="bar">
     <view class="nav" hover-class="nav-on" data-delta="-1" bindtap="changeWeek">‹</view>
     <view class="week" bindtap="jumpToday">

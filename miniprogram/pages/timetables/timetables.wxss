@@ -1,0 +1,65 @@
+.tt-row {
+  align-items: center;
+}
+
+.tt-row.tt-on {
+  background: #f2f7ff;
+}
+
+.tt-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.tt-name {
+  font-size: 30rpx;
+  color: #1f2328;
+}
+
+.tt-tag {
+  margin-left: 12rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  color: #2f6fed;
+  background: #e6efff;
+}
+
+.tt-sub {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: #8a8f99;
+}
+
+.tt-op {
+  margin-left: 20rpx;
+  font-size: 24rpx;
+  color: #2f6fed;
+}
+
+.tt-op.danger {
+  color: #d93025;
+}
+
+.tt-empty {
+  padding: 32rpx 0;
+  text-align: center;
+  font-size: 26rpx;
+  color: #8a8f99;
+}
+
+.tt-actions {
+  margin-top: 24rpx;
+}
+
+.tt-btn {
+  height: 88rpx;
+  line-height: 88rpx;
+  text-align: center;
+  font-size: 30rpx;
+  color: #2f6fed;
+}
+
+.tt-btn-on {
+  background: #f2f7ff;
+}

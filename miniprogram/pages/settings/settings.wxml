@@ -25,6 +25,10 @@
 
   <view class="group-title">课表数据</view>
   <view class="cp-card">
+    <view class="row" bindtap="goTimetables">
+      <text class="label">课表管理</text>
+      <text class="value link">切换 / 改名 / 删除 ›</text>
+    </view>
     <view class="row" bindtap="goTimes">
       <text class="label">上课时间</text>
       <text class="value link">{{periodIndex + 1}} 节 · 点击修改</text>

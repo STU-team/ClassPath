@@ -17,6 +17,7 @@ Page({
     gridLine: 'none',
     weekEmpty: true,
     canJumpToday: false,
+    ttName: '',
     sheetVisible: false,
     sheet: null
   },
@@ -39,7 +40,7 @@ Page({
   loadCourses() {
     const has = storage.hasCourses();
     this.courses = has ? storage.getCourses() : [];
-    this.setData({ firstRun: !has });
+    this.setData({ firstRun: !has, ttName: storage.getActiveName() });
   },
 
   loadSettings() {
@@ -59,7 +60,7 @@ Page({
       gridLine: settings.gridLine || 'none',
       gridHeight: (settings.periodsPerDay || this.times.length) * settings.rowHeight
     });
-    wx.setNavigationBarTitle({ title: settings.name || 'ClassPath' });
+    wx.setNavigationBarTitle({ title: this.data.ttName || settings.name || 'ClassPath' });
   },
 
   refresh() {
@@ -165,6 +166,11 @@ Page({
 
   goImport() {
     wx.navigateTo({ url: '/pages/import/import' });
+  },
+
+  // 顶部课表名：进课表管理页切换、改名、删除
+  goTimetables() {
+    wx.navigateTo({ url: '/pages/timetables/timetables' });
   },
 
   // 引导卡里的「手动添加」：直接开一张空白的编辑页

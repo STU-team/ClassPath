@@ -51,7 +51,15 @@ Page({
     unmapped: [],
     error: '',
     canImport: false,
-    expandedId: ''
+    expandedId: '',
+    // 上次导入记录与现有课表，进页面就能看到，不用再猜导过什么
+    lastImport: null,
+    ttName: '',
+    ttCount: 0,
+    hasTt: false,
+    importSheet: false,
+    importMode: 'overwrite',
+    newName: ''
   },
 
   // 每一步都记下来，界面上逐条显示，出问题能看出卡在哪一步
@@ -66,6 +74,7 @@ Page({
 
   // 预览文件会离开页面，回来时页面可能被重进，把上次解析结果从本地读回来
   onShow() {
+    this.loadTimetables();
     if (this.data.status === 'parsed') {
       return;
     }
@@ -80,6 +89,31 @@ Page({
       patch[k] = draft[k];
     });
     this.setData(patch);
+  },
+
+  // 现有课表与上次导入记录：导入页重进不再是一张白纸
+  loadTimetables() {
+    const tt = storage.getTimetables();
+    const active = tt.items.filter((t) => t.id === tt.active)[0];
+    const last = storage.getLastImport();
+    let lastView = null;
+    if (last) {
+      const d = new Date(last.at);
+      const pad = (n) => (n < 10 ? '0' + n : '' + n);
+      lastView = {
+        fileName: last.fileName || '课表文件',
+        time: (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + pad(d.getHours()) + ':' + pad(d.getMinutes()),
+        count: last.count || 0,
+        ttName: last.ttName || '',
+        mode: last.mode === 'new' ? '新建' : '覆盖'
+      };
+    }
+    this.setData({
+      lastImport: lastView,
+      hasTt: tt.items.length > 0,
+      ttName: active ? active.name : '',
+      ttCount: active ? active.count : 0
+    });
   },
 
   saveDraft(extra) {
@@ -504,46 +538,92 @@ Page({
     this.setData({ expandedId: this.data.expandedId === id ? '' : id });
   },
 
+  // 点导入：已有课表时先选「覆盖当前」还是「新建一套」，新用户直接导入
   onImport() {
     if (!this.data.canImport) {
       return;
     }
-    wx.showModal({
-      title: '导入课程',
-      content: '会覆盖当前课表，换成这 ' + this.data.courses.length + ' 门课',
-      confirmText: '导入',
-      success: (res) => {
-        if (!res.confirm) {
-          return;
-        }
-        if (!storage.setCourses(this.parsedCourses)) {
-          wx.showModal({ title: '存不进去', content: '保存失败了，稍后再试一次；如果一直失败，清理一下手机空间再试', showCancel: false });
-          return;
-        }
-        const patch = {};
-        const meta = this.parsedMeta || {};
-        if (meta['学年学期']) {
-          patch.term = meta['学年学期'];
-        }
-        if (meta['班级']) {
-          patch.className = meta['班级'];
-        }
-        if (meta['专业']) {
-          patch.major = meta['专业'];
-        }
-        // 第一次导入时把开学日期按种子学期补上，当前周立刻能算出来
-        if (!storage.getSettings().termStart) {
-          patch.termStart = timetable.SEED_TERM_START;
-        }
-        if (Object.keys(patch).length) {
-          storage.setSettings(patch);
-        }
-        wx.showToast({ title: '已导入', icon: 'success' });
-        this.clearDraft();
-        setTimeout(() => {
-          wx.navigateBack();
-        }, 600);
-      }
+    const meta = this.parsedMeta || {};
+    if (!this.data.hasTt) {
+      this.applyImport('new', meta['学年学期'] || '我的课表');
+      return;
+    }
+    this.setData({
+      importSheet: true,
+      importMode: 'overwrite',
+      newName: meta['学年学期'] || '新的一学期'
     });
+  },
+
+  closeSheet() {
+    this.setData({ importSheet: false });
+  },
+
+  noop() {},
+
+  goTimetables() {
+    wx.navigateTo({ url: '/pages/timetables/timetables' });
+  },
+
+  onPickMode(e) {
+    this.setData({ importMode: e.currentTarget.dataset.mode });
+  },
+
+  onNameInput(e) {
+    this.setData({ newName: e.detail.value });
+  },
+
+  confirmImport() {
+    this.setData({ importSheet: false });
+    if (this.data.importMode === 'overwrite') {
+      this.applyImport('overwrite', this.data.ttName);
+      return;
+    }
+    const name = String(this.data.newName || '').trim() || '我的课表';
+    this.applyImport('new', name);
+  },
+
+  applyImport(mode, name) {
+    const meta = this.parsedMeta || {};
+    let ok = false;
+    if (mode === 'overwrite') {
+      ok = storage.setCourses(this.parsedCourses);
+    } else {
+      ok = !!storage.addTimetable(name, this.parsedCourses, meta);
+    }
+    if (!ok) {
+      wx.showModal({ title: '存不进去', content: '保存失败了，稍后再试一次；如果一直失败，清理一下手机空间再试', showCancel: false });
+      return;
+    }
+    const patch = {};
+    if (meta['学年学期']) {
+      patch.term = meta['学年学期'];
+    }
+    if (meta['班级']) {
+      patch.className = meta['班级'];
+    }
+    if (meta['专业']) {
+      patch.major = meta['专业'];
+    }
+    // 第一次导入时把开学日期按种子学期补上，当前周立刻能算出来
+    if (!storage.getSettings().termStart) {
+      patch.termStart = timetable.SEED_TERM_START;
+    }
+    if (Object.keys(patch).length) {
+      storage.setSettings(patch);
+    }
+    storage.setLastImport({
+      fileName: this.data.fileName || '粘贴的课表文字',
+      count: this.data.courses.length,
+      mode,
+      ttName: storage.getActiveName(),
+      term: meta['学年学期'] || ''
+    });
+    wx.showToast({ title: '已导入', icon: 'success' });
+    this.clearDraft();
+    this.loadTimetables();
+    setTimeout(() => {
+      wx.navigateBack();
+    }, 600);
   }
 });

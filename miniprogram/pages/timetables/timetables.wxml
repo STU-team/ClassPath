@@ -1,0 +1,27 @@
+<view class="page">
+  <view class="group-title">课表</view>
+  <view class="cp-card">
+    <view
+      wx:for="{{items}}"
+      wx:key="id"
+      class="row tt-row {{item.active ? 'tt-on' : ''}}"
+      hover-class="row-on"
+      data-id="{{item.id}}"
+      data-active="{{item.active}}"
+      bindtap="onSwitch"
+    >
+      <view class="tt-main">
+        <view class="tt-name">{{item.name}}<text wx:if="{{item.active}}" class="tt-tag">当前</text></view>
+        <view class="tt-sub">{{item.count}} 门课{{item.term ? ' · ' + item.term : ''}}</view>
+      </view>
+      <text class="tt-op" data-id="{{item.id}}" catchtap="onRename">改名</text>
+      <text class="tt-op danger" data-id="{{item.id}}" catchtap="onRemove">删除</text>
+    </view>
+    <view wx:if="{{items.length === 0}}" class="tt-empty">还没有课表，去导入页导入一份</view>
+  </view>
+
+  <view class="cp-card tt-actions">
+    <view class="tt-btn" hover-class="tt-btn-on" bindtap="onAdd">新建空课表</view>
+  </view>
+  <view class="cp-hint">点一行切换课表；新建的空课表可以到编辑页一节课一节课加。</view>
+</view>

@@ -6,7 +6,8 @@
     "pages/times/times",
     "pages/courses/courses",
     "pages/route/route",
-    "pages/import/import"
+    "pages/import/import",
+    "pages/timetables/timetables"
   ],
   "window": {
     "backgroundTextStyle": "light",
