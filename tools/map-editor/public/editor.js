@@ -217,7 +217,107 @@ function draw() {
   ctx.lineWidth = 1;
   ctx.strokeRect(tx + 0.5, ty + 0.5, w - 1, h - 1);
 
+  drawEdges();
   drawNodes();
+}
+
+// 本层边的端点坐标表：id → [x, y]，避免每条边都遍历一遍节点
+function floorPositions(floorData) {
+  if (!floorData) return new Map();
+  const pos = new Map();
+  for (const node of floorData.nodes) pos.set(node.id, [node.x, node.y]);
+  return pos;
+}
+
+// 边：本层水平边按坐标画直线，两端缺点的悬空边跳过并计数
+function drawEdges() {
+  if (!el.showEdges.checked) return;
+  const floorData = currentFloorData();
+  if (!floorData) return;
+
+  const pos = floorPositions(floorData);
+  const { scale, tx, ty } = state.view;
+  const showWeights = el.showWeights.checked;
+  let dangling = 0;
+
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = 'rgba(47, 111, 237, 0.55)';
+  for (const edge of floorData.edges) {
+    const a = pos.get(edge.node1);
+    const b = pos.get(edge.node2);
+    if (!a || !b) {
+      dangling += 1;
+      continue;
+    }
+    ctx.beginPath();
+    ctx.moveTo(tx + a[0] * scale, ty + a[1] * scale);
+    ctx.lineTo(tx + b[0] * scale, ty + b[1] * scale);
+    ctx.stroke();
+
+    if (showWeights) {
+      const mx = tx + ((a[0] + b[0]) / 2) * scale;
+      const my = ty + ((a[1] + b[1]) / 2) * scale;
+      ctx.font = '10px sans-serif';
+      ctx.fillStyle = '#6b7280';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(String(edge.weight), mx, my - 1);
+    }
+  }
+
+  drawVerticalLinks(pos);
+
+  if (dangling > 0) {
+    ctx.font = '11px sans-serif';
+    ctx.fillStyle = '#d9483b';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(`本层有 ${dangling} 条边端点缺失`, tx + 8, ty + 8);
+  }
+}
+
+// 竖向连接：只画与本层相关的那些，用虚线短桩标出通往哪一层
+function drawVerticalLinks(pos) {
+  const links = (state.map && state.map.vertical_connections) || [];
+  if (links.length === 0) return;
+
+  const floorData = currentFloorData();
+  if (!floorData) return;
+  const localIds = new Set(floorData.nodes.map((n) => n.id));
+
+  const { scale, tx, ty } = state.view;
+  const showWeights = el.showWeights.checked;
+
+  ctx.save();
+  ctx.setLineDash([4, 3]);
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = 'rgba(139, 92, 246, 0.75)';
+  for (const link of links) {
+    const here = localIds.has(link.from) ? link.from : localIds.has(link.to) ? link.to : null;
+    if (!here) continue;
+    const other = here === link.from ? link.to : link.from;
+    const p = pos.get(here);
+    if (!p) continue;
+
+    const x = tx + p[0] * scale;
+    const y = ty + p[1] * scale;
+    const len = 22;
+
+    // 竖向桩：从这里向上/向下延伸一小段虚线，末端写目标楼层
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x, y - len);
+    ctx.stroke();
+
+    const otherFloor = (other.match(/_(\d+)F_/) || other.match(/^(\d)\d\d$/) || [])[1];
+    ctx.font = '10px sans-serif';
+    ctx.fillStyle = '#8b5cf6';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    const label = otherFloor ? `${otherFloor}F` : other.slice(-2);
+    ctx.fillText(showWeights ? `${label} (${link.weight})` : label, x, y - len - 1);
+  }
+  ctx.restore();
 }
 
 // 节点：圆心在图纸坐标，半径按屏幕像素固定，缩放时不会变得不可见
