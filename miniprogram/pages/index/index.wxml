@@ -42,7 +42,7 @@
 
     <block wx:else>
       <view wx:if="{{weekEmpty}}" class="cp-hint seed">第 {{weekNow}} 周没有课</view>
-      <view class="grid {{gridLine === 'solid' ? 'ln-solid' : (gridLine === 'dashed' ? 'ln-dash' : '')}}">
+      <view class="grid">
         <view class="head">
           <view class="head-time"></view>
           <view class="head-day" wx:for="{{cols}}" wx:key="day" wx:for-item="col">{{col.label}}</view>
@@ -58,6 +58,10 @@
             </view>
           </view>
           <view class="cols" style="height:{{gridHeight}}rpx">
+            <view wx:if="{{gridLine !== 'none'}}" class="glines {{gridLine}}">
+              <view class="gl h" wx:for="{{lineTops}}" wx:key="*this" style="top:{{item}}rpx"></view>
+              <view class="gl v" wx:for="{{lineLefts}}" wx:key="*this" style="left:{{item}}%"></view>
+            </view>
             <view class="col" wx:for="{{cols}}" wx:key="day" wx:for-item="col">
               <view
                 class="slot"

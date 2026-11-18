@@ -6,7 +6,7 @@ const timetable = require('../../data/timetable');
 
 Page({
   data: {
-    tab: 'today',
+    tab: 'week',
     weekNow: 1,
     dayLabel: '',
     todayCourses: [],
@@ -95,6 +95,8 @@ Page({
     const currentWeek = timetableUtil.weekOfTerm(settings.termStart, settings.totalWeeks);
     const dayDate = timetableUtil.dateOfTerm(settings.termStart, week, today);
     const dayLabel = schedule.DAY_LABEL[today - 1];
+    // 网格线跟课程块共用同一份行高与列数：改字号/行高/圆角时线自己跟着走，不会错位
+    const lines = schedule.gridLines(grid.rows.length, grid.cols.length, settings.rowHeight);
     this.setData({
       dayLabel,
       // 顶栏和空态要「周三」这种写法，网格表头才用单字「三」
@@ -104,6 +106,10 @@ Page({
       todayCourses: todayList,
       rows: grid.rows,
       cols: grid.cols,
+      lineTops: lines.tops,
+      lineLefts: lines.lefts,
+      lineTops,
+      lineLefts,
       weekEmpty: grid.cols.every((c) => c.blocks.length === 0),
       canJumpToday: !!currentWeek
     });

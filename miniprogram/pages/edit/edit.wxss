@@ -87,7 +87,8 @@
   bottom: 0;
   z-index: 11;
   padding: 20rpx var(--cp-gap) calc(24rpx + env(safe-area-inset-bottom));
-  background: var(--cp-glass-strong);
+  /* 面板用实色底：半透明玻璃底会把下面编辑页的行卡透成一条条色块，看着像多余的色条 */
+  background: #ffffff;
   border: 1rpx solid var(--cp-glass-edge);
   border-bottom: none;
   border-radius: 32rpx 32rpx 0 0;

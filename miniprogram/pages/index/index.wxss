@@ -237,33 +237,49 @@
 }
 
 /* 网格线由设置页切换：默认无线，可选虚线或实线。
-   线画在整张表上——表头下沿、时间列、每个格子，横竖都连续，不会只出现在局部 */
-.grid.ln-solid .head {
-  border-bottom: 1rpx solid var(--cp-line);
+   线是一层覆盖在整块课程区上的独立图层，位置取自行高与列数，
+   所以改行高、字号、圆角、显示周六周日都不会跑偏，也不会被课程块切断 */
+.cols {
+  position: relative;
 }
 
-.grid.ln-solid .tcell {
-  border-right: 1rpx solid var(--cp-line);
-  border-bottom: 1rpx solid var(--cp-line);
+.glines {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  pointer-events: none;
 }
 
-.grid.ln-solid .slot {
-  border-right: 1rpx solid var(--cp-line);
-  border-bottom: 1rpx solid var(--cp-line);
+.glines .gl {
+  position: absolute;
 }
 
-.grid.ln-dash .head {
-  border-bottom: 1rpx dashed var(--cp-line);
+.glines .gl.h {
+  left: 0;
+  right: 0;
+  height: 1rpx;
 }
 
-.grid.ln-dash .tcell {
-  border-right: 1rpx dashed var(--cp-line);
-  border-bottom: 1rpx dashed var(--cp-line);
+.glines .gl.v {
+  top: 0;
+  bottom: 0;
+  width: 1rpx;
 }
 
-.grid.ln-dash .slot {
-  border-right: 1rpx dashed var(--cp-line);
-  border-bottom: 1rpx dashed var(--cp-line);
+.glines.solid .gl.h,
+.glines.solid .gl.v {
+  background: rgba(122, 144, 176, 0.42);
+}
+
+.glines.dashed .gl.h {
+  background-image: repeating-linear-gradient(90deg, rgba(122, 144, 176, 0.42) 0, rgba(122, 144, 176, 0.42) 8rpx, transparent 8rpx, transparent 16rpx);
+}
+
+.glines.dashed .gl.v {
+  background-image: repeating-linear-gradient(180deg, rgba(122, 144, 176, 0.42) 0, rgba(122, 144, 176, 0.42) 8rpx, transparent 8rpx, transparent 16rpx);
 }
 
 /* 课程块只用一层平铺的浅色，不再叠受光渐变。
@@ -271,6 +287,7 @@
 .blk {
   position: absolute;
   box-sizing: border-box;
+  z-index: 2;
   border: 1rpx solid rgba(255, 255, 255, 0.62);
   border-radius: 8rpx;
   padding: 8rpx 10rpx;
