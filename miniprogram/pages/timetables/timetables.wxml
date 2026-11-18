@@ -27,5 +27,4 @@
   </view>
 
   <view class="add" hover-class="add-on" bindtap="onAdd">＋ 新建空课表</view>
-  <view class="cp-hint tip">点一行切换课表</view>
 </view>
