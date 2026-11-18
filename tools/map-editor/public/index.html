@@ -21,6 +21,17 @@
       <label class="toggle"><input type="checkbox" id="showLabels" checked /> 编号标签</label>
       <label class="toggle"><input type="checkbox" id="showWeights" /> 边权重</label>
       <div class="pane-hint">滚轮缩放 · 拖拽平移 · 双击复位<br />N 新建节点 · Esc 取消选中<br />Shift 点两个节点连边</div>
+
+      <h2 class="pane-title section">跨层连接 <span class="count" id="verticalCount">0</span></h2>
+      <div class="vform">
+        <select class="field-input" id="verticalFrom"></select>
+        <select class="field-input" id="verticalTo"></select>
+        <div class="vrow">
+          <input class="field-input" id="verticalWeight" type="number" step="0.01" min="0" value="10" />
+          <button class="btn" id="verticalAdd" type="button">添加</button>
+        </div>
+      </div>
+      <ul class="vlist" id="verticalList"></ul>
     </aside>
 
     <section class="canvas-wrap">

@@ -1,4 +1,4 @@
-// 地图编辑器前端：1-14 阶段支持点选边、改权重、删边。
+// 地图编辑器前端：1-15 阶段支持手动建立与删除跨层连接。
 'use strict';
 
 const state = {
@@ -27,7 +27,13 @@ const el = {
   showNodes: document.getElementById('showNodes'),
   showEdges: document.getElementById('showEdges'),
   showLabels: document.getElementById('showLabels'),
-  showWeights: document.getElementById('showWeights')
+  showWeights: document.getElementById('showWeights'),
+  verticalFrom: document.getElementById('verticalFrom'),
+  verticalTo: document.getElementById('verticalTo'),
+  verticalWeight: document.getElementById('verticalWeight'),
+  verticalAdd: document.getElementById('verticalAdd'),
+  verticalList: document.getElementById('verticalList'),
+  verticalCount: document.getElementById('verticalCount')
 };
 
 // 节点按类型取色：与地图语义对应，一眼能分清
@@ -836,6 +842,105 @@ function switchFloor(floor) {
   draw();
 }
 
+// 跨层连接面板：两端只能选电梯节点，与既有数据的构成保持一致
+function elevatorNodes() {
+  const out = [];
+  if (!state.map) return out;
+  for (const f of state.map.floors) {
+    for (const n of f.nodes) {
+      if (n.type === 'elevator') out.push({ id: n.id, floor: f.floor });
+    }
+  }
+  return out.sort((a, b) => a.floor - b.floor || a.id.localeCompare(b.id));
+}
+
+function fillSelect(sel, items, selectedId) {
+  sel.innerHTML = '';
+  for (const it of items) {
+    const opt = document.createElement('option');
+    opt.value = it.id;
+    opt.textContent = `F${it.floor} · ${it.id}`;
+    if (it.id === selectedId) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+
+function renderVerticalPanel() {
+  const links = (state.map && state.map.vertical_connections) || [];
+  const elevators = elevatorNodes();
+
+  fillSelect(el.verticalFrom, elevators, el.verticalFrom.value);
+  fillSelect(el.verticalTo, elevators, el.verticalTo.value);
+  el.verticalCount.textContent = String(links.length);
+
+  el.verticalList.innerHTML = '';
+  for (let i = 0; i < links.length; i += 1) {
+    const link = links[i];
+    const li = document.createElement('li');
+    li.className = 'vitem';
+    const span = document.createElement('span');
+    span.textContent = `${link.from} → ${link.to}（${link.weight}）`;
+    li.appendChild(span);
+
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'vdel';
+    del.textContent = '×';
+    del.title = '删除这条跨层连接';
+    del.addEventListener('click', () => deleteVertical(i));
+    li.appendChild(del);
+
+    el.verticalList.appendChild(li);
+  }
+}
+
+function addVertical() {
+  const links = (state.map && state.map.vertical_connections) || [];
+  const from = el.verticalFrom.value;
+  const to = el.verticalTo.value;
+  const weight = Number(el.verticalWeight.value);
+
+  if (!from || !to) {
+    window.alert('两端都要选电梯节点');
+    return;
+  }
+  if (from === to) {
+    window.alert('两端不能是同一个节点');
+    return;
+  }
+  if (!Number.isFinite(weight) || weight <= 0) {
+    window.alert('权重必须是正数');
+    return;
+  }
+  const dup = links.find(
+    (v) => (v.from === from && v.to === to) || (v.from === to && v.to === from)
+  );
+  if (dup) {
+    window.alert('这两个节点之间已有跨层连接');
+    return;
+  }
+
+  links.push({ from, to, weight: Math.round(weight * 100) / 100 });
+  state.stats.edges += 1;
+  markDirty();
+  renderStats();
+  renderVerticalPanel();
+  draw();
+}
+
+function deleteVertical(index) {
+  const links = (state.map && state.map.vertical_connections) || [];
+  const link = links[index];
+  if (!link) return;
+  if (!window.confirm(`确定删除跨层连接 ${link.from} → ${link.to}？`)) return;
+  links.splice(index, 1);
+  state.stats.edges -= 1;
+  markDirty();
+  renderStats();
+  renderVerticalPanel();
+  draw();
+}
+
 function setEmptyText(text) {
   el.canvasEmpty.textContent = text;
   el.canvasEmpty.classList.toggle('hidden', !text);
@@ -860,6 +965,7 @@ async function loadAll() {
   fitView();
   loadFloorImage(state.currentFloor);
   draw();
+  renderVerticalPanel();
   setEmptyText('');
   el.saveBtn.disabled = false;
 }
@@ -869,6 +975,8 @@ window.addEventListener('resize', () => {
 });
 
 bindCanvasEvents();
+
+el.verticalAdd.addEventListener('click', addVertical);
 
 window.addEventListener('keydown', (e) => {
   const tag = (e.target && e.target.tagName) || '';

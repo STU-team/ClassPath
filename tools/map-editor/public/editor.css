@@ -161,6 +161,75 @@ body {
   letter-spacing: 0.04em;
 }
 
+.pane-title.section {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.count {
+  font-weight: 400;
+  color: var(--brand);
+}
+
+.vform {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vrow {
+  display: flex;
+  gap: 6px;
+}
+
+.vrow .field-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.vlist {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vitem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--weak);
+  border-bottom: 1px dashed var(--line);
+}
+
+.vitem span {
+  flex: 1;
+  word-break: break-all;
+}
+
+.vdel {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--weak);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.vdel:hover {
+  color: #fff;
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
 .pane-hint {
   margin-top: 16px;
   font-size: 12px;

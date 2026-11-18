@@ -48,7 +48,8 @@ function mkEl(id) {
   });
   return self;
 }
-for (const id of ['floorTabs','stats','saveBtn','canvasEmpty','inspectorEmpty','inspectorFields','showNodes','showEdges','showLabels','showWeights']) boxes[id] = mkEl(id);
+for (const id of ['floorTabs','stats','saveBtn','canvasEmpty','inspectorEmpty','inspectorFields','showNodes','showEdges','showLabels','showWeights','verticalFrom','verticalTo','verticalWeight','verticalAdd','verticalList','verticalCount']) boxes[id] = mkEl(id);
+boxes.verticalWeight.value = '10';
 boxes.saveBtn.disabled = true;
 boxes.board = canvas;
 
@@ -273,6 +274,31 @@ setTimeout(() => {
   expect(sandbox.__state.map.floors[0].edges.length === edCount - 1, '删边后边数应减一');
   expect(sandbox.__state.selectedEdge === null, '删边后应清空选中');
   console.log('删边：', edCount, '->', sandbox.__state.map.floors[0].edges.length);
+
+  // 跨层连接面板：夹具里没有任何电梯节点，先造两个再验证增删
+  const f1 = sandbox.__state.map.floors[0].nodes;
+  f1.push({ id: 'North_elevator_1F_left', x: 400, y: 400, type: 'elevator' });
+  f1.push({ id: 'North_elevator_2F_left', x: 400, y: 400, type: 'elevator' });
+  sandbox.__state.map.floors[1].nodes.push({ id: 'North_elevator_2F_left', x: 400, y: 400, type: 'elevator' });
+  // 重新渲染面板，让下拉里出现电梯节点
+  boxes.verticalFrom.value = 'North_elevator_1F_left';
+  boxes.verticalTo.value = 'North_elevator_2F_left';
+  boxes.verticalWeight.value = '10';
+  boxes.verticalAdd.fire('click');
+  const vLinks = sandbox.__state.map.vertical_connections;
+  expect(vLinks.length === 1, `添加跨层连接后应为 1 条，实际 ${vLinks.length}`);
+  console.log('跨层连接：', JSON.stringify(vLinks));
+
+  // 重复添加应被拒绝
+  boxes.verticalAdd.fire('click');
+  expect(vLinks.length === 1, '重复跨层连接不应新增');
+  console.log('重复跨层拦截：', alerts[alerts.length - 1]);
+
+  // 删除
+  confirmAnswer = true;
+  const vDel = boxes.verticalList.children[0].children[1];
+  vDel.fire('click');
+  expect(sandbox.__state.map.vertical_connections.length === 0, '删除跨层连接后应为 0');
   }
 
   // 点空白处应取消选中
