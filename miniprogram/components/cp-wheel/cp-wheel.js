@@ -1,8 +1,12 @@
-/* 一行多高、可视多高：跟编辑页滚筒完全一致 */
+/* 滚筒组件：单列传 labels/index，多列传 columns（每列 { labels, index }） */
 const ITEM_RPX = 120;
 const VIEW_RPX = 480;
 
-// 远近：居中的那格最实，紧邻略小，再远更淡更小；一律不加粗
+function clamp(v, max) {
+  return Math.max(0, Math.min(max, Number(v) || 0));
+}
+
+// 居中那格最实，相邻略小，再远更淡；不加粗
 function itemsOf(labels, selected) {
   return labels.map((label, i) => {
     const d = Math.abs(i - selected);
@@ -15,33 +19,22 @@ Component({
     visible: { type: Boolean, value: false },
     title: { type: String, value: '' },
     labels: { type: Array, value: [] },
-    index: { type: Number, value: 0 }
+    index: { type: Number, value: 0 },
+    columns: { type: Array, value: [] }
   },
 
   data: {
-    items: [],
-    top: 0,
+    cols: [],
     itemPx: 60,
     viewPx: 240,
     padPx: 90
   },
 
   observers: {
-    'visible, index, labels': function (visible, index, labels) {
-      if (!visible) {
-        return;
+    'visible, index, labels, columns': function (visible, index, labels, columns) {
+      if (visible) {
+        this.build(index, labels, columns);
       }
-      const m = this.metrics();
-      const idx = Math.max(0, Math.min((labels || []).length - 1, Number(index) || 0));
-      this.offset = idx * m.item;
-      this.near = idx;
-      this.setData({
-        items: itemsOf(labels || [], idx),
-        top: this.offset,
-        itemPx: m.item,
-        viewPx: m.view,
-        padPx: m.pad
-      });
     }
   },
 
@@ -52,42 +45,58 @@ Component({
   },
 
   methods: {
-    // 一格多少像素、可视多高、上下各留多少：滚到哪一格，中间就是哪一格
     metrics() {
-      const info = (wx.getWindowInfo && wx.getWindowInfo()) || (wx.getSystemInfoSync && wx.getSystemInfoSync()) || {};
+      const info = (wx.getWindowInfo && wx.getWindowInfo()) || {};
       const ratio = (info.windowWidth || 375) / 750;
       if (!this.itemPx) {
         this.itemPx = ITEM_RPX * ratio;
         this.viewPx = VIEW_RPX * ratio;
         this.padPx = ((VIEW_RPX - ITEM_RPX) / 2) * ratio;
       }
-      return { item: this.itemPx, view: this.viewPx, pad: this.padPx };
+      return this.itemPx;
     },
 
-    // 滚的过程只换远近层次，不动 scroll-top，免得一帧一帧抢滚动位置
+    build(index, labels, columns) {
+      const item = this.metrics();
+      const src = (columns && columns.length) ? columns : [{ labels, index }];
+      this.labelsOfCol = src.map((c) => c.labels || []);
+      this.nears = src.map((c, i) => clamp(c.index, this.labelsOfCol[i].length - 1));
+      this.offsets = this.nears.map((n) => n * item);
+      this.setData({
+        cols: src.map((c, i) => ({
+          items: itemsOf(this.labelsOfCol[i], this.nears[i]),
+          top: this.offsets[i],
+          itemPx: item
+        })),
+        itemPx: item,
+        viewPx: this.viewPx,
+        padPx: this.padPx
+      });
+    },
+
+    // 滚动时只换远近层次，不改 scroll-top
     onScroll(e) {
-      if (!this.itemPx) {
-        return;
-      }
-      const labels = this.data.labels || [];
-      const idx = Math.max(0, Math.min(labels.length - 1, Math.round(e.detail.scrollTop / this.itemPx)));
-      this.offset = e.detail.scrollTop;
-      if (this.near !== idx) {
-        this.near = idx;
-        this.setData({ items: itemsOf(labels, idx) });
+      const ci = Number(e.currentTarget.dataset.col) || 0;
+      const labels = this.labelsOfCol[ci] || [];
+      const idx = clamp(Math.round(e.detail.scrollTop / this.itemPx), labels.length - 1);
+      this.offsets[ci] = e.detail.scrollTop;
+      if (this.nears[ci] !== idx) {
+        this.nears[ci] = idx;
+        this.setData({ ['cols[' + ci + '].items']: itemsOf(labels, idx) });
       }
     },
 
-    // 手一松吸附到最近一格
-    onEnd() {
-      if (!this.itemPx) {
-        return;
-      }
-      const labels = this.data.labels || [];
-      const idx = Math.max(0, Math.min(labels.length - 1, Math.round((this.offset || 0) / this.itemPx)));
-      this.near = idx;
-      this.offset = idx * this.itemPx;
-      this.setData({ items: itemsOf(labels, idx), top: this.offset });
+    // 松手吸附到最近一格
+    onEnd(e) {
+      const ci = Number(e.currentTarget.dataset.col) || 0;
+      const labels = this.labelsOfCol[ci] || [];
+      const idx = clamp(Math.round((this.offsets[ci] || 0) / this.itemPx), labels.length - 1);
+      this.nears[ci] = idx;
+      this.offsets[ci] = idx * this.itemPx;
+      this.setData({
+        ['cols[' + ci + '].top']: this.offsets[ci],
+        ['cols[' + ci + '].items']: itemsOf(labels, idx)
+      });
     },
 
     onCancel() {
@@ -95,9 +104,8 @@ Component({
     },
 
     onConfirm() {
-      const labels = this.data.labels || [];
-      const idx = Math.max(0, Math.min(labels.length - 1, this.near || 0));
-      this.triggerEvent('confirm', { index: idx });
+      const multi = this.nears.length > 1;
+      this.triggerEvent('confirm', multi ? { indices: this.nears.slice() } : { index: this.nears[0] });
     },
 
     noop() {}

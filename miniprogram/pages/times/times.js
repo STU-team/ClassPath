@@ -2,6 +2,14 @@ const storage = require('../../utils/storage');
 const timetableUtil = require('../../utils/timetable');
 
 const MINUTE_PICK = ['40', '45', '50'];
+const HOURS = [];
+const MINUTES = [];
+for (let h = 0; h < 24; h++) {
+  HOURS.push((h < 10 ? '0' : '') + h);
+}
+for (let m = 0; m < 60; m++) {
+  MINUTES.push((m < 10 ? '0' : '') + m);
+}
 
 Page({
   data: {
@@ -9,18 +17,23 @@ Page({
     fixedDuration: true,
     minutePick: MINUTE_PICK,
     minuteIndex: 1,
-    periodMinutes: 45
+    periodMinutes: 45,
+    wheelVisible: false,
+    wheelTitle: '',
+    wheelLabels: [],
+    wheelIndex: 0,
+    wheelColumns: []
   },
 
   onLoad() {
     const s = storage.getSettings();
+    const minutes = s.periodMinutes || 45;
+    const pick = MINUTE_PICK.indexOf(String(minutes));
     this.setData({
       times: timetableUtil.normalizeTimes(s.times, s.periodsPerDay),
       fixedDuration: s.fixedDuration !== false,
-      periodMinutes: s.periodMinutes || 45,
-      minuteIndex: MINUTE_PICK.indexOf(String(s.periodMinutes || 45)) >= 0
-        ? MINUTE_PICK.indexOf(String(s.periodMinutes || 45))
-        : 1
+      periodMinutes: minutes,
+      minuteIndex: pick >= 0 ? pick : 1
     });
   },
 
@@ -37,7 +50,6 @@ Page({
     const index = Number(e.detail.value);
     const minutes = Number(MINUTE_PICK[index]);
     const patch = { minuteIndex: index, periodMinutes: minutes };
-    // 只有在「固定上课时长」打开时，改时长才顺延整张表
     if (this.data.fixedDuration) {
       patch.times = timetableUtil.applyFixed(this.data.times, minutes);
     }
@@ -83,6 +95,59 @@ Page({
     this.setData(patch);
   },
 
+  openMinutesWheel() {
+    this.wheelKey = 'minutes';
+    this.setData({
+      wheelVisible: true,
+      wheelTitle: '每节课时长',
+      wheelLabels: MINUTE_PICK.map((m) => m + ' 分钟'),
+      wheelIndex: this.data.minuteIndex,
+      wheelColumns: []
+    });
+  },
+
+  openTimeWheel(e) {
+    const index = Number(e.currentTarget.dataset.index);
+    const field = e.currentTarget.dataset.field;
+    const value = this.data.times[index][field] || '08:00';
+    const hm = value.split(':');
+    this.wheelKey = 'time';
+    this.timeTarget = { index, field };
+    this.setData({
+      wheelVisible: true,
+      wheelTitle: '第 ' + (index + 1) + ' 节 ' + (field === 'start' ? '开始' : '结束') + '时间',
+      wheelLabels: [],
+      wheelIndex: 0,
+      wheelColumns: [
+        { labels: HOURS, index: Number(hm[0]) || 0 },
+        { labels: MINUTES, index: Number(hm[1]) || 0 }
+      ]
+    });
+  },
+
+  onWheelCancel() {
+    this.setData({ wheelVisible: false });
+  },
+
+  onWheelConfirm(e) {
+    const detail = e.detail || {};
+    this.setData({ wheelVisible: false });
+    if (this.wheelKey === 'minutes') {
+      this.changeMinutes({ detail: { value: detail.index } });
+      return;
+    }
+    const indices = detail.indices || [];
+    const target = this.timeTarget;
+    if (!target) {
+      return;
+    }
+    const value = HOURS[indices[0]] + ':' + MINUTES[indices[1]];
+    this.changeTime({
+      currentTarget: { dataset: { index: target.index, field: target.field } },
+      detail: { value }
+    });
+  },
+
   addPeriod() {
     const times = this.data.times.slice();
     const last = times[times.length - 1];
@@ -99,8 +164,7 @@ Page({
     if (this.data.times.length <= 1) {
       return;
     }
-    const times = this.data.times.slice(0, this.data.times.length - 1);
-    this.setData({ times });
+    this.setData({ times: this.data.times.slice(0, this.data.times.length - 1) });
   },
 
   save() {

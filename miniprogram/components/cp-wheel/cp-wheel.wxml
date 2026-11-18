@@ -1,4 +1,3 @@
-<!-- 通用滚筒选择：和编辑页的滚筒同一套写法（同样的行高、字重、远近、渐隐，不要滚动条） -->
 <view wx:if="{{visible}}" class="mask" bindtap="onCancel"></view>
 <view wx:if="{{visible}}" class="sheet" catchtap="noop">
   <view class="sheet-top">
@@ -9,19 +8,20 @@
   <view class="wheel" style="height:{{viewPx}}px">
     <view class="wheel-line" style="height:{{itemPx}}px;top:{{padPx}}px"></view>
     <view class="wheel-cols">
-      <view class="wcol">
+      <view class="wcol" wx:for="{{cols}}" wx:for-item="col" wx:for-index="ci" wx:key="ci">
         <scroll-view
           class="wheel-col"
           scroll-y
           show-scrollbar="{{false}}"
           enhanced="{{true}}"
           scroll-with-animation
-          scroll-top="{{top}}"
+          scroll-top="{{col.top}}"
+          data-col="{{ci}}"
           bindscroll="onScroll"
           bindtouchend="onEnd"
         >
           <view style="height:{{padPx}}px"></view>
-          <view class="wheel-item {{item.cls}}" wx:for="{{items}}" wx:key="i" style="height:{{itemPx}}px;line-height:{{itemPx}}px">{{item.label}}</view>
+          <view class="wheel-item {{it.cls}}" wx:for="{{col.items}}" wx:for-item="it" wx:key="i" style="height:{{col.itemPx}}px;line-height:{{col.itemPx}}px">{{it.label}}</view>
           <view style="height:{{padPx}}px"></view>
         </scroll-view>
       </view>

@@ -1,3 +1,6 @@
 {
+  "usingComponents": {
+    "cp-wheel": "/components/cp-wheel/cp-wheel"
+  },
   "navigationBarTitleText": "上课时间"
 }

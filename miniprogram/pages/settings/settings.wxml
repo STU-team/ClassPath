@@ -5,11 +5,9 @@
       <text class="label">课表名称</text>
       <input class="input" value="{{name}}" placeholder="我的课表" bindblur="saveName" />
     </view>
-    <view class="row">
+    <view class="row" bindtap="openTermWheel">
       <text class="label">开学时间</text>
-      <picker class="picker" mode="date" value="{{termStart}}" bindchange="changeTermStart">
-        <view class="value">{{termStart || '未设置'}}</view>
-      </picker>
+      <text class="value">{{termStart || '未设置'}} ›</text>
     </view>
     <view class="row" data-key="firstDay" bindtap="openWheel">
       <text class="label">每周起始日</text>
@@ -84,6 +82,7 @@
     title="{{wheelTitle}}"
     labels="{{wheelLabels}}"
     index="{{wheelIndex}}"
+    columns="{{wheelColumns}}"
     bindcancel="onWheelCancel"
     bindconfirm="onWheelConfirm"
   />

@@ -16,8 +16,30 @@ const TOTAL_WEEK_PICK = [];
 for (let i = 1; i <= 30; i++) {
   TOTAL_WEEK_PICK.push(i + ' 周');
 }
+const TERM_YEAR_FROM = 2020;
+const TERM_YEAR_TO = 2035;
+const TERM_YEARS = [];
+for (let y = TERM_YEAR_FROM; y <= TERM_YEAR_TO; y++) {
+  TERM_YEARS.push(y + ' 年');
+}
+const TERM_MONTHS = [];
+const TERM_DAYS = [];
+for (let m = 1; m <= 12; m++) {
+  TERM_MONTHS.push(m + ' 月');
+}
+for (let d = 1; d <= 31; d++) {
+  TERM_DAYS.push((d < 10 ? '0' + d : '' + d) + ' 日');
+}
 
-// 每一行点开哪一卷：标题、可选项目、当前下标、确定后交给原来那个写入函数，保证校验和联动不变
+function pad2(n) {
+  return (n < 10 ? '0' : '') + n;
+}
+
+function daysInMonth(year, month) {
+  return new Date(year, month, 0).getDate();
+}
+
+// 单列滚筒映射：标题、选项、当前下标、确定后走哪个写入函数
 const WHEELS = {
   firstDay: { title: '每周起始日', labels: 'firstDayPick', index: 'firstDayIndex', handler: 'changeFirstDay' },
   week: { title: '当前周', labels: 'weekPick', index: 'weekIndex', handler: 'changeWeek' },
@@ -61,7 +83,8 @@ Page({
     wheelVisible: false,
     wheelTitle: '',
     wheelLabels: [],
-    wheelIndex: 0
+    wheelIndex: 0,
+    wheelColumns: []
   },
 
   onShow() {
@@ -110,18 +133,48 @@ Page({
 
   // 改开学时间后，顺手把当前周校准到按日期算出来的那一周
   changeTermStart(e) {
-    const termStart = e.detail.value;
+    this.applyTermStart(e.detail.value);
+  },
+
+  applyTermStart(termStart) {
     const s = storage.getSettings();
     const week = timetableUtil.weekOfTerm(termStart, s.totalWeeks);
     storage.setSettings({ termStart });
-    const weekPick = this.data.weekPick;
     const patch = { termStart };
     if (week) {
       storage.setWeek(week, true);
       patch.weekNow = week;
-      patch.weekIndex = Math.min(weekPick.length - 1, week - 1);
+      patch.weekIndex = Math.min(this.data.weekPick.length - 1, week - 1);
     }
     this.setData(patch);
+  },
+
+  // 开学时间：年 / 月 / 日三列滚筒，没设置过就从今天起
+  openTermWheel() {
+    const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(this.data.termStart || '');
+    const now = new Date();
+    const year = parts ? Number(parts[1]) : now.getFullYear();
+    const month = parts ? Number(parts[2]) : now.getMonth() + 1;
+    const day = parts ? Number(parts[3]) : now.getDate();
+    this.wheelKey = 'termStart';
+    this.setData({
+      wheelVisible: true,
+      wheelTitle: '开学时间',
+      wheelLabels: [],
+      wheelIndex: 0,
+      wheelColumns: [
+        { labels: TERM_YEARS, index: Math.max(0, year - TERM_YEAR_FROM) },
+        { labels: TERM_MONTHS, index: month - 1 },
+        { labels: TERM_DAYS, index: Math.min(day - 1, daysInMonth(year, month) - 1) }
+      ]
+    });
+  },
+
+  applyTermIndices(indices) {
+    const year = TERM_YEAR_FROM + (Number(indices[0]) || 0);
+    const month = (Number(indices[1]) || 0) + 1;
+    const day = Math.min((Number(indices[2]) || 0) + 1, daysInMonth(year, month));
+    this.applyTermStart(year + '-' + pad2(month) + '-' + pad2(day));
   },
 
   // 打开滚筒：按这一行当前的选中项停住
@@ -138,7 +191,8 @@ Page({
       wheelVisible: true,
       wheelTitle: cfg.title,
       wheelLabels: labels,
-      wheelIndex: index
+      wheelIndex: index,
+      wheelColumns: []
     });
   },
 
@@ -146,14 +200,19 @@ Page({
     this.setData({ wheelVisible: false });
   },
 
-  // 滚筒滚完按确定：转交给原来那套写入函数，保存和联动都跟以前一样
+  // 滚筒按下确定：开学时间走三列，其余交给原来的写入函数
   onWheelConfirm(e) {
-    const cfg = WHEELS[this.wheelKey];
+    const detail = e.detail || {};
     this.setData({ wheelVisible: false });
+    if (this.wheelKey === 'termStart') {
+      this.applyTermIndices(detail.indices || []);
+      return;
+    }
+    const cfg = WHEELS[this.wheelKey];
     if (!cfg) {
       return;
     }
-    this[cfg.handler]({ detail: { value: Number(e.detail.index) } });
+    this[cfg.handler]({ detail: { value: Number(detail.index) } });
   },
 
   changeFirstDay(e) {

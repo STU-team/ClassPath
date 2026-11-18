@@ -177,7 +177,7 @@ Page({
   },
 
   // 底图按楼层铺在 canvas 下面：位置和缩放跟折线用同一套 fitBox，
-  // 这样换层只用换 image 的 src 和四个尺寸，不依赖 canvas 解码 webp
+  // 换层只换 src 和尺寸，不靠 canvas 解码
   syncFloor() {
     if (!this.canvasWidth || !this.canvasHeight) {
       return;

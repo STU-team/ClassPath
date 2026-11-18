@@ -13,7 +13,7 @@ const DRAFT_FIELDS = [
   'rawPreview', 'metaText', 'courses', 'unscheduled', 'unmapped', 'canImport'
 ];
 
-// 文件头判类型：老版 xls 是 OLE 复合文档，xlsx 是 zip，教务系统还常用「假 xls」（其实是 HTML 表格）
+// 按文件头判类型：xls 是 OLE、xlsx 是 zip，教务系统还有「假 xls」（实为 HTML）
 function sniff(bytes) {
   const head = Array.prototype.slice.call(bytes, 0, 8);
   const hex = head.map((b) => (b < 16 ? '0' : '') + b.toString(16)).join(' ');
@@ -107,7 +107,7 @@ Page({
     }
   },
 
-  // 粘贴文字：同样交给 SheetJS 按文本解析，制表符（Excel 复制）和逗号（CSV）都认
+  // 粘贴文字同样交给 SheetJS 解析，制表符和逗号都认
   onPasteInput(e) {
     this.setData({ pasteText: e.detail.value });
   },
@@ -156,7 +156,7 @@ Page({
     }
     let wb;
     try {
-      // 从 Excel 复制出来是制表符分隔，从网页或记事本复制多是逗号，显式告诉它用哪个分隔符
+      // Excel 复制是制表符，网页/记事本多是逗号，显式指定分隔符
       const fs = text.indexOf('\t') >= 0 ? '\t' : ',';
       wb = XLSX.read(text, { type: 'string', FS: fs });
     } catch (err) {
@@ -201,7 +201,7 @@ Page({
   },
 
   // 文本文件按 utf8 读，二进制按 base64 读再还原成字节数组：
-  // 直接让 readFile 吐 ArrayBuffer 时，不同机型拿到的东西不一样，容易被当成文本
+  // readFile 拿 ArrayBuffer 时机型差异大，容易被当成文本
   readFile(file) {
     const isText = /\.(csv|txt)$/i.test(file.name || '');
     wx.getFileSystemManager().readFile({
