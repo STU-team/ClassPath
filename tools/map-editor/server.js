@@ -6,6 +6,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..'); // 仓库根目录
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const FLOORS_DIR = path.join(ROOT, 'frontend', 'floors');
 const HOST = '127.0.0.1';
 const PORT = process.env.MAP_EDITOR_PORT ? Number(process.env.MAP_EDITOR_PORT) : 5180;
 
@@ -63,10 +64,59 @@ function serveStatic(res, baseDir, urlPath) {
   });
 }
 
+// 从 frontend/floors/information 解析各层尺寸，格式形如 "floor_1.png ➔ 2480 × 1777"
+function readFloorInfo() {
+  const infoPath = path.join(FLOORS_DIR, 'information');
+  const raw = fs.readFileSync(infoPath, 'utf8');
+  const floors = [];
+  const re = /floor_(\d+)\.png\s*[➔→>-]+\s*(\d+)\s*[x×*]\s*(\d+)/g;
+  let m;
+  while ((m = re.exec(raw)) !== null) {
+    const floor = Number(m[1]);
+    floors.push({
+      floor,
+      width: Number(m[2]),
+      height: Number(m[3]),
+      image: `/floors/floor_${floor}.png`
+    });
+  }
+  floors.sort((a, b) => a.floor - b.floor);
+  if (floors.length === 0) throw new Error('未能从 frontend/floors/information 解析出任何楼层尺寸');
+  return floors;
+}
+
+function json(res, status, payload) {
+  const body = JSON.stringify(payload);
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store'
+  });
+  res.end(body);
+}
+
+// 接口路由表：返回 true 表示已处理
+function handleApi(req, res, url) {
+  if (url === '/api/floors' && req.method === 'GET') {
+    try {
+      json(res, 200, { ok: true, floors: readFloorInfo() });
+    } catch (err) {
+      json(res, 500, { ok: false, message: (err && err.message) || '读取楼层尺寸失败' });
+    }
+    return true;
+  }
+  return false;
+}
+
 const server = http.createServer((req, res) => {
   const url = req.url || '/';
   if (url.startsWith('/api/')) {
-    sendText(res, 404, '接口尚未实现：' + url);
+    if (handleApi(req, res, url.split('?')[0])) return;
+    sendText(res, 404, '接口不存在：' + url);
+    return;
+  }
+  // 楼层原图直接映射到 frontend/floors/，避免复制一份
+  if (url.startsWith('/floors/')) {
+    serveStatic(res, FLOORS_DIR, url.slice('/floors'.length));
     return;
   }
   serveStatic(res, PUBLIC_DIR, url === '/' ? '/index.html' : url);
@@ -77,4 +127,4 @@ server.listen(PORT, HOST, () => {
   console.log(`仓库根目录：${ROOT}`);
 });
 
-module.exports = { server, resolveUnder };
+module.exports = { server, resolveUnder, readFloorInfo };
