@@ -1,4 +1,4 @@
-// 地图编辑器前端：1-5 阶段负责底图渲染与楼层切换，节点与边尚未绘制。
+// 地图编辑器前端：1-9 阶段支持点选节点并在右侧查看属性，编辑操作后续阶段补齐。
 'use strict';
 
 const state = {
@@ -6,7 +6,7 @@ const state = {
   map: null, // 权威地图 JSON
   stats: { nodes: 0, edges: 0 },
   currentFloor: 1,
-  selection: null, // 后续阶段使用
+  selection: null, // {kind:'node', id} 后续阶段扩展边；null 表示未选中
   view: { scale: 1, tx: 0, ty: 0 }, // 图纸像素 → 屏幕像素
   image: null, // 当前楼层底图（HTMLImageElement）
   imageLoading: false
@@ -37,6 +37,37 @@ const NODE_STYLE = {
 
 function nodeStyle(node) {
   return NODE_STYLE[node.type] || NODE_STYLE.unknown;
+}
+
+function selectedNode() {
+  if (!state.selection || state.selection.kind !== 'node') return null;
+  const floorData = currentFloorData();
+  if (!floorData) return null;
+  return floorData.nodes.find((n) => n.id === state.selection.id) || null;
+}
+
+// 命中测试：取屏幕距离最近的节点，阈值按屏幕像素算，缩小时也能点中
+function nodeAt(clientX, clientY) {
+  const floorData = currentFloorData();
+  if (!floorData) return null;
+  const { scale, tx, ty } = state.view;
+  const rect = el.canvas.getBoundingClientRect();
+  const sx = clientX - rect.left;
+  const sy = clientY - rect.top;
+
+  let best = null;
+  let bestDist = Infinity;
+  for (const node of floorData.nodes) {
+    const x = tx + node.x * scale;
+    const y = ty + node.y * scale;
+    const d = Math.hypot(x - sx, y - sy);
+    if (d < bestDist) {
+      bestDist = d;
+      best = node;
+    }
+  }
+  const hitRadius = Math.max(6, (best ? nodeStyle(best).radius : 3) + 4);
+  return best && bestDist <= hitRadius ? best : null;
 }
 
 // 当前楼层的图数据；跨层竖向连接单独在 vertical_connections 里
@@ -110,12 +141,16 @@ function bindCanvasEvents() {
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
+  let downX = 0;
+  let downY = 0;
 
   el.canvas.addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
     dragging = true;
     lastX = e.clientX;
     lastY = e.clientY;
+    downX = e.clientX;
+    downY = e.clientY;
     el.canvas.style.cursor = 'grabbing';
   });
 
@@ -128,10 +163,14 @@ function bindCanvasEvents() {
     draw();
   });
 
-  window.addEventListener('mouseup', () => {
+  window.addEventListener('mouseup', (e) => {
     if (!dragging) return;
     dragging = false;
     el.canvas.style.cursor = '';
+    // 位移在 3px 内算点击，超过就是拖动画布
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) <= 3) {
+      selectNode(nodeAt(e.clientX, e.clientY));
+    }
   });
 
   el.canvas.addEventListener('dblclick', () => {
@@ -331,12 +370,13 @@ function drawNodes() {
     const style = nodeStyle(node);
     const x = tx + node.x * scale;
     const y = ty + node.y * scale;
+    const isSel = state.selection && state.selection.kind === 'node' && state.selection.id === node.id;
     ctx.beginPath();
-    ctx.arc(x, y, style.radius, 0, Math.PI * 2);
+    ctx.arc(x, y, isSel ? style.radius + 3 : style.radius, 0, Math.PI * 2);
     ctx.fillStyle = style.fill;
     ctx.fill();
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = style.stroke;
+    ctx.lineWidth = isSel ? 2 : 1;
+    ctx.strokeStyle = isSel ? '#111827' : style.stroke;
     ctx.stroke();
   }
 
@@ -354,10 +394,47 @@ function drawNodes() {
   }
 }
 
+// 右侧属性面板：目前只读展示，编辑能力在 1-10 之后逐个补
+function renderInspector() {
+  const node = selectedNode();
+  el.inspectorFields.innerHTML = '';
+  if (!node) {
+    el.inspectorEmpty.style.display = '';
+    return;
+  }
+  el.inspectorEmpty.style.display = 'none';
+
+  const floorData = currentFloorData();
+  const deg = floorData.edges.filter((e) => e.node1 === node.id || e.node2 === node.id).length;
+
+  const rows = [
+    ['编号', node.id],
+    ['类型', node.type || 'unknown'],
+    ['坐标', `x ${node.x} · y ${node.y}`],
+    ['本层连边', String(deg)],
+    ['楼层', String(state.currentFloor)]
+  ];
+  for (const [k, v] of rows) {
+    const dt = document.createElement('dt');
+    dt.textContent = k;
+    const dd = document.createElement('dd');
+    dd.textContent = v;
+    el.inspectorFields.appendChild(dt);
+    el.inspectorFields.appendChild(dd);
+  }
+}
+
+function selectNode(node) {
+  state.selection = node ? { kind: 'node', id: node.id } : null;
+  renderInspector();
+  draw();
+}
+
 function switchFloor(floor) {
   if (floor === state.currentFloor) return;
   state.currentFloor = floor;
   state.selection = null;
+  renderInspector();
   renderFloorTabs();
   renderStats();
   resizeCanvas();
@@ -399,6 +476,12 @@ window.addEventListener('resize', () => {
 });
 
 bindCanvasEvents();
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    selectNode(null);
+  }
+});
 
 for (const box of [el.showNodes, el.showEdges, el.showLabels, el.showWeights]) {
   box.addEventListener('change', draw);

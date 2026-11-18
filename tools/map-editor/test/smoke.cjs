@@ -18,11 +18,13 @@ function makeCtx() {
   });
 }
 
+const canvasListeners = {};
 const canvas = {
   width: 0, height: 0, style: {},
   getContext: () => makeCtx(),
   getBoundingClientRect: () => ({ left: 0, top: 0, width: 900, height: 600 }),
-  addEventListener: () => {},
+  addEventListener: (n, f) => { (canvasListeners[n] = canvasListeners[n] || []).push(f); },
+  fire: (n, ev) => { for (const f of canvasListeners[n] || []) f(ev); },
 };
 
 const boxes = {};
@@ -62,19 +64,51 @@ const sandbox = {
 sandbox.globalThis = sandbox;
 
 vm.createContext(sandbox);
-vm.runInContext(code, sandbox, { filename: file });
+vm.runInContext(code + '\n;globalThis.__state = state;', sandbox, { filename: file });
 
 // 等 fetch 回调链跑完
+const failures = [];
+function expect(cond, msg) {
+  if (!cond) failures.push(msg);
+}
+
 setTimeout(() => {
   const ctxNames = new Set(calls);
   const need = ['arc','fill','stroke','moveTo','lineTo','drawImage','fillText','strokeRect','setLineDash'];
-  const missing = need.filter((n) => !ctxNames.has(n));
-  if (missing.length) {
-    console.error('未调用的绘制方法：', missing.join(', '));
-    process.exit(1);
-  }
+  for (const n of need) expect(ctxNames.has(n), '未调用的绘制方法：' + n);
+
   console.log('绘制调用次数', calls.length);
   console.log('stats 文本：', boxes.stats.textContent);
   console.log('楼层页签数：', boxes.floorTabs.children.length);
+
+  // 点选节点：按 fitView 后的变换把图纸坐标换算成屏幕坐标
+  const view = sandbox.__state.view;
+  const hit = (wx, wy) => ({
+    button: 0,
+    clientX: view.tx + wx * view.scale,
+    clientY: view.ty + wy * view.scale,
+  });
+  const click = (wx, wy) => {
+    const ev = hit(wx, wy);
+    canvas.fire('mousedown', ev);
+    for (const f of listeners.mouseup || []) f(ev);
+  };
+
+  click(100, 200); // 101 教室
+  const texts = boxes.inspectorFields.children.map((c) => c.textContent);
+  expect(texts.includes('101'), '面板未显示选中节点 101，实际：' + texts.join('|'));
+  expect(sandbox.__state.selection && sandbox.__state.selection.id === '101', 'selection 状态未更新');
+
+  console.log('属性面板：', texts.join(' / '));
+
+  // 点空白处应取消选中
+  click(20, 560);
+  expect(sandbox.__state.selection === null, '点空白处未取消选中');
+
+  if (failures.length) {
+    console.error('\n烟测失败：');
+    for (const f of failures) console.error('  ' + f);
+    process.exit(1);
+  }
   console.log('烟测通过');
 }, 100);
