@@ -10,16 +10,16 @@
   ],
   "window": {
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarBackgroundColor": "#F5F7FC",
     "navigationBarTitleText": "ClassPath",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#f5f6f8"
+    "backgroundColor": "#F2F4F9"
   },
   "tabBar": {
     "color": "#8a8f99",
     "selectedColor": "#2f6fed",
-    "backgroundColor": "#ffffff",
-    "borderStyle": "black",
+    "backgroundColor": "#FBFCFE",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/index/index",

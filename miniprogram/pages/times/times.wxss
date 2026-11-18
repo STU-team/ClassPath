@@ -81,7 +81,8 @@
 .t {
   font-size: 28rpx;
   padding: 8rpx 0;
-  background: #f2f4f7;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1rpx solid var(--cp-glass-edge);
   border-radius: 8rpx;
 }
 
