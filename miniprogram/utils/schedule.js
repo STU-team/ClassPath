@@ -279,14 +279,15 @@ function layoutLanes(blocks) {
   return blocks.map((b) => {
     const info = laid[b.id] || { lane: 0, count: 1 };
     const n = info.count;
+    // 每块在格子里左右各留 1.5% 的边，开了网格线时课程正好落在格子中间
     if (n <= 1) {
-      return Object.assign({}, b, { leftPct: 0.5, widthPct: 99 });
+      return Object.assign({}, b, { leftPct: 1.5, widthPct: 97 });
     }
     const unit = 100 / n;
-    // 留一点缝隙，几门课并排时不至于糊成一块
+    // 并排时每块自己也留缝，几门课不至于糊成一块
     return Object.assign({}, b, {
-      leftPct: info.lane * unit + 0.5,
-      widthPct: unit - 1,
+      leftPct: info.lane * unit + 1.5,
+      widthPct: unit - 3,
       narrow: n >= 3
     });
   });

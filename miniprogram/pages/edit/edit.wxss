@@ -314,17 +314,18 @@
 }
 
 
-/* 调色盘：左边饱和度/明度方块，右边一条竖色相条 */
+/* 调色盘：左边饱和度/明度方块，右边一条竖色相条，整组在面板里居中 */
 .cp-body {
   display: flex;
-  align-items: stretch;
+  align-items: center;
+  justify-content: center;
   padding: 8rpx 8rpx 4rpx;
 }
 
 .sv-box {
   position: relative;
-  flex: 0 0 400rpx;
-  width: 400rpx;
+  flex: 0 0 420rpx;
+  width: 420rpx;
   height: 400rpx;
   border-radius: 16rpx;
   overflow: hidden;
@@ -358,8 +359,8 @@
 .hue-bar {
   position: relative;
   width: 48rpx;
-  height: 400rpx;
-  margin-left: 16rpx;
+  height: 420rpx;
+  margin-left: 20rpx;
   border-radius: 24rpx;
   background: linear-gradient(180deg, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
 }

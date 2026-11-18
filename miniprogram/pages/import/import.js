@@ -6,6 +6,13 @@ const schedule = require('../../utils/schedule');
 
 const DAY_LABEL = schedule.DAY_LABEL;
 
+// 解析结果先存一份到本地，看完文件预览回来还能直接导入，不用再选一次文件
+const DRAFT_KEY = 'cp.import.draft';
+const DRAFT_FIELDS = [
+  'fileName', 'fileSize', 'filePath', 'formatLabel', 'sheetName', 'rowCount',
+  'rawPreview', 'metaText', 'courses', 'unscheduled', 'unmapped', 'canImport'
+];
+
 // 文件头判类型：老版 xls 是 OLE 复合文档，xlsx 是 zip，教务系统还常用「假 xls」（其实是 HTML 表格）
 function sniff(bytes) {
   const head = Array.prototype.slice.call(bytes, 0, 8);
@@ -53,7 +60,51 @@ Page({
   },
 
   resetSteps() {
+    this.clearDraft();
     this.setData({ steps: [], status: 'idle', error: '', courses: [], canImport: false });
+  },
+
+  // 预览文件会离开页面，回来时页面可能被重进，把上次解析结果从本地读回来
+  onShow() {
+    if (this.data.status === 'parsed') {
+      return;
+    }
+    const draft = this.readDraft();
+    if (!draft || !draft.courses || !draft.courses.length) {
+      return;
+    }
+    this.parsedCourses = draft.parsedCourses;
+    this.parsedMeta = draft.meta || {};
+    const patch = { status: 'parsed', error: '', steps: draft.steps || [] };
+    DRAFT_FIELDS.forEach((k) => {
+      patch[k] = draft[k];
+    });
+    this.setData(patch);
+  },
+
+  saveDraft(extra) {
+    try {
+      const draft = Object.assign({ parsedCourses: this.parsedCourses, meta: this.parsedMeta }, extra);
+      wx.setStorageSync(DRAFT_KEY, draft);
+    } catch (err) {
+      // 存不进只影响「回来还能导入」这个便利，不影响本次解析结果
+    }
+  },
+
+  readDraft() {
+    try {
+      return wx.getStorageSync(DRAFT_KEY) || null;
+    } catch (err) {
+      return null;
+    }
+  },
+
+  clearDraft() {
+    try {
+      wx.removeStorageSync(DRAFT_KEY);
+    } catch (err) {
+      // 清不掉也无所谓，下次解析会覆盖
+    }
   },
 
   // 粘贴文字：同样交给 SheetJS 按文本解析，制表符（Excel 复制）和逗号（CSV）都认
@@ -428,6 +479,23 @@ Page({
       error: '',
       canImport: courses.length > 0 && unmapped.length === 0
     });
+
+    // 解析结果落一份草稿，页面被重进或看完文件预览回来都能接着导入
+    this.saveDraft({
+      fileName: this.data.fileName,
+      fileSize: this.data.fileSize,
+      filePath: this.data.filePath,
+      formatLabel: this.data.formatLabel,
+      sheetName,
+      rowCount,
+      rawPreview,
+      metaText: metaParts.join(' · '),
+      courses: view,
+      unscheduled: result.unscheduled,
+      unmapped,
+      canImport: courses.length > 0 && unmapped.length === 0,
+      steps: this.data.steps
+    });
   },
 
   // 点课程行展开原始单元格原文，用来看字段有没有被读歪
@@ -471,6 +539,7 @@ Page({
           storage.setSettings(patch);
         }
         wx.showToast({ title: '已导入', icon: 'success' });
+        this.clearDraft();
         setTimeout(() => {
           wx.navigateBack();
         }, 600);

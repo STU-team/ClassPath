@@ -236,13 +236,32 @@
   box-sizing: border-box;
 }
 
-/* 网格线可由用户在设置里切换：默认无线，可选虚线或实线，只画右、下两条边 */
-.slot.ln-solid {
+/* 网格线由设置页切换：默认无线，可选虚线或实线。
+   线画在整张表上——表头下沿、时间列、每个格子，横竖都连续，不会只出现在局部 */
+.grid.ln-solid .head {
+  border-bottom: 1rpx solid var(--cp-line);
+}
+
+.grid.ln-solid .tcell {
   border-right: 1rpx solid var(--cp-line);
   border-bottom: 1rpx solid var(--cp-line);
 }
 
-.slot.ln-dash {
+.grid.ln-solid .slot {
+  border-right: 1rpx solid var(--cp-line);
+  border-bottom: 1rpx solid var(--cp-line);
+}
+
+.grid.ln-dash .head {
+  border-bottom: 1rpx dashed var(--cp-line);
+}
+
+.grid.ln-dash .tcell {
+  border-right: 1rpx dashed var(--cp-line);
+  border-bottom: 1rpx dashed var(--cp-line);
+}
+
+.grid.ln-dash .slot {
   border-right: 1rpx dashed var(--cp-line);
   border-bottom: 1rpx dashed var(--cp-line);
 }

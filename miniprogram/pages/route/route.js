@@ -82,6 +82,8 @@ Page({
         self.canvas.height = info.height * dpr;
         self.canvasCtx = self.canvas.getContext('2d');
         self.canvasCtx.scale(dpr, dpr);
+        // 量到尺寸后先把底图铺好，再画折线，否则第一帧只有线没有底图
+        self.syncFloor();
         self.draw();
         self.startAnimation();
       });
