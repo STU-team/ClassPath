@@ -42,11 +42,11 @@ ClassPath/
 │   ├── pages/route                     去教室页（课程信息、出发入口、楼层条、步骤列表与折线画布）
 │   ├── pages/import                    导入课表（选 .xls/.xlsx 文件 或 粘贴表格文字，预览确认后写入）
 │   ├── libs/xlsx.full.min.js           SheetJS 0.18.5 完整包，只在导入页按需加载
-│   ├── data/courses.js                 内置课表种子（由 schedule/ 下的 JSON 生成）
+│   ├── data/courses.js                 课表种子数据（由 schedule/ 下的 JSON 生成，仅供测试与解析比对）
 │   ├── data/rooms.js                   E 栋 226 个教室节点 id（由地图 JSON 生成）
 │   ├── data/floors.js                  各层图片像素尺寸与 1 楼北门/南门入口节点
 │
-│   ├── assets/floors/                  八张楼层底图 webp（宽 1240，合计约 217KB）
+│   ├── assets/floors/                  八张楼层底图 PNG（宽 1240，合计约 602KB）
 │   ├── data/timetable.js               1-13 小节默认时间与种子学期开学日
 │   ├── utils/storage.js               本地存储统一入口（课表 / 设置 / 周次三组键，带版本号）
 │   ├── utils/schedule.js             课表查询与网格布局纯函数
@@ -154,7 +154,7 @@ node schedule/gen_rooms.cjs         # 教室节点变动时同步 data/rooms.js
 - 课表只存在本地缓存，换手机或清缓存需重新导入
 - 仅覆盖 E 栋教学楼，不含其他楼栋与校园室外路径
 - OCR 自动识别未接入：依赖服务市场插件或认证主体，本轮只做识别结果的编辑确认页
-- 楼层图原图合计约 2.94MB，已压成宽 1240 的 webp（八张 217KB）随主包发布，当前主包约 1.2MB，未超 2MB 上限；B-8 若给更高清版本需重新核算包体
+- 楼层图原图合计约 2.94MB，已压成宽 1240 的 PNG（64 色量化，八张约 602KB）随主包发布，当前主包约 1.74MB，未超 2MB 上限（余量约 268KB）；B-8 若给更高清版本需重新核算包体
 - SheetJS 读取 `.xls`（BIFF 格式）已在 Node 环境验证通过，小程序端仍需在开发者工具内实测确认
 
 ## 相关文档

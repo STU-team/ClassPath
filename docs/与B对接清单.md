@@ -15,7 +15,7 @@
 
 | 项 | 位置 | 说明 |
 | --- | --- | --- |
-| 课程对象 | `miniprogram/data/courses.js`、`utils/storage.js` 的 `cp.courses` | `roomId` 就是地图教室节点 id，B 直接当目标节点用 |
+| 课程对象 | `utils/storage.js` 的 `cp.courses`（导入/编辑后落库；`miniprogram/data/courses.js` 只是测试与解析比对用的种子） | `roomId` 就是地图教室节点 id，B 直接当目标节点用 |
 | 教室清单 | `miniprogram/data/rooms.js`（226 个 id，`schedule/gen_rooms.cjs` 可重跑） | 想批量跑可达性测试时直接拿这份清单遍历 |
 | 页面消费契约 | `utils/engine.js`（适配层）、`utils/routeView.js`（几何换算） | B 只要按契约返回对象，A 侧不用改代码 |
 | 教室可达性与文案校验样本 | 229 / 120 / 515 三条路线的 Python 版结果（已同步给 B，B-3 逐句对齐） | 引擎接入后 A 侧复跑这三条做对照，样例文件已删 |
