@@ -236,8 +236,7 @@
   box-sizing: border-box;
 }
 
-/* 课程块是浅色磨砂玻璃片：颜色与文字色由页面按课程传入，
-   表面那层受光的高光固定在样式里，不跟着每块一起传。
+/* 课程块只用一层平铺的浅色，不再叠受光渐变。
    底色、边线、投影在类里各留一份兜底，单条内联样式没生效也看得见块 */
 .blk {
   position: absolute;
@@ -248,8 +247,6 @@
   overflow: hidden;
   background-color: rgba(255, 255, 255, 0.55);
   box-shadow: 0 8rpx 18rpx rgba(38, 68, 120, 0.14);
-  background-image: radial-gradient(at 12% 0%, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0) 62%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 50%);
 }
 
 .bname {
