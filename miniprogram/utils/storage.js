@@ -151,6 +151,19 @@ function hasCourses() {
   }
 }
 
+// 清掉本机保存的全部东西，回到「全新安装」：课表、设置、周次一起删，
+// 删完之后 hasCourses() 为假，首页才会重新进导入引导
+function resetAll() {
+  try {
+    wx.removeStorageSync(KEYS.courses);
+    wx.removeStorageSync(KEYS.settings);
+    wx.removeStorageSync(KEYS.week);
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
 function setCourses(list) {
   return write(KEYS.courses, list);
 }
@@ -186,6 +199,7 @@ module.exports = {
   setCourses,
   clearCourses,
   hasCourses,
+  resetAll,
   getSettings,
   setSettings,
   getWeek,

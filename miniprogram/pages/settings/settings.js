@@ -177,5 +177,26 @@ Page({
 
   goImport() {
     wx.navigateTo({ url: '/pages/import/import' });
+  },
+
+  // 回到「刚装好」的状态：课表、设置、周次一起清掉，首页会重新显示导入引导
+  resetAll() {
+    const self = this;
+    wx.showModal({
+      title: '重置本地数据',
+      content: '会删掉这台设备上保存的课表、设置和周次，回到刚安装的样子。导入的文件不受影响。',
+      confirmText: '重置',
+      success(res) {
+        if (!res.confirm) {
+          return;
+        }
+        if (!storage.resetAll()) {
+          wx.showToast({ title: '重置失败，请重试', icon: 'none' });
+          return;
+        }
+        self.load();
+        wx.showToast({ title: '已重置', icon: 'none' });
+      }
+    });
   }
 });
