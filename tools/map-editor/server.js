@@ -7,6 +7,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..', '..'); // 仓库根目录
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const FLOORS_DIR = path.join(ROOT, 'frontend', 'floors');
+const MAP_PATH = path.join(ROOT, 'backend', 'building_E_simplified_map.json');
 const HOST = '127.0.0.1';
 const PORT = process.env.MAP_EDITOR_PORT ? Number(process.env.MAP_EDITOR_PORT) : 5180;
 
@@ -94,6 +95,10 @@ function json(res, status, payload) {
   res.end(body);
 }
 
+function readMap() {
+  return JSON.parse(fs.readFileSync(MAP_PATH, 'utf8'));
+}
+
 // 接口路由表：返回 true 表示已处理
 function handleApi(req, res, url) {
   if (url === '/api/floors' && req.method === 'GET') {
@@ -101,6 +106,22 @@ function handleApi(req, res, url) {
       json(res, 200, { ok: true, floors: readFloorInfo() });
     } catch (err) {
       json(res, 500, { ok: false, message: (err && err.message) || '读取楼层尺寸失败' });
+    }
+    return true;
+  }
+  if (url === '/api/map' && req.method === 'GET') {
+    try {
+      const map = readMap();
+      let nodes = 0;
+      let edges = 0;
+      for (const f of map.floors) {
+        nodes += f.nodes.length;
+        edges += f.edges.length;
+      }
+      edges += (map.vertical_connections || []).length;
+      json(res, 200, { ok: true, map, stats: { nodes, edges } });
+    } catch (err) {
+      json(res, 500, { ok: false, message: (err && err.message) || '读取地图 JSON 失败' });
     }
     return true;
   }
