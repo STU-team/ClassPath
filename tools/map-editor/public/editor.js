@@ -1,4 +1,4 @@
-// 地图编辑器前端：1-13 阶段支持 Shift 点两个节点连边，权重按欧氏距离算。
+// 地图编辑器前端：1-14 阶段支持点选边、改权重、删边。
 'use strict';
 
 const state = {
@@ -12,7 +12,8 @@ const state = {
   imageLoading: false,
   dirty: false, // 有未保存改动时置 true，保存按钮据此提示
   cursor: null, // 光标在画布上的屏幕坐标，新建节点用
-  linkFrom: null // Shift 连边的第一个端点 id，null 表示尚未开始
+  linkFrom: null, // Shift 连边的第一个端点 id，null 表示尚未开始
+  selectedEdge: null // 选中边的下标（本层 edges 数组内），null 表示未选中
 };
 
 const el = {
@@ -104,6 +105,52 @@ function selectedNode() {
   const floorData = currentFloorData();
   if (!floorData) return null;
   return floorData.nodes.find((n) => n.id === state.selection.id) || null;
+}
+
+function selectedEdge() {
+  const floorData = currentFloorData();
+  if (!floorData || state.selectedEdge === null) return null;
+  return floorData.edges[state.selectedEdge] || null;
+}
+
+// 边命中：点到线段的屏幕距离足够近即算选中，阈值按屏幕像素固定
+function edgeAt(clientX, clientY) {
+  const floorData = currentFloorData();
+  if (!floorData) return null;
+  const pos = floorPositions(floorData);
+  const { scale, tx, ty } = state.view;
+  const rect = el.canvas.getBoundingClientRect();
+  const px = clientX - rect.left;
+  const py = clientY - rect.top;
+
+  let bestIdx = -1;
+  let bestDist = Infinity;
+  for (let i = 0; i < floorData.edges.length; i += 1) {
+    const e = floorData.edges[i];
+    const a = pos.get(e.node1);
+    const b = pos.get(e.node2);
+    if (!a || !b) continue;
+    const ax = tx + a[0] * scale;
+    const ay = ty + a[1] * scale;
+    const bx = tx + b[0] * scale;
+    const by = ty + b[1] * scale;
+    const d = distToSegment(px, py, ax, ay, bx, by);
+    if (d < bestDist) {
+      bestDist = d;
+      bestIdx = i;
+    }
+  }
+  return bestDist <= 5 ? bestIdx : -1;
+}
+
+function distToSegment(px, py, ax, ay, bx, by) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq === 0) return Math.hypot(px - ax, py - ay);
+  let t = ((px - ax) * dx + (py - ay) * dy) / lenSq;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
 
 // 命中测试：取屏幕距离最近的节点，阈值按屏幕像素算，缩小时也能点中
@@ -268,9 +315,9 @@ function bindCanvasEvents() {
     dragStart = null;
     el.canvas.style.cursor = '';
 
-    // 没拖动就是一次点击：命中节点已在上面的 mousedown 里选中，点空白则清空选中
+    // 没拖动就是一次点击：点空白则清空选中
     if (wasMode === 'pan' && moved <= 3) {
-      selectNode(nodeAt(e.clientX, e.clientY));
+      selectAt(e.clientX, e.clientY);
     }
   });
 
@@ -390,16 +437,20 @@ function drawEdges() {
 
   ctx.lineWidth = 1.2;
   ctx.strokeStyle = 'rgba(47, 111, 237, 0.55)';
-  for (const edge of floorData.edges) {
+  for (let i = 0; i < floorData.edges.length; i += 1) {
+    const edge = floorData.edges[i];
     const a = pos.get(edge.node1);
     const b = pos.get(edge.node2);
     if (!a || !b) {
       dangling += 1;
       continue;
     }
+    const isSel = state.selectedEdge === i;
     ctx.beginPath();
     ctx.moveTo(tx + a[0] * scale, ty + a[1] * scale);
     ctx.lineTo(tx + b[0] * scale, ty + b[1] * scale);
+    ctx.lineWidth = isSel ? 3 : 1.2;
+    ctx.strokeStyle = isSel ? '#f59e0b' : 'rgba(47, 111, 237, 0.55)';
     ctx.stroke();
 
     if (showWeights) {
@@ -504,12 +555,18 @@ function drawNodes() {
   }
 }
 
-// 右侧属性面板：类型可改，删除按钮附二次确认
+// 右侧属性面板：节点可改类型/删除，边可改权重/删除
 function renderInspector() {
   const node = selectedNode();
   el.inspectorFields.innerHTML = '';
   if (!node) {
-    el.inspectorEmpty.style.display = '';
+    const edge = selectedEdge();
+    if (!edge) {
+      el.inspectorEmpty.style.display = '';
+      return;
+    }
+    el.inspectorEmpty.style.display = 'none';
+    renderEdgeInspector(edge);
     return;
   }
   el.inspectorEmpty.style.display = 'none';
@@ -574,6 +631,88 @@ function renderInspector() {
   el.inspectorFields.appendChild(delDd);
 }
 
+// 边属性：可改权重、可删除；权重影响 A* 的路径选择，改完建议重跑路线预览
+function renderEdgeInspector(edge) {
+  const floorData = currentFloorData();
+  const pos = floorPositions(floorData);
+  const a = pos.get(edge.node1);
+  const b = pos.get(edge.node2);
+  const geometric =
+    a && b ? Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) * 100) / 100 : null;
+
+  const rows = [
+    ['两端', `${edge.node1} — ${edge.node2}`],
+    ['几何距离', geometric === null ? '端点缺失' : String(geometric)],
+    ['楼层', String(state.currentFloor)]
+  ];
+  for (const [k, v] of rows) {
+    const dt = document.createElement('dt');
+    dt.textContent = k;
+    const dd = document.createElement('dd');
+    dd.textContent = v;
+    el.inspectorFields.appendChild(dt);
+    el.inspectorFields.appendChild(dd);
+  }
+
+  const wt = document.createElement('dt');
+  wt.textContent = '权重';
+  const wd = document.createElement('dd');
+  const input = document.createElement('input');
+  input.type = 'number';
+  input.className = 'field-input';
+  input.step = '0.01';
+  input.min = '0';
+  input.value = String(edge.weight);
+  input.addEventListener('change', () => {
+    const v = Number(input.value);
+    if (!Number.isFinite(v) || v <= 0) {
+      window.alert('权重必须是正数');
+      input.value = String(edge.weight);
+      return;
+    }
+    edge.weight = Math.round(v * 100) / 100;
+    markDirty();
+    renderInspector(); // 重绘以刷新"权重与几何距离不同"的提示
+    draw();
+  });
+  wd.appendChild(input);
+  el.inspectorFields.appendChild(wt);
+  el.inspectorFields.appendChild(wd);
+
+  if (geometric !== null && Math.abs(edge.weight - geometric) > 0.01) {
+    const hint = document.createElement('dd');
+    hint.className = 'hint';
+    hint.textContent = '权重与几何距离不同（可能是刻意调整或数据遗留）';
+    el.inspectorFields.appendChild(hint);
+  }
+
+  const dt = document.createElement('dt');
+  dt.textContent = '操作';
+  const dd = document.createElement('dd');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn danger';
+  btn.textContent = '删除这条边';
+  btn.addEventListener('click', () => deleteEdge(edge));
+  dd.appendChild(btn);
+  el.inspectorFields.appendChild(dt);
+  el.inspectorFields.appendChild(dd);
+}
+
+function deleteEdge(edge) {
+  const floorData = currentFloorData();
+  if (!floorData) return;
+  if (!window.confirm(`确定删除边 ${edge.node1} — ${edge.node2}？`)) return;
+  const idx = floorData.edges.indexOf(edge);
+  if (idx >= 0) floorData.edges.splice(idx, 1);
+  state.stats.edges -= 1;
+  state.selectedEdge = null;
+  markDirty();
+  renderStats();
+  renderInspector();
+  draw();
+}
+
 // 删除节点：连同本层边与跨层连接一起清掉，避免留下悬空边
 function deleteNode(node) {
   const floorData = currentFloorData();
@@ -606,8 +745,28 @@ function deleteNode(node) {
 
 function selectNode(node) {
   state.selection = node ? { kind: 'node', id: node.id } : null;
+  if (node) state.selectedEdge = null;
   renderInspector();
   draw();
+}
+
+// 选中边：清掉节点选中，两者互斥，属性面板只展示一个对象
+function selectEdge(index) {
+  state.selectedEdge = index;
+  if (index !== null) state.selection = null;
+  renderInspector();
+  draw();
+}
+
+// 点击优先级：节点 > 边 > 空白
+function selectAt(clientX, clientY) {
+  const node = nodeAt(clientX, clientY);
+  if (node) {
+    selectNode(node);
+    return;
+  }
+  const idx = edgeAt(clientX, clientY);
+  selectEdge(idx >= 0 ? idx : null);
 }
 
 // 欧氏距离取两位小数，与地图 JSON 里既有权重的精度一致

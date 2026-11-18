@@ -231,6 +231,48 @@ setTimeout(() => {
   shiftClick('entrance_north');
   expect(sandbox.__state.map.floors[0].edges.length === edgeCount, '重复连边不应新增边');
   console.log('重复连边拦截：', alerts[alerts.length - 1]);
+
+  // 点选边：取 1N1—entrance_north 的中点去点，应选中该边
+  const find2 = (id) => sandbox.__state.map.floors[0].nodes.find((n) => n.id === id);
+  const a1 = find2('1N1');
+  const b1 = find2('entrance_north');
+  const midX = (a1.x + b1.x) / 2;
+  const midY = (a1.y + b1.y) / 2;
+  const midEv = { ...hit(midX, midY), button: 0 };
+  canvas.fire('mousedown', midEv);
+  for (const f of listeners.mouseup || []) f(midEv);
+  expect(sandbox.__state.selectedEdge !== null, '点边中点应选中边');
+  expect(sandbox.__state.selection === null, '选中边时应清空节点选中');
+  const edgeTexts = boxes.inspectorFields.children.map((c) => c.textContent).join('|');
+  expect(edgeTexts.includes('1N1 — entrance_north'), '边属性面板未显示两端：' + edgeTexts);
+  console.log('边属性：', edgeTexts);
+
+  // 改权重
+  const wInput = boxes.inspectorFields.children
+    .filter((c) => c.children && c.children.length && c.children[0].type === 'number')[0]
+    .children[0];
+  wInput.value = '123.45';
+  wInput.fire('change');
+  const selEdge = sandbox.__state.map.floors[0].edges[sandbox.__state.selectedEdge];
+  expect(selEdge.weight === 123.45, `权重应写回 123.45，实际 ${selEdge.weight}`);
+  console.log('改权重后：', selEdge.weight);
+
+  // 非法权重应被拒绝并还原
+  wInput.value = '-5';
+  wInput.fire('change');
+  expect(selEdge.weight === 123.45, '非法权重不应写入');
+  console.log('非法权重拦截：', alerts[alerts.length - 1]);
+
+  // 删边
+  const edCount = sandbox.__state.map.floors[0].edges.length;
+  const delEdgeBtn = boxes.inspectorFields.children
+    .filter((c) => c.children && c.children.length && c.children[0].textContent === '删除这条边')[0]
+    .children[0];
+  confirmAnswer = true;
+  delEdgeBtn.fire('click');
+  expect(sandbox.__state.map.floors[0].edges.length === edCount - 1, '删边后边数应减一');
+  expect(sandbox.__state.selectedEdge === null, '删边后应清空选中');
+  console.log('删边：', edCount, '->', sandbox.__state.map.floors[0].edges.length);
   }
 
   // 点空白处应取消选中
