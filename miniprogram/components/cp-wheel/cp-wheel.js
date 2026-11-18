@@ -1,4 +1,4 @@
-/* 滚筒组件：单列传 labels/index，多列传 columns（每列 { labels, index }） */
+/* 滚筒组件：单列传 labels/index，多列传 columns（{ labels, index, ring, title }） */
 const ITEM_RPX = 120;
 const VIEW_RPX = 480;
 
@@ -7,9 +7,13 @@ function clamp(v, max) {
 }
 
 // 居中那格最实，相邻略小，再远更淡；不加粗
-function itemsOf(labels, selected) {
+function itemsOf(labels, selected, ring) {
+  const n = labels.length;
   return labels.map((label, i) => {
-    const d = Math.abs(i - selected);
+    let d = Math.abs(i - selected);
+    if (ring && d > n / 2) {
+      d = n - d;
+    }
     return { label, i, cls: d === 0 ? 'near' : d === 1 ? 'near1' : 'far' };
   });
 }
@@ -20,11 +24,17 @@ Component({
     title: { type: String, value: '' },
     labels: { type: Array, value: [] },
     index: { type: Number, value: 0 },
-    columns: { type: Array, value: [] }
+    columns: { type: Array, value: [] },
+    // 底部按钮文案，默认「确定」
+    confirmText: { type: String, value: '确定' },
+    // 多列必须从小到大：拖动某列越界时，把它后面的列推上去
+    ordered: { type: Boolean, value: false }
   },
 
   data: {
     cols: [],
+    heads: [],
+    headOn: false,
     itemPx: 60,
     viewPx: 240,
     padPx: 90
@@ -58,45 +68,100 @@ Component({
 
     build(index, labels, columns) {
       const item = this.metrics();
-      const src = (columns && columns.length) ? columns : [{ labels, index }];
+      const src = columns && columns.length ? columns : [{ labels, index }];
       this.labelsOfCol = src.map((c) => c.labels || []);
+      this.rings = src.map((c) => !!c.ring);
       this.nears = src.map((c, i) => clamp(c.index, this.labelsOfCol[i].length - 1));
-      this.offsets = this.nears.map((n) => n * item);
+      this.tops = this.nears.map((n, i) => (this.rings[i] ? this.labelsOfCol[i].length + n : n) * item);
+      const heads = src.map((c) => c.title || '');
       this.setData({
         cols: src.map((c, i) => ({
-          items: itemsOf(this.labelsOfCol[i], this.nears[i]),
-          top: this.offsets[i],
+          items: this.itemsAt(i, this.nears[i]),
+          top: this.tops[i],
+          ring: this.rings[i],
           itemPx: item
         })),
+        heads,
+        headOn: heads.some((t) => !!t),
         itemPx: item,
         viewPx: this.viewPx,
         padPx: this.padPx
       });
     },
 
-    // 滚动时只换远近层次，不改 scroll-top
+    // 循环列铺三份，同三份内容完全一样，平移回中间看不出跳动
+    itemsAt(ci, real) {
+      const labels = this.labelsOfCol[ci] || [];
+      if (!this.rings[ci]) {
+        return itemsOf(labels, real, false);
+      }
+      const n = labels.length;
+      const base = itemsOf(labels, real, true);
+      const out = [];
+      for (let copy = 0; copy < 3; copy++) {
+        for (let i = 0; i < n; i++) {
+          out.push({ label: labels[i], i: copy * n + i, cls: base[i].cls });
+        }
+      }
+      return out;
+    },
+
+    // 滚动时只换远近层次；循环列越过边界立刻平移回中间
     onScroll(e) {
       const ci = Number(e.currentTarget.dataset.col) || 0;
-      const labels = this.labelsOfCol[ci] || [];
-      const idx = clamp(Math.round(e.detail.scrollTop / this.itemPx), labels.length - 1);
-      this.offsets[ci] = e.detail.scrollTop;
-      if (this.nears[ci] !== idx) {
-        this.nears[ci] = idx;
-        this.setData({ ['cols[' + ci + '].items']: itemsOf(labels, idx) });
+      const n = (this.labelsOfCol[ci] || []).length;
+      let idx = clamp(Math.round(e.detail.scrollTop / this.itemPx), this.rings[ci] ? n * 3 - 1 : n - 1);
+      let top = e.detail.scrollTop;
+      if (this.rings[ci]) {
+        if (idx < n) {
+          idx += n;
+          top = idx * this.itemPx;
+        } else if (idx >= n * 2) {
+          idx -= n;
+          top = idx * this.itemPx;
+        }
+      }
+      const real = idx % n;
+      this.tops[ci] = top;
+      if (this.nears[ci] !== real || (this.rings[ci] && Math.abs(e.detail.scrollTop - top) > 1)) {
+        this.nears[ci] = real;
+        const patch = { ['cols[' + ci + '].items']: this.itemsAt(ci, real) };
+        // 循环列平移回中间时要一起改写 scroll-top，普通列在滚动中不动它
+        if (this.rings[ci]) {
+          patch['cols[' + ci + '].top'] = top;
+        }
+        this.setData(patch);
       }
     },
 
-    // 松手吸附到最近一格
+    // 松手吸附到最近一格，循环列回中间那一份；多列按 ordered 推平
     onEnd(e) {
       const ci = Number(e.currentTarget.dataset.col) || 0;
-      const labels = this.labelsOfCol[ci] || [];
-      const idx = clamp(Math.round((this.offsets[ci] || 0) / this.itemPx), labels.length - 1);
-      this.nears[ci] = idx;
-      this.offsets[ci] = idx * this.itemPx;
-      this.setData({
-        ['cols[' + ci + '].top']: this.offsets[ci],
-        ['cols[' + ci + '].items']: itemsOf(labels, idx)
+      const n = (this.labelsOfCol[ci] || []).length;
+      const idx = clamp(Math.round((this.tops[ci] || 0) / this.itemPx), this.rings[ci] ? n * 3 - 1 : n - 1);
+      const real = this.rings[ci] ? idx % n : idx;
+      this.nears[ci] = real;
+
+      if (this.data.ordered) {
+        this.nears.forEach((v, j) => {
+          if (j === ci) {
+            return;
+          }
+          const max = (this.labelsOfCol[j] || []).length - 1;
+          if ((j < ci && v > real) || (j > ci && v < real)) {
+            this.nears[j] = clamp(real, max);
+          }
+        });
+      }
+
+      const patch = {};
+      this.nears.forEach((v, j) => {
+        const nj = (this.labelsOfCol[j] || []).length;
+        this.tops[j] = (this.rings[j] ? nj + v : v) * this.itemPx;
+        patch['cols[' + j + '].items'] = this.itemsAt(j, v);
+        patch['cols[' + j + '].top'] = this.tops[j];
       });
+      this.setData(patch);
     },
 
     onCancel() {

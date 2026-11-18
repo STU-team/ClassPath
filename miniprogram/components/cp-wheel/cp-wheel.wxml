@@ -5,6 +5,10 @@
     <view class="sheet-x" hover-class="sheet-x-on" bindtap="onCancel">×</view>
   </view>
 
+  <view wx:if="{{headOn}}" class="wheel-head">
+    <text class="wheel-col-title" wx:for="{{heads}}" wx:for-item="head" wx:key="index">{{head}}</text>
+  </view>
+
   <view class="wheel" style="height:{{viewPx}}px">
     <view class="wheel-line" style="height:{{itemPx}}px;top:{{padPx}}px"></view>
     <view class="wheel-cols">
@@ -14,7 +18,7 @@
           scroll-y
           show-scrollbar="{{false}}"
           enhanced="{{true}}"
-          scroll-with-animation
+          scroll-with-animation="{{!col.ring}}"
           scroll-top="{{col.top}}"
           data-col="{{ci}}"
           bindscroll="onScroll"
@@ -30,5 +34,5 @@
     <view class="wheel-fade bottom"></view>
   </view>
 
-  <view class="go" hover-class="go-on" bindtap="onConfirm">确定</view>
+  <view class="go" hover-class="go-on" bindtap="onConfirm">{{confirmText}}</view>
 </view>
