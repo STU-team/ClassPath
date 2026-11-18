@@ -17,19 +17,20 @@ const BLOCK_ROWS = [
 
 // 课程块配色。同一门课固定同色；同一列里紧挨着的两块如果撞色，
 // 会沿调色板往后挪一位，保证上下相邻的课一眼能分开。
+// 全部用低饱和的浅色，块与块之间靠色相区分而不是靠深色压场。
 const COLORS = [
-  '#e05252',
-  '#e8883c',
-  '#c9a227',
-  '#5ba55b',
-  '#3aa58f',
-  '#3aa0c0',
-  '#4a7fe0',
-  '#6a5acd',
-  '#a05acd',
-  '#d05a9a',
-  '#8a6a54',
-  '#546a8a'
+  '#f3a9a6',
+  '#f5c39a',
+  '#efd894',
+  '#cfe0a0',
+  '#a9dcb8',
+  '#98d9d3',
+  '#a9cded',
+  '#a9b7e8',
+  '#c2ace7',
+  '#d8b0df',
+  '#f0b3ce',
+  '#bcc7d6'
 ];
 
 const WEEK_MIN = 1;
@@ -55,10 +56,20 @@ function weekRanges(weeks) {
 
 function activeInWeek(course, week) {
   const ranges = weekRanges(course.weeks);
-  if (ranges) {
-    return ranges.some((r) => r[0] <= week && week <= r[1]);
+  const hit = ranges
+    ? ranges.some((r) => r[0] <= week && week <= r[1])
+    : course.weekStart <= week && week <= course.weekEnd;
+  if (!hit) {
+    return false;
   }
-  return course.weekStart <= week && week <= course.weekEnd;
+  // 有的课只上单周或双周，没有这个字段就是每周都上
+  if (course.weekMode === 'odd' && week % 2 === 0) {
+    return false;
+  }
+  if (course.weekMode === 'even' && week % 2 !== 0) {
+    return false;
+  }
+  return true;
 }
 
 function colorOf(name) {
@@ -68,6 +79,72 @@ function colorOf(name) {
     h = (h * 31 + text.charCodeAt(i)) % 997;
   }
   return COLORS[h % COLORS.length];
+}
+
+// 浅色底上白字读不清，文字色取同一色相压暗一档，块色和字色天然配套
+function hslOf(r, g, b) {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (!d) {
+    return { h: 0, s: 0, l };
+  }
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h;
+  if (max === rn) {
+    h = ((gn - bn) / d + (gn < bn ? 6 : 0)) / 6;
+  } else if (max === gn) {
+    h = ((bn - rn) / d + 2) / 6;
+  } else {
+    h = ((rn - gn) / d + 4) / 6;
+  }
+  return { h, s, l };
+}
+
+function hslToHex(h, s, l) {
+  const hue = (p, q, t) => {
+    let vt = t;
+    if (vt < 0) vt += 1;
+    if (vt > 1) vt -= 1;
+    if (vt < 1 / 6) return p + (q - p) * 6 * vt;
+    if (vt < 1 / 2) return q;
+    if (vt < 2 / 3) return p + (q - p) * (2 / 3 - vt) * 6;
+    return p;
+  };
+  let out;
+  if (!s) {
+    const v = Math.round(l * 255);
+    out = [v, v, v];
+  } else {
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    out = [hue(p, q, h + 1 / 3), hue(p, q, h), hue(p, q, h - 1 / 3)].map((v) => Math.round(v * 255));
+  }
+  return '#' + out.map((v) => (v < 16 ? '0' : '') + v.toString(16)).join('');
+}
+
+// 课程块做成浅色磨砂玻璃：底色是本课程的颜色（半透，底光能透上来），
+// 表面一层迎光高光，再借同色投影与内高光做出一点厚度
+function glassOf(hex) {
+  const text = String(hex || '#a9cded').replace('#', '');
+  const r = parseInt(text.slice(0, 2), 16) || 169;
+  const g = parseInt(text.slice(2, 4), 16) || 205;
+  const b = parseInt(text.slice(4, 6), 16) || 237;
+  const rgb = r + ',' + g + ',' + b;
+  const base = hslOf(r, g, b);
+  return {
+    tint: 'rgba(' + rgb + ',0.72)',
+    edge: 'rgba(255, 255, 255, 0.62)',
+    // 同色投影压重一点 + 顶部一道内高光，块才浮起来
+    glow:
+      '0 10rpx 22rpx rgba(' + rgb + ',0.44), 0 2rpx 4rpx rgba(' + rgb + ',0.22), ' +
+      'inset 0 1rpx 0 rgba(255, 255, 255, 0.62)',
+    ink: hslToHex(base.h, Math.max(0.5, Math.min(0.66, base.s + 0.1)), 0.24)
+  };
 }
 
 // 卡片要用的字段在这里一次算好，页面不再做判断
@@ -83,12 +160,18 @@ function decorate(course) {
     // 网格里窄块只放得下短标签：E 栋用教室号，其他场地用「B栋综合楼」这种前缀
     roomShort: course.roomId ? course.roomId : (place.split('-')[0] || ''),
     block: course.block,
+    // 单双周要跟着走，详情卡上的周数才能标出「（单周）」
+    weekMode: course.weekMode || 'all',
+    // 小节范围必须带过来：网格按它算高度，丢了就只能按整个大节兜底，会多画几节
+    sections: course.sections || '',
     blockLabel: BLOCK_LABEL[course.block - 1] || '',
     day: course.day,
     weekStart: course.weekStart,
     weekEnd: course.weekEnd,
     note: course.note || '',
-    color: colorOf(course.name)
+    credit: course.credit || '',
+    customTime: course.customTime || null,
+    color: course.color || colorOf(course.name)
   };
 }
 
@@ -130,6 +213,10 @@ function timeTextOf(course, times) {
   const first = rows[span.start - 1] || {};
   const last = rows[span.end - 1] || {};
   const secText = span.start === span.end ? '第 ' + span.start + ' 节' : '第 ' + span.start + ' - ' + span.end + ' 节';
+  const custom = course.customTime;
+  if (custom && custom.on && custom.start && custom.end) {
+    return secText + '  ' + custom.start + ' - ' + custom.end;
+  }
   if (!first.start || !last.end) {
     return secText;
   }
@@ -137,10 +224,11 @@ function timeTextOf(course, times) {
 }
 
 function weekTextOf(course) {
+  const modeText = course.weekMode === 'odd' ? '（单周）' : course.weekMode === 'even' ? '（双周）' : '';
   if (course.weekStart === course.weekEnd) {
-    return '第 ' + course.weekStart + ' 周';
+    return '第 ' + course.weekStart + ' 周' + modeText;
   }
-  return '第 ' + course.weekStart + ' - ' + course.weekEnd + ' 周';
+  return '第 ' + course.weekStart + ' - ' + course.weekEnd + ' 周' + modeText;
 }
 
 // 某周某天要上的课，按大节从早到晚
@@ -242,17 +330,28 @@ function buildGrid(list, week, opts) {
   // 每小节一行，top 用来画同一条横向分割线，左右两侧共用，保证线永远对得上
   const rows = times.map((t, i) => ({ no: t.no, start: t.start, end: t.end, top: i * rowH }));
 
-  // 按课名排序后依次取色，课表里每门课各占一种颜色，不会互相撞色
+  // 手动选过颜色的课固定用那个色，剩下的按课名排序依次取调色板
   const names = [];
+  const fixed = {};
   list.forEach((c) => {
-    if (names.indexOf(c.name) < 0) {
+    if (c.color && !fixed[c.name]) {
+      fixed[c.name] = c.color;
+    }
+  });
+  list.forEach((c) => {
+    if (!fixed[c.name] && names.indexOf(c.name) < 0) {
       names.push(c.name);
     }
   });
   names.sort();
-  const colorByName = {};
-  names.forEach((name, i) => {
-    colorByName[name] = COLORS[i % COLORS.length];
+  const colorByName = Object.assign({}, fixed);
+  let next = 0;
+  names.forEach((name) => {
+    while (next < COLORS.length && Object.keys(colorByName).some((k) => colorByName[k] === COLORS[next])) {
+      next++;
+    }
+    colorByName[name] = COLORS[next % COLORS.length] || COLORS[0];
+    next++;
   });
 
   const cols = [];
@@ -269,7 +368,10 @@ function buildGrid(list, week, opts) {
         short: (span.end - span.start + 1) * rowH - gap < 84
       });
     });
-    cols.push({ day: d, label: DAY_LABEL[d - 1], blocks: fixAdjacentColors(layoutLanes(blocks)) });
+    const laid = fixAdjacentColors(layoutLanes(blocks)).map((b) =>
+      Object.assign({}, b, { glass: glassOf(b.color) })
+    );
+    cols.push({ day: d, label: DAY_LABEL[d - 1], blocks: laid });
   });
 
   return { rows, cols };
@@ -293,6 +395,7 @@ function clampWeek(week, max) {
 module.exports = {
   DAY_LABEL,
   BLOCK_LABEL,
+  COLORS,
   BLOCK_ROWS,
   WEEK_MIN,
   WEEK_MAX,
@@ -303,6 +406,7 @@ module.exports = {
   sectionsOfBlock,
   timeTextOf,
   weekTextOf,
+  hslToHex,
   coursesOfDay,
   buildGrid,
   todayIndex,

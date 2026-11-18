@@ -89,13 +89,21 @@ Page({
     const todayList = schedule.coursesOfDay(this.courses, today, week).map((c) =>
       Object.assign({}, c, { timeText: schedule.timeTextOf(c, this.times) })
     );
+    // 顶部周次条：第几周 + 星期几，下面补这一天的日期；看的不是当前周时标出来
+    const currentWeek = timetableUtil.weekOfTerm(settings.termStart, settings.totalWeeks);
+    const dayDate = timetableUtil.dateOfTerm(settings.termStart, week, today);
+    const dayLabel = schedule.DAY_LABEL[today - 1];
     this.setData({
-      dayLabel: schedule.DAY_LABEL[today - 1],
+      dayLabel,
+      // 顶栏和空态要「周三」这种写法，网格表头才用单字「三」
+      dayName: '周' + dayLabel,
+      otherWeek: currentWeek ? week !== currentWeek : false,
+      dayDate: timetableUtil.formatDate(dayDate),
       todayCourses: todayList,
       rows: grid.rows,
       cols: grid.cols,
       weekEmpty: grid.cols.every((c) => c.blocks.length === 0),
-      canJumpToday: !!timetableUtil.weekOfTerm(settings.termStart, settings.totalWeeks)
+      canJumpToday: !!currentWeek
     });
   },
 

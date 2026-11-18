@@ -1,27 +1,53 @@
 /* 公共样式变量与基础容器，各页面统一引用，不写各自的主题色 */
 
 page {
-  --cp-bg: #f5f6f8;
-  --cp-card: #ffffff;
+  /* 文字与分隔线 */
+  --cp-ink: #171b21;
   --cp-text: #1f2329;
-  --cp-text-weak: #8a8f99;
-  --cp-line: #e6e8ec;
+  --cp-text-weak: rgba(31, 35, 41, 0.52);
+  --cp-line: rgba(31, 35, 41, 0.07);
   --cp-brand: #2f6fed;
-  --cp-danger: #e34d4d;
+  --cp-brand-soft: rgba(47, 111, 237, 0.10);
+  --cp-danger: #d94a45;
   --cp-ok: #17a673;
-  --cp-radius: 16rpx;
-  --cp-gap: 24rpx;
 
-  background-color: var(--cp-bg);
+  /* 玻璃质感：半透明白 + 亮边 + 柔和阴影，叠在页面光影上才有层次 */
+  --cp-bg: #f1f5fc;
+  --cp-glass: rgba(255, 255, 255, 0.60);
+  --cp-glass-strong: rgba(255, 255, 255, 0.86);
+  --cp-glass-edge: rgba(255, 255, 255, 0.80);
+  --cp-shadow: 0 10rpx 28rpx rgba(38, 68, 120, 0.10), 0 2rpx 6rpx rgba(38, 68, 120, 0.06);
+  --cp-shadow-lift: 0 16rpx 40rpx rgba(38, 68, 120, 0.16);
+  --cp-radius: 20rpx;
+  --cp-radius-sm: 14rpx;
+  --cp-gap: 24rpx;
+  --cp-tap: 120ms;
+
+  /* 页面底光：只在顶部留一层很淡的冷光，剩下靠课程块的彩色玻璃撑住画面 */
+  background-color: #f2f4f9;
+  background-image: linear-gradient(180deg, #f7f9fd 0%, #eef1f7 46%, #f1f3f8 100%);
+  background-repeat: no-repeat;
   color: var(--cp-text);
   font-size: 28rpx;
   font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
 }
 
 .cp-card {
-  background: var(--cp-card);
+  background: var(--cp-glass);
+  border: 1rpx solid var(--cp-glass-edge);
   border-radius: var(--cp-radius);
   padding: var(--cp-gap);
+  box-shadow: var(--cp-shadow);
+}
+
+/* 可按的块：按下收缩并把阴影抬高，配合 hover-class 使用 */
+.cp-tap {
+  transition: transform var(--cp-tap) ease-out, box-shadow var(--cp-tap) ease-out;
+}
+
+.cp-tap-on {
+  transform: scale(0.968);
+  box-shadow: var(--cp-shadow-lift);
 }
 
 .cp-hint {

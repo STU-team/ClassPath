@@ -82,6 +82,24 @@ function weekOfTerm(termStart, totalWeeks, today) {
   return Math.min(total, week);
 }
 
+// 学期内某周某天对应的日期：开学日 + (周-1)*7 + (星期-1)
+function dateOfTerm(termStart, week, day) {
+  const start = parseDate(termStart);
+  if (!start) {
+    return null;
+  }
+  return new Date(start.getTime() + ((Number(week) - 1) * 7 + (Number(day) - 1)) * DAY_MS);
+}
+
+// 页面标题下方的日期，如 2026/11/18
+function formatDate(date) {
+  if (!date) {
+    return '';
+  }
+  const pad = (n) => (n < 10 ? '0' + n : String(n));
+  return date.getFullYear() + '/' + pad(date.getMonth() + 1) + '/' + pad(date.getDate());
+}
+
 module.exports = {
   BREAK_MINUTES,
   toMinutes,
@@ -89,5 +107,7 @@ module.exports = {
   addMinutes,
   normalizeTimes,
   applyFixed,
-  weekOfTerm
+  weekOfTerm,
+  dateOfTerm,
+  formatDate
 };
