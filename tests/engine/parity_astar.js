@@ -75,13 +75,24 @@ print(json.dumps(out))
 `;
 
 function pythonBaseline(pairs, randomCount) {
-  const stdout = execFileSync('python', ['-c', PY_EXPORT], {
-    cwd: ROOT,
-    input: JSON.stringify({ pairs, randomCount }),
-    encoding: 'utf8',
-    env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
-  });
-  return JSON.parse(stdout);
+  const runner = process.env.CLASS_PATH_PYTHON || 'python';
+  try {
+    const stdout = execFileSync(runner, ['-c', PY_EXPORT], {
+      cwd: ROOT,
+      input: JSON.stringify({ pairs, randomCount }),
+      encoding: 'utf8',
+      env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    return JSON.parse(stdout);
+  } catch (err) {
+    const detail = String(err.stderr || err.message || '');
+    if (err.code === 'ENOENT' || /ModuleNotFoundError|No module named|flask/i.test(detail)) {
+      console.log('跳过：本机没有 python 或缺少 flask，parity_astar 需要 python + flask');
+      process.exit(0);
+    }
+    throw err;
+  }
 }
 
 /**
