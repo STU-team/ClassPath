@@ -9,7 +9,7 @@
 | 1 | `computeRoute(params)` 实现 | `miniprogram/engine/index.js` | 已交付（B-4，`3661f97`） | 路线页已改为直接调用，示例分支删除 |
 | 2 | 引擎自带的地图数据 | `miniprogram/engine/data/map.js` | 已交付（60KB，随主包） | 真机上没有 `backend/` 目录，数据必须进包 |
 | 3 | 压缩后的楼层图 | `miniprogram/assets/floors/floor_1..8.png` | A 侧先用宽 1240、64 色量化的 PNG 顶着（八张约 602KB），B-8 可交付更高清的正式版本替换同名文件 | 折线底下贴图；画布已按像素坐标贴图并等比缩放，换图不用改代码；webp 在部分安卓机解不出来，已弃用 |
-| 4 | 入口节点定义 | 已提供（B-1 `832bfad`，图书馆侧三入口见 #25） | `entrance_north`(1089,280)、`entrance_south`(1255,1718)、`entrance_library_north`(1790,818)、`entrance_library_middle`(1800,1253)、`entrance_library_south`(1790,1643) | 路线页「从哪里出发」由 `ENTRANCE_LIST` 生成，五个入口已经接上 |
+| 4 | 入口节点定义 | 已提供（B-1 `832bfad`，图书馆侧三入口见 #25） | `entrance_north`(1089,280)、`entrance_south`(1255,1718)、`entrance_library_north`(1790,818)、`entrance_library_middle`(1800,1253)、`entrance_library_south`(1790,1643) | 路线页「从哪里出发」由 `ENTRANCE_LIST` 生成，五个入口已经接上；入口选择已移到「去哪」页，去教室页不再提供起点选择 |
 
 ## 二、A 已经给 B 准备好的东西
 
@@ -34,7 +34,7 @@
 
 | 事项 | 是否需要等 B | 说明 |
 | --- | --- | --- |
-| 路线页页面、楼层条、画布、步骤列表、入口切换 | 不用等 | 已完成，已接真实 computeRoute |
+| 去教室 / 去哪两页、楼层条、画布、步骤列表、地图放大 | 不用等 | 已完成，已接真实 computeRoute |
 | 真机上看到真实折线 | 不用等 | `computeRoute` 已接入，样例分支与 `data/sampleRoute.js` 已删 |
 | 真机上看到楼层底图 | 要等（交付物 3） | 画布底层贴图，几何逻辑不改 |
 | 课表侧的周次过滤、导入、编辑 | 不用等 | 已合并进 `main` |
