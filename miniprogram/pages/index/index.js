@@ -1,11 +1,6 @@
 const storage = require('../../utils/storage');
 const schedule = require('../../utils/schedule');
 const timetableUtil = require('../../utils/timetable');
-const roomsData = require('../../data/rooms');
-
-// 「去哪儿」按楼层分组列房间，楼层取房间号首位
-const DEST_FLOORS = [1, 2, 3, 4, 5, 6, 7, 8];
-const roomsOfFloor = (floor) => roomsData.ROOM_IDS.filter((id) => id.charAt(0) === String(floor));
 
 Page({
   data: {
@@ -26,11 +21,7 @@ Page({
     sheetVisible: false,
     sheet: null,
     ttSheetVisible: false,
-    ttList: [],
-    destVisible: false,
-    destFloor: 1,
-    destFloors: DEST_FLOORS,
-    destRooms: roomsOfFloor(1)
+    ttList: []
   },
 
   onShow() {
@@ -216,24 +207,9 @@ Page({
     wx.navigateTo({ url: '/pages/timetables/timetables' });
   },
 
-  // 中间那个箭头按钮：临时指路，选一间房就去
-  openDestSheet() {
-    this.setData({ destVisible: true, destRooms: roomsOfFloor(this.data.destFloor) });
-  },
-
-  closeDest() {
-    this.setData({ destVisible: false });
-  },
-
-  onPickFloor(e) {
-    const floor = Number(e.currentTarget.dataset.floor);
-    this.setData({ destFloor: floor, destRooms: roomsOfFloor(floor) });
-  },
-
-  onPickRoom(e) {
-    const room = e.currentTarget.dataset.room;
-    this.setData({ destVisible: false });
-    wx.navigateTo({ url: '/pages/route/route?room=' + room });
+  // 中间那颗箭头按钮：进「去哪儿」页，临时选个目的地看怎么走
+  goWhereTo() {
+    wx.navigateTo({ url: '/pages/whereto/whereto' });
   },
 
   // 引导卡里的「手动添加」：直接开一张空白的编辑页

@@ -6,7 +6,8 @@
     "pages/times/times",
     "pages/courses/courses",
     "pages/route/route",
-    "pages/timetables/timetables"
+    "pages/timetables/timetables",
+    "pages/whereto/whereto"
   ],
   "subPackages": [
     {

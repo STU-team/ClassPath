@@ -613,7 +613,7 @@
   color: var(--cp-text-weak);
 }
 
-/* 中间那颗箭头按钮：只画图形，不写字 */
+/* 中间那颗箭头按钮：向前走再拐弯的图形，不写字 */
 .go-fab {
   position: fixed;
   left: 50%;
@@ -636,79 +636,38 @@
 }
 
 .go-arrow {
-  display: flex;
-  align-items: center;
+  position: relative;
+  width: 60rpx;
+  height: 60rpx;
 }
 
 .go-shaft {
-  width: 36rpx;
+  position: absolute;
+  left: 26rpx;
+  bottom: 0;
+  width: 8rpx;
+  height: 32rpx;
+  border-radius: 4rpx;
+  background: var(--cp-brand);
+}
+
+.go-turn {
+  position: absolute;
+  left: 10rpx;
+  bottom: 28rpx;
+  width: 20rpx;
   height: 8rpx;
   border-radius: 4rpx;
   background: var(--cp-brand);
 }
 
 .go-head {
+  position: absolute;
+  left: 0;
+  bottom: 16rpx;
   width: 0;
   height: 0;
-  margin-left: -2rpx;
-  border-left: 16rpx solid var(--cp-brand);
+  border-right: 16rpx solid var(--cp-brand);
   border-top: 12rpx solid transparent;
   border-bottom: 12rpx solid transparent;
-}
-
-.dest-sheet {
-  max-height: 78vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.dest-floors {
-  display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  padding-bottom: 20rpx;
-}
-
-.dest-floor {
-  flex: 0 0 auto;
-  margin-right: 12rpx;
-  padding: 10rpx 20rpx;
-  border-radius: 999rpx;
-  border: 1rpx solid var(--cp-line);
-  font-size: 22rpx;
-  color: var(--cp-text-weak);
-  background: rgba(255, 255, 255, 0.6);
-}
-
-.dest-floor.on {
-  color: #ffffff;
-  background: var(--cp-brand);
-  border-color: var(--cp-brand);
-}
-
-.dest-rooms {
-  flex: 1;
-  min-height: 0;
-}
-
-.dest-grid {
-  display: flex;
-  flex-wrap: wrap;
-  padding-bottom: 24rpx;
-}
-
-.dest-room {
-  width: 132rpx;
-  margin: 0 12rpx 12rpx 0;
-  padding: 16rpx 0;
-  text-align: center;
-  border-radius: var(--cp-radius-sm);
-  border: 1rpx solid var(--cp-line);
-  background: rgba(255, 255, 255, 0.7);
-  font-size: 24rpx;
-  color: var(--cp-text);
-}
-
-.dest-room-on {
-  background: rgba(47, 111, 237, 0.12);
 }
