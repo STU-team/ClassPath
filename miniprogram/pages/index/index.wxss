@@ -418,7 +418,7 @@
   top: 0;
   bottom: 0;
   background: rgba(23, 27, 33, 0.34);
-  z-index: 10;
+  z-index: 50;
 }
 
 .sheet {
@@ -426,7 +426,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 11;
+  z-index: 51;
   background: var(--cp-glass-strong);
   border: 1rpx solid var(--cp-glass-edge);
   border-bottom: none;
