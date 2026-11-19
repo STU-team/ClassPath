@@ -1,12 +1,13 @@
 .page {
   min-height: 100vh;
-  padding: var(--cp-gap);
+  /* 底下留出 tabBar 的位置，最后一屏内容不被栏挡住 */
+  padding: var(--cp-gap) var(--cp-gap) calc(120rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
-.cp-card {
-  padding: 0 var(--cp-gap);
-  margin-bottom: var(--cp-gap);
+/* 有「去下一个教室」时多留一截，按钮浮在栏上方不压内容 */
+.page.with-next {
+  padding-bottom: calc(260rpx + env(safe-area-inset-bottom));
 }
 
 .name {
@@ -38,45 +39,9 @@
   color: var(--cp-brand);
 }
 
-.seg {
-  display: flex;
-  margin-left: auto;
-  padding: 4rpx;
-  background: rgba(255, 255, 255, 0.6);
-  border: 1rpx solid var(--cp-glass-edge);
-  border-radius: 999rpx;
-}
-
 /* 五个入口加起来比一屏宽，横排一定溢出，所以这一行改成上下两段，胶囊换行排 */
-.row-stack {
-  flex-direction: column;
-  align-items: stretch;
-  padding: 16rpx 0;
-}
-
-.row-stack .seg {
-  flex-wrap: wrap;
-  margin: 12rpx 0 0;
-  border-radius: 24rpx;
-}
 
 /* 换行后胶囊之间要留缝，用 margin 而不是 gap，老版本基础库也认 */
-.row-stack .seg-item {
-  flex-shrink: 0;
-  margin: 4rpx;
-}
-
-.seg-item {
-  padding: 10rpx 24rpx;
-  font-size: 26rpx;
-  color: var(--cp-text);
-  border-radius: 999rpx;
-}
-
-.seg-item.on {
-  color: #ffffff;
-  background: var(--cp-brand);
-}
 
 .summary {
   padding: 20rpx 0;
@@ -166,13 +131,13 @@
 }
 
 .steps {
-  padding-top: 8rpx;
+  padding-top: 0;
 }
 
 .step-row {
   display: flex;
   align-items: flex-start;
-  padding: 14rpx 0;
+  padding: 16rpx 0;
   border-bottom: 1rpx solid var(--cp-line);
 }
 
@@ -206,4 +171,421 @@
   margin-bottom: 12rpx;
   font-size: 28rpx;
   font-weight: 600;
+}
+
+/* 「去哪里」：一行目的地，点了弹选择面板 */
+
+/* ---------- 起点 / 终点输入 ---------- */
+.panel {
+  margin-bottom: var(--cp-gap);
+  padding: var(--cp-gap);
+  background: var(--cp-glass);
+  border: 1rpx solid var(--cp-glass-edge);
+  border-radius: var(--cp-radius);
+  box-shadow: var(--cp-shadow);
+}
+
+.search {
+  display: flex;
+  /* 左右各留一截，起点/终点的字和右边的按钮都不贴面板边 */
+  padding: 8rpx 10rpx;
+}
+
+/* 左侧一条竖线串起起点和终点两个点，跟地图导航一个意思 */
+.axis {
+  width: 28rpx;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* 两行各 96rpx，圆点上下各让 41rpx，正好落在两行中线 */
+  padding: 41rpx 0;
+}
+
+.axis-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+}
+
+.axis-dot.start {
+  background: #1a9b5c;
+  box-shadow: 0 0 0 7rpx rgba(26, 155, 92, 0.12);
+}
+
+.axis-dot.end {
+  background: #e2574c;
+  box-shadow: 0 0 0 7rpx rgba(226, 87, 76, 0.12);
+}
+
+.axis-line {
+  flex: 1;
+  width: 2rpx;
+  margin: 8rpx 0;
+  background: rgba(31, 35, 41, 0.10);
+}
+
+.fields {
+  flex: 1;
+  min-width: 0;
+  margin-left: 18rpx;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  min-height: 96rpx;
+  padding-right: 10rpx;
+  border-bottom: 1rpx solid var(--cp-line);
+}
+
+.field:last-child {
+  border-bottom: none;
+}
+
+.field-label {
+  width: 72rpx;
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: var(--cp-text-weak);
+}
+
+.field-input {
+  flex: 1;
+  min-width: 0;
+  height: 96rpx;
+  font-size: 28rpx;
+  color: var(--cp-text);
+}
+
+.field-ph {
+  font-size: 26rpx;
+  color: rgba(31, 35, 41, 0.32);
+}
+
+/* ---------- 胶囊区块 ---------- */
+
+.chip {
+  margin: 0 12rpx 12rpx 0;
+  padding: 12rpx 26rpx;
+  font-size: 26rpx;
+  color: var(--cp-text);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1rpx solid var(--cp-glass-edge);
+  border-radius: 999rpx;
+}
+
+.chip.on {
+  color: #ffffff;
+  background: var(--cp-brand);
+  border-color: var(--cp-brand);
+}
+
+/* ---------- 课程信息 ---------- */
+.info-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 18rpx;
+  border-bottom: 1rpx solid var(--cp-line);
+}
+
+.info-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--cp-text);
+}
+
+.info-badge {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  padding: 4rpx 16rpx;
+  font-size: 22rpx;
+  color: var(--cp-brand);
+  background: var(--cp-brand-soft);
+  border-radius: 999rpx;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  min-height: 76rpx;
+  border-bottom: 1rpx solid var(--cp-line);
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+/* 去教室页的课程信息：标签固定宽度，别跟后面的内容贴在一起 */
+.info-row .label {
+  flex-shrink: 0;
+  width: 96rpx;
+  margin-right: 16rpx;
+}
+
+.info-row .value {
+  flex: 1;
+}
+
+/* ---------- 路线结果 ---------- */
+/* 地图那块的标题：教室全称 + 楼层，压在摘要条上面当小标题 */
+.route-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.route-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--cp-text);
+}
+
+/* 旧版摘要是一行灰字，现在做成一条浅蓝底的信息条 */
+.summary {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+  padding: 16rpx 20rpx;
+  background: rgba(47, 111, 237, 0.08);
+  border-radius: var(--cp-radius-sm);
+}
+
+.summary-mark {
+  flex-shrink: 0;
+  width: 10rpx;
+  height: 10rpx;
+  margin-right: 14rpx;
+  border-radius: 50%;
+  background: var(--cp-brand);
+}
+
+.summary-text {
+  flex: 1;
+  font-size: 27rpx;
+  line-height: 1.6;
+  color: var(--cp-text);
+}
+
+.canvas-wrap {
+  border: 1rpx solid var(--cp-glass-edge);
+  box-shadow: var(--cp-shadow);
+}
+
+.placeholder {
+  min-height: 200rpx;
+}
+
+/* 步骤序号做成实心圆点，跟导航的步骤条一致 */
+.step-row {
+  align-items: center;
+}
+
+.step-no {
+  width: 36rpx;
+  height: 36rpx;
+  margin-right: 14rpx;
+  line-height: 36rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #ffffff;
+  background: var(--cp-brand);
+  border-radius: 50%;
+}
+
+/* ---------- 选教室面板：跟编辑页同一套 ---------- */
+
+/* 一行四间，按剩余宽度均分，和编辑页的格子同尺寸 */
+
+/* ---------- 去下一个教室 ---------- */
+/* 固定在底部栏上方，不然滚到最底下才看得见，容易以为按钮没反应 */
+.next-btn {
+  position: fixed;
+  left: var(--cp-gap);
+  right: var(--cp-gap);
+  bottom: calc(112rpx + env(safe-area-inset-bottom));
+  z-index: 25;
+  padding: 22rpx 0;
+  text-align: center;
+  font-size: 28rpx;
+  color: #ffffff;
+  background: var(--cp-brand);
+  border-radius: var(--cp-radius-sm);
+  box-shadow: 0 8rpx 20rpx rgba(47, 111, 237, 0.24);
+}
+
+.next-btn-on {
+  opacity: 0.86;
+}
+
+/* ---------- 底部条：课表 / 去哪 / 设置 ---------- */
+.page-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(88rpx + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  background: #fbfcfe;
+  border-top: 1rpx solid rgba(31, 35, 41, 0.07);
+  z-index: 20;
+}
+
+.bar-tab {
+  flex: 1;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+  color: #8a8f99;
+}
+
+.bar-tab-on {
+  color: #2f6fed;
+}
+
+.bar-go {
+  flex: 0 0 auto;
+  width: 88rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.bar-go-on {
+  background: rgba(47, 111, 237, 0.08);
+}
+
+.bar-circle {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1rpx solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 6rpx 16rpx rgba(38, 68, 120, 0.12);
+}
+
+/* 箭头：竖杆 + 上三角，整组在圆内左右上下都居中 */
+.bar-arrow {
+  position: relative;
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.bar-shaft {
+  position: absolute;
+  left: 16rpx;
+  top: 14rpx;
+  width: 7rpx;
+  height: 26rpx;
+  border-radius: 3rpx;
+  background: #2f6fed;
+}
+
+.bar-head {
+  position: absolute;
+  left: 6rpx;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-left: 14rpx solid transparent;
+  border-right: 14rpx solid transparent;
+  border-bottom: 14rpx solid #2f6fed;
+}
+
+/* ---------- 大图查看 ---------- */
+/* 地图右上角的小提示，点它就放大 */
+.zoom-tip {
+  position: absolute;
+  top: 12rpx;
+  right: 12rpx;
+  z-index: 3;
+  padding: 6rpx 18rpx;
+  font-size: 22rpx;
+  color: var(--cp-brand);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1rpx solid var(--cp-brand-soft);
+  border-radius: 999rpx;
+}
+
+/* 铺满一屏再自己居中，不依赖 page-container 的定位，卡片一定落在屏幕正中 */
+.zoom-wrap {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+/* 浮层交给 page-container，遮罩和滚动锁定都由它管，这里只定卡片本身 */
+.zoom-card {
+  width: 88vw;
+  padding: 16rpx;
+  box-sizing: border-box;
+  background: #ffffff;
+  border-radius: 20rpx;
+  box-shadow: 0 20rpx 56rpx rgba(16, 20, 28, 0.28);
+}
+
+.zoom-head {
+  display: flex;
+  align-items: center;
+  padding: 2rpx 0 14rpx 8rpx;
+}
+
+.zoom-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 24rpx;
+  color: var(--cp-text-weak);
+}
+
+/* 右上角那颗叉，点它就关 */
+.zoom-x {
+  flex-shrink: 0;
+  width: 56rpx;
+  height: 56rpx;
+  margin-left: 12rpx;
+  line-height: 52rpx;
+  text-align: center;
+  font-size: 40rpx;
+  color: var(--cp-text-weak);
+  background: rgba(31, 35, 41, 0.06);
+  border-radius: 50%;
+}
+
+.zoom-x-on {
+  opacity: 0.6;
+}
+
+/* 高度由页面按楼层图比例给（zoomStageH），这里不写死 */
+.zoom-stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14rpx;
+  background: #f5f6f8;
+}
+
+.zoom-tipbar {
+  padding-top: 12rpx;
+  font-size: 20rpx;
+  line-height: 28rpx;
+  text-align: center;
+  color: var(--cp-text-weak);
 }

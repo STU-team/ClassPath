@@ -1,0 +1,107 @@
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(88rpx + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  /* 高度里已经含了安全区，再叠加 padding 会把栏撑高一整块安全区 */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  background: #FBFCFE;
+  border-top: 1rpx solid rgba(31, 35, 41, 0.07);
+  z-index: 20;
+}
+
+.tab {
+  flex: 1;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tab-hover {
+  background: rgba(47, 111, 237, 0.06);
+}
+
+.tab-text {
+  font-size: 26rpx;
+  color: #8a8f99;
+}
+
+.tab.on .tab-text {
+  color: #2f6fed;
+  font-weight: 600;
+}
+
+/* 中间那颗：向前走再拐弯的路由图标，不写字 */
+.go {
+  flex: 0 0 auto;
+  width: 88rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.go-hover {
+  background: rgba(47, 111, 237, 0.08);
+}
+
+.go-circle {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1rpx solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 6rpx 16rpx rgba(38, 68, 120, 0.12);
+}
+
+/* 箭头：竖杆 + 上三角，整组在圆内左右上下都居中 */
+.go-arrow {
+  position: relative;
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.go-shaft {
+  position: absolute;
+  left: 16rpx;
+  top: 14rpx;
+  width: 7rpx;
+  height: 26rpx;
+  border-radius: 3rpx;
+  background: #2f6fed;
+}
+
+.go-head {
+  position: absolute;
+  left: 6rpx;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-left: 14rpx solid transparent;
+  border-right: 14rpx solid transparent;
+  border-bottom: 14rpx solid #2f6fed;
+}
+
+/* 选中态：中间这颗换成品牌蓝、箭头反白，和左右两边点亮是一个意思 */
+.go.on .go-circle {
+  background: #2f6fed;
+  border-color: #2f6fed;
+  box-shadow: 0 6rpx 16rpx rgba(47, 111, 237, 0.28);
+}
+
+.go.on .go-shaft {
+  background: #ffffff;
+}
+
+.go.on .go-head {
+  border-bottom-color: #ffffff;
+}

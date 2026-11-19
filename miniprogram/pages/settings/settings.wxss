@@ -1,6 +1,7 @@
 .page {
   min-height: 100vh;
-  padding: 0 var(--cp-gap) var(--cp-gap);
+  /* 底部要让开自定义 tabBar 的高度 */
+  padding: 0 var(--cp-gap) calc(128rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 

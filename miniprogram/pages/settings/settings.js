@@ -88,6 +88,10 @@ Page({
   },
 
   onShow() {
+    // 自定义 tabBar：进来时把「设置」点亮
+    if (this.getTabBar && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 1 });
+    }
     this.load();
   },
 

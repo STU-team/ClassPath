@@ -1,0 +1,28 @@
+<view class="tabbar" wx:if="{{!hidden}}">
+  <view
+    class="tab {{selected === 0 ? 'on' : ''}}"
+    hover-class="tab-hover"
+    data-index="0"
+    bindtap="onTapTab"
+  >
+    <text class="tab-text">课表</text>
+  </view>
+
+  <view class="go {{selected === 2 ? 'on' : ''}}" hover-class="go-hover" bindtap="goWhereTo">
+    <view class="go-circle">
+      <view class="go-arrow">
+        <view class="go-shaft"></view>
+        <view class="go-head"></view>
+      </view>
+    </view>
+  </view>
+
+  <view
+    class="tab {{selected === 1 ? 'on' : ''}}"
+    hover-class="tab-hover"
+    data-index="1"
+    bindtap="onTapTab"
+  >
+    <text class="tab-text">设置</text>
+  </view>
+</view>

@@ -6,6 +6,7 @@
     "pages/times/times",
     "pages/courses/courses",
     "pages/route/route",
+    "pages/where/where",
     "pages/timetables/timetables"
   ],
   "subPackages": [
@@ -24,6 +25,7 @@
     "backgroundColor": "#F2F4F9"
   },
   "tabBar": {
+    "custom": true,
     "color": "#8a8f99",
     "selectedColor": "#2f6fed",
     "backgroundColor": "#FBFCFE",
@@ -36,6 +38,10 @@
       {
         "pagePath": "pages/settings/settings",
         "text": "设置"
+      },
+      {
+        "pagePath": "pages/where/where",
+        "text": "去哪"
       }
     ]
   },

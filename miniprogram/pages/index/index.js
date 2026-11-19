@@ -25,6 +25,10 @@ Page({
   },
 
   onShow() {
+    // 自定义 tabBar：进来时把「课表」点亮
+    if (this.getTabBar && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 0 });
+    }
     this.loadCourses();
     this.loadSettings();
     this.setData({ weekNow: this.currentWeek() });
@@ -157,6 +161,7 @@ Page({
         note: course.note || ''
       }
     });
+    this.setTabBarHidden(true);
   },
 
   // 单击空格：按这一格所在的星期与大节新建课程
@@ -177,10 +182,12 @@ Page({
       ttList: tt.items.map((t) => Object.assign({}, t, { active: t.id === tt.active })),
       ttSheetVisible: true
     });
+    this.setTabBarHidden(true);
   },
 
   closeTtSheet() {
     this.setData({ ttSheetVisible: false });
+    this.setTabBarHidden(false);
   },
 
   onPickTt(e) {
@@ -217,11 +224,21 @@ Page({
     wx.navigateTo({ url: '/pages/route/route?id=' + e.currentTarget.dataset.id });
     if (this.data.sheetVisible) {
       this.setData({ sheetVisible: false });
+      this.setTabBarHidden(false);
     }
   },
 
   closeSheet() {
     this.setData({ sheetVisible: false });
+    this.setTabBarHidden(false);
+  },
+
+  // tabBar 在页面栈之外，页面里的 z-index 压不过它，弹层期间直接藏起来
+  setTabBarHidden(hidden) {
+    const bar = this.getTabBar && this.getTabBar();
+    if (bar) {
+      bar.setData({ hidden });
+    }
   },
 
   noop() {},
