@@ -1,0 +1,17 @@
+@import "../route/route.wxss";
+
+/* 终点右边的「出发」：跟原来的选教室按钮一个位置，换成直接算路线 */
+.go-btn {
+  flex-shrink: 0;
+  margin-left: 14rpx;
+  padding: 12rpx 30rpx;
+  font-size: 24rpx;
+  color: #ffffff;
+  background: var(--cp-brand);
+  border-radius: 999rpx;
+  box-shadow: 0 6rpx 14rpx rgba(47, 111, 237, 0.22);
+}
+
+.go-btn-on {
+  opacity: 0.72;
+}

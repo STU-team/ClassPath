@@ -495,6 +495,11 @@
   margin-top: 24rpx;
 }
 
+/* 两排按钮时第二排收一点间距，不然面板拉得太长 */
+.s-actions.tight {
+  margin-top: 16rpx;
+}
+
 .s-btn {
   flex: 1;
   margin-right: 16rpx;

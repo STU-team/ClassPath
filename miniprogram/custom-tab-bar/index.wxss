@@ -3,8 +3,10 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: calc(96rpx + env(safe-area-inset-bottom));
+  height: calc(88rpx + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
+  /* 高度里已经含了安全区，再叠加 padding 会把栏撑高一整块安全区 */
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   background: #FBFCFE;
@@ -14,7 +16,7 @@
 
 .tab {
   flex: 1;
-  height: 96rpx;
+  height: 88rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -37,8 +39,8 @@
 /* 中间那颗：向前走再拐弯的路由图标，不写字 */
 .go {
   flex: 0 0 auto;
-  width: 96rpx;
-  height: 96rpx;
+  width: 88rpx;
+  height: 88rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -50,8 +52,8 @@
 }
 
 .go-circle {
-  width: 80rpx;
-  height: 80rpx;
+  width: 72rpx;
+  height: 72rpx;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -61,39 +63,45 @@
   box-shadow: 0 6rpx 16rpx rgba(38, 68, 120, 0.12);
 }
 
+/* 箭头：竖杆 + 上三角，整组在圆内左右上下都居中 */
 .go-arrow {
   position: relative;
-  width: 48rpx;
-  height: 48rpx;
+  width: 40rpx;
+  height: 40rpx;
 }
 
 .go-shaft {
   position: absolute;
-  left: 20rpx;
-  bottom: 0;
-  width: 8rpx;
+  left: 16rpx;
+  top: 14rpx;
+  width: 7rpx;
   height: 26rpx;
-  border-radius: 4rpx;
-  background: #2f6fed;
-}
-
-.go-turn {
-  position: absolute;
-  left: 8rpx;
-  bottom: 22rpx;
-  width: 16rpx;
-  height: 8rpx;
-  border-radius: 4rpx;
+  border-radius: 3rpx;
   background: #2f6fed;
 }
 
 .go-head {
   position: absolute;
-  left: 0;
-  bottom: 12rpx;
+  left: 6rpx;
+  top: 0;
   width: 0;
   height: 0;
-  border-right: 13rpx solid #2f6fed;
-  border-top: 10rpx solid transparent;
-  border-bottom: 10rpx solid transparent;
+  border-left: 14rpx solid transparent;
+  border-right: 14rpx solid transparent;
+  border-bottom: 14rpx solid #2f6fed;
+}
+
+/* 选中态：中间这颗换成品牌蓝、箭头反白，和左右两边点亮是一个意思 */
+.go.on .go-circle {
+  background: #2f6fed;
+  border-color: #2f6fed;
+  box-shadow: 0 6rpx 16rpx rgba(47, 111, 237, 0.28);
+}
+
+.go.on .go-shaft {
+  background: #ffffff;
+}
+
+.go.on .go-head {
+  border-bottom-color: #ffffff;
 }
