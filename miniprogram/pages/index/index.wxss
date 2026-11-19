@@ -1,6 +1,7 @@
 .page {
   min-height: 100vh;
-  padding-bottom: 40rpx;
+  /* 自定义 tabBar 是覆盖在页面上的，底部留出它的高度 */
+  padding-bottom: calc(144rpx + env(safe-area-inset-bottom));
 }
 
 .bar {
@@ -611,63 +612,4 @@
   text-align: center;
   font-size: 24rpx;
   color: var(--cp-text-weak);
-}
-
-/* 中间那颗箭头按钮：向前走再拐弯的图形，不写字 */
-.go-fab {
-  position: fixed;
-  left: 50%;
-  bottom: calc(140rpx + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  width: 96rpx;
-  height: 96rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--cp-glass-strong);
-  border: 1rpx solid var(--cp-glass-edge);
-  box-shadow: var(--cp-shadow);
-  z-index: 12;
-}
-
-.go-fab-on {
-  background: rgba(255, 255, 255, 0.92);
-}
-
-.go-arrow {
-  position: relative;
-  width: 60rpx;
-  height: 60rpx;
-}
-
-.go-shaft {
-  position: absolute;
-  left: 26rpx;
-  bottom: 0;
-  width: 8rpx;
-  height: 32rpx;
-  border-radius: 4rpx;
-  background: var(--cp-brand);
-}
-
-.go-turn {
-  position: absolute;
-  left: 10rpx;
-  bottom: 28rpx;
-  width: 20rpx;
-  height: 8rpx;
-  border-radius: 4rpx;
-  background: var(--cp-brand);
-}
-
-.go-head {
-  position: absolute;
-  left: 0;
-  bottom: 16rpx;
-  width: 0;
-  height: 0;
-  border-right: 16rpx solid var(--cp-brand);
-  border-top: 12rpx solid transparent;
-  border-bottom: 12rpx solid transparent;
 }

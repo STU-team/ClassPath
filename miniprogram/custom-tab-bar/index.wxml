@@ -1,0 +1,22 @@
+<view class="tabbar">
+  <view
+    wx:for="{{list}}"
+    wx:key="pagePath"
+    class="tab {{selected === index ? 'on' : ''}}"
+    hover-class="tab-hover"
+    data-index="{{index}}"
+    bindtap="onTapTab"
+  >
+    <text class="tab-text">{{item.text}}</text>
+  </view>
+
+  <view class="go" hover-class="go-hover" bindtap="goWhereTo">
+    <view class="go-circle">
+      <view class="go-arrow">
+        <view class="go-shaft"></view>
+        <view class="go-turn"></view>
+        <view class="go-head"></view>
+      </view>
+    </view>
+  </view>
+</view>

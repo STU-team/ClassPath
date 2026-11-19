@@ -110,14 +110,6 @@
     </block>
   </view>
 
-  <view class="go-fab" hover-class="go-fab-on" bindtap="goWhereTo">
-    <view class="go-arrow">
-      <view class="go-shaft"></view>
-      <view class="go-turn"></view>
-      <view class="go-head"></view>
-    </view>
-  </view>
-
   <view wx:if="{{sheetVisible}}" class="mask" bindtap="closeSheet"></view>
   <view wx:if="{{sheetVisible}}" class="sheet" catchtap="noop">
     <view class="handle"></view>

@@ -25,6 +25,10 @@ Page({
   },
 
   onShow() {
+    // 自定义 tabBar：进来时把「课表」点亮
+    if (this.getTabBar && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 0 });
+    }
     this.loadCourses();
     this.loadSettings();
     this.setData({ weekNow: this.currentWeek() });
@@ -205,11 +209,6 @@ Page({
   goTimetables() {
     this.closeTtSheet();
     wx.navigateTo({ url: '/pages/timetables/timetables' });
-  },
-
-  // 中间那颗箭头按钮：进「去哪儿」页，临时选个目的地看怎么走
-  goWhereTo() {
-    wx.navigateTo({ url: '/pages/whereto/whereto' });
   },
 
   // 引导卡里的「手动添加」：直接开一张空白的编辑页
