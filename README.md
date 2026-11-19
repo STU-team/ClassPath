@@ -40,9 +40,9 @@ ClassPath/
 │   ├── pages/times                     上课时间编辑（固定时长联动、增删节次）
 │   ├── pages/courses                   课程管理列表
 │   ├── pages/route                     去教室页（课程信息、出发入口、楼层条、步骤列表与折线画布）
-│   ├── pages/import                    导入课表（选 .xls/.xlsx 文件 或 粘贴表格文字，预览确认后写入）
 │   ├── pages/timetables                课表管理（切换、改名、删除、新建空课表）
-│   ├── libs/xlsx.full.min.js           SheetJS 0.18.5 完整包，只在导入页按需加载
+│   ├── pkgImport/pages/import          导入课表（选 .xls/.xlsx 文件 或 粘贴表格文字，预览确认后写入）
+│   ├── pkgImport/libs/xlsx.full.min.js SheetJS 0.18.5 完整包，随导入页放在分包里按需加载
 │   ├── data/rooms.js                   E 栋 226 个教室节点 id（由地图 JSON 生成）
 │   ├── data/floors.js                  各层图片像素尺寸、入口节点清单（ENTRANCE_LIST）
 │
@@ -131,7 +131,7 @@ python app.py
 node schedule/parse_schedule_xls.cjs <课表文件路径> schedule/courses_2026autumn.json
 ```
 
-解析器直接复用 `miniprogram/libs/xlsx.full.min.js`，不需要另装依赖。解析规则只有一份，在 `miniprogram/utils/parseSchedule.js`，小程序导入页与这个命令行入口共用。
+解析器直接复用 `miniprogram/pkgImport/libs/xlsx.full.min.js`，不需要另装依赖。解析规则只有一份，在 `miniprogram/utils/parseSchedule.js`，小程序导入页与这个命令行入口共用。
 
 解析器会输出解析条数、未命中地图的教室清单与逐条摘要。未命中的教室不会静默丢弃，会单独列出。
 

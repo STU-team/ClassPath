@@ -300,7 +300,7 @@ Page({
   },
 
   goImport() {
-    wx.navigateTo({ url: '/pages/import/import' });
+    wx.navigateTo({ url: '/pkgImport/pages/import/import' });
   },
 
   // 回到「刚装好」的状态：课表、设置、周次一起清掉，首页会重新显示导入引导

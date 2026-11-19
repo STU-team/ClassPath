@@ -4,7 +4,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const XLSX = require('../miniprogram/libs/xlsx.full.min.js');
+const XLSX = require('../miniprogram/pkgImport/libs/xlsx.full.min.js');
 const P = require('../miniprogram/utils/parseSchedule.js');
 
 const DEFAULT_MAP = path.join(__dirname, '..', 'backend', 'building_E_simplified_map.json');

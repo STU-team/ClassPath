@@ -167,7 +167,7 @@ Page({
   },
 
   goImport() {
-    wx.navigateTo({ url: '/pages/import/import' });
+    wx.navigateTo({ url: '/pkgImport/pages/import/import' });
   },
 
   // 顶部课表名：在本页弹浮窗切换，不跳页
