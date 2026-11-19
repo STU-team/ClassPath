@@ -1,8 +1,8 @@
-const storage = require('../../utils/storage');
-const rooms = require('../../data/rooms');
-const parseSchedule = require('../../utils/parseSchedule');
-const timetable = require('../../data/timetable');
-const schedule = require('../../utils/schedule');
+const storage = require('../../../utils/storage');
+const rooms = require('../../../data/rooms');
+const parseSchedule = require('../../../utils/parseSchedule');
+const timetable = require('../../../data/timetable');
+const schedule = require('../../../utils/schedule');
 
 const DAY_LABEL = schedule.DAY_LABEL;
 

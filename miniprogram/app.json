@@ -6,8 +6,15 @@
     "pages/times/times",
     "pages/courses/courses",
     "pages/route/route",
-    "pages/import/import",
     "pages/timetables/timetables"
+  ],
+  "subPackages": [
+    {
+      "root": "pkgImport",
+      "pages": [
+        "pages/import/import"
+      ]
+    }
   ],
   "window": {
     "backgroundTextStyle": "light",
