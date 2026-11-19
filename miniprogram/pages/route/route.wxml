@@ -9,15 +9,15 @@
       <text class="label">楼层</text>
       <text class="value">{{floor ? floor + ' 楼' : '不在 E 栋'}}</text>
     </view>
-    <view class="row">
+    <view wx:if="{{!adhoc}}" class="row">
       <text class="label">周次</text>
       <text class="value">{{weekText}}</text>
     </view>
-    <view class="row">
+    <view wx:if="{{!adhoc}}" class="row">
       <text class="label">时间</text>
       <text class="value">{{timeText}}</text>
     </view>
-    <view class="row">
+    <view wx:if="{{!adhoc}}" class="row">
       <text class="label">教师</text>
       <text class="value">{{course.teacher || '—'}}</text>
     </view>

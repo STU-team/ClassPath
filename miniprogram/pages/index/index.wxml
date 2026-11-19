@@ -110,6 +110,13 @@
     </block>
   </view>
 
+  <view wx:if="{{!destVisible && !sheetVisible && !ttSheetVisible}}" class="go-fab" hover-class="go-fab-on" bindtap="openDestSheet">
+    <view class="go-arrow">
+      <view class="go-shaft"></view>
+      <view class="go-head"></view>
+    </view>
+  </view>
+
   <view wx:if="{{sheetVisible}}" class="mask" bindtap="closeSheet"></view>
   <view wx:if="{{sheetVisible}}" class="sheet" catchtap="noop">
     <view class="handle"></view>
@@ -174,5 +181,34 @@
     <view class="s-actions">
       <view class="s-btn" hover-class="s-btn-on" bindtap="goTimetables">管理课表</view>
     </view>
+  </view>
+
+  <view wx:if="{{destVisible}}" class="mask" bindtap="closeDest"></view>
+  <view wx:if="{{destVisible}}" class="sheet dest-sheet" catchtap="noop">
+    <view class="handle"></view>
+    <view class="s-head">
+      <text class="s-name">去哪儿</text>
+    </view>
+    <view class="dest-floors">
+      <view
+        wx:for="{{destFloors}}"
+        wx:key="*this"
+        class="dest-floor {{item === destFloor ? 'on' : ''}}"
+        data-floor="{{item}}"
+        bindtap="onPickFloor"
+      >{{item}} 楼</view>
+    </view>
+    <scroll-view class="dest-rooms" scroll-y>
+      <view class="dest-grid">
+        <view
+          wx:for="{{destRooms}}"
+          wx:key="*this"
+          class="dest-room"
+          hover-class="dest-room-on"
+          data-room="{{item}}"
+          bindtap="onPickRoom"
+        >{{item}}</view>
+      </view>
+    </scroll-view>
   </view>
 </view>

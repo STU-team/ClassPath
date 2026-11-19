@@ -11,6 +11,7 @@ const ENTRANCE_PICK = floorsData.ENTRANCE_LIST.map((e) => ({ id: e.id, label: e.
 Page({
   data: {
     course: null,
+    adhoc: false,
     weekText: '',
     timeText: '',
     floor: 0,
@@ -29,6 +30,11 @@ Page({
   },
 
   onLoad(query) {
+    // 临时指路：只带一个房间号，不挂任何课程信息
+    if (query && query.room) {
+      this.loadAdhoc(query.room);
+      return;
+    }
     const course = storage.getCourses().filter((c) => c.id === query.id)[0];
     if (!course) {
       // 本地课表里没有这门课（比如刚重置过数据），给个能看懂的提示，不要停在 loading
@@ -85,6 +91,27 @@ Page({
         self.draw();
         self.startAnimation();
       });
+  },
+
+  // 临时目的地（开会之类）：拿房间号拼一个只用于画路线的占位课程
+  loadAdhoc(room) {
+    const roomId = String(room);
+    const floor = Number(roomId.charAt(0)) || 0;
+    this.setData({
+      adhoc: true,
+      course: {
+        id: 'adhoc',
+        name: '去 ' + roomId,
+        roomId: roomId,
+        roomRaw: '东海岸-E教' + roomId,
+        floor: floor
+      },
+      floor: floor,
+      weekText: '',
+      timeText: ''
+    });
+    wx.setNavigationBarTitle({ title: roomId });
+    this.compute();
   },
 
   compute() {
