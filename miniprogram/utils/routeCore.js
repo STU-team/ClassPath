@@ -668,7 +668,7 @@ const methods = {
     this.animId = null;
   },
 
-  // 同一天里本节之后的下一门课（带教室的），没有就返回 null
+  // 同一天里本节之后、教室不同的下一门课，没有就返回 null
   findNext(course) {
     if (!course) {
       return null;
@@ -676,7 +676,14 @@ const methods = {
     return (
       storage
         .getCourses()
-        .filter((c) => c.id !== course.id && c.day === course.day && c.block > course.block && c.roomId)
+        .filter(
+          (c) =>
+            c.id !== course.id &&
+            c.day === course.day &&
+            c.block > course.block &&
+            c.roomId &&
+            c.roomId !== course.roomId
+        )
         .sort((a, b) => a.block - b.block)[0] || null
     );
   }
