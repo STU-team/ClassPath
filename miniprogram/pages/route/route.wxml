@@ -1,29 +1,38 @@
-<view class="page" wx:if="{{course}}">
+<view class="page">
   <view class="cp-card">
-    <view class="name">{{course.name}}</view>
-    <view class="row">
+    <view class="dest-row" hover-class="dest-row-on" bindtap="openPicker">
+      <text class="label">去哪里</text>
+      <text class="dest-value {{course ? '' : 'empty'}}">{{course ? course.name : '选一间教室'}}</text>
+      <text class="chev">›</text>
+    </view>
+    <view wx:if="{{course}}" class="row">
       <text class="label">教室</text>
       <text class="value">{{course.roomRaw || '未填写'}}</text>
     </view>
-    <view class="row">
+    <view wx:if="{{course}}" class="row">
       <text class="label">楼层</text>
       <text class="value">{{floor ? floor + ' 楼' : '不在 E 栋'}}</text>
     </view>
-    <view wx:if="{{!adhoc}}" class="row">
+    <view wx:if="{{course && !adhoc}}" class="row">
       <text class="label">周次</text>
       <text class="value">{{weekText}}</text>
     </view>
-    <view wx:if="{{!adhoc}}" class="row">
+    <view wx:if="{{course && !adhoc}}" class="row">
       <text class="label">时间</text>
       <text class="value">{{timeText}}</text>
     </view>
-    <view wx:if="{{!adhoc}}" class="row">
+    <view wx:if="{{course && !adhoc}}" class="row">
       <text class="label">教师</text>
       <text class="value">{{course.teacher || '—'}}</text>
     </view>
   </view>
 
-  <view class="cp-card route-card">
+  <view wx:if="{{state === 'idle'}}" class="cp-card placeholder">
+    <text class="ph-title">想去哪儿</text>
+    <text class="cp-hint">点上面的「去哪里」挑一间教室，路线直接画在下面</text>
+  </view>
+
+  <view wx:if="{{state !== 'idle'}}" class="cp-card route-card">
     <view class="row row-stack">
       <text class="label">从哪里出发</text>
       <view class="seg">
@@ -94,4 +103,33 @@
       <text class="cp-hint">如果这间教室在 E 栋，可以稍后再试一次。</text>
     </view>
   </view>
+</view>
+
+<view wx:if="{{destOpen}}" class="mask" bindtap="closePicker"></view>
+<view wx:if="{{destOpen}}" class="sheet">
+  <view class="sheet-head">
+    <text class="sheet-title">选一间教室</text>
+    <text class="sheet-close" bindtap="closePicker">关闭</text>
+  </view>
+  <scroll-view class="pick-floors" scroll-x>
+    <view
+      wx:for="{{pickFloors}}"
+      wx:key="*this"
+      class="pick-floor {{item === pickFloor ? 'on' : ''}}"
+      data-floor="{{item}}"
+      bindtap="onPickFloor"
+    >{{item}} 楼</view>
+  </scroll-view>
+  <scroll-view class="pick-rooms" scroll-y>
+    <view class="pick-grid">
+      <view
+        wx:for="{{pickRooms}}"
+        wx:key="*this"
+        class="pick-room"
+        hover-class="pick-room-on"
+        data-room="{{item}}"
+        bindtap="onPickRoom"
+      >{{item}}</view>
+    </view>
+  </scroll-view>
 </view>

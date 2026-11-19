@@ -17,9 +17,9 @@ Component({
       wx.switchTab({ url: item.pagePath });
     },
 
-    // 中间那颗：路由图标，点开「去哪儿」页
+    // 中间那颗：路由图标，点开路线页，在页里选要去的地方
     goWhereTo() {
-      wx.navigateTo({ url: '/pages/whereto/whereto' });
+      wx.navigateTo({ url: '/pages/route/route' });
     }
   }
 });

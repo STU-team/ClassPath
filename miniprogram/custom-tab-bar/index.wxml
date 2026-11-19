@@ -1,13 +1,11 @@
 <view class="tabbar">
   <view
-    wx:for="{{list}}"
-    wx:key="pagePath"
-    class="tab {{selected === index ? 'on' : ''}}"
+    class="tab {{selected === 0 ? 'on' : ''}}"
     hover-class="tab-hover"
-    data-index="{{index}}"
+    data-index="0"
     bindtap="onTapTab"
   >
-    <text class="tab-text">{{item.text}}</text>
+    <text class="tab-text">课表</text>
   </view>
 
   <view class="go" hover-class="go-hover" bindtap="goWhereTo">
@@ -18,5 +16,14 @@
         <view class="go-head"></view>
       </view>
     </view>
+  </view>
+
+  <view
+    class="tab {{selected === 1 ? 'on' : ''}}"
+    hover-class="tab-hover"
+    data-index="1"
+    bindtap="onTapTab"
+  >
+    <text class="tab-text">设置</text>
   </view>
 </view>

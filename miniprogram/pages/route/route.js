@@ -4,9 +4,14 @@ const timetableUtil = require('../../utils/timetable');
 const engine = require('../../utils/engine');
 const routeView = require('../../utils/routeView');
 const floorsData = require('../../data/floors');
+const roomsData = require('../../data/rooms');
 
 // 出发入口下拉直接取 floors.js 的清单，加入口时只改那一处
 const ENTRANCE_PICK = floorsData.ENTRANCE_LIST.map((e) => ({ id: e.id, label: e.label }));
+
+// 「去哪儿」里选教室用：按房间号首位分楼层
+const PICK_FLOORS = [1, 2, 3, 4, 5, 6, 7, 8];
+const roomsOfFloor = (floor) => roomsData.ROOM_IDS.filter((id) => id.charAt(0) === String(floor));
 
 Page({
   data: {
@@ -26,13 +31,24 @@ Page({
     floorIndex: 0,
     currentFloor: 0,
     legendStart: '',
-    legendEnd: ''
+    legendEnd: '',
+    // 「去哪儿」的选择面板：没带房间号进来时先空着，选完再算路线
+    destOpen: false,
+    pickFloors: PICK_FLOORS,
+    pickFloor: 1,
+    pickRooms: roomsOfFloor(1)
   },
 
   onLoad(query) {
     // 临时指路：只带一个房间号，不挂任何课程信息
     if (query && query.room) {
       this.loadAdhoc(query.room);
+      return;
+    }
+    // 从 tabBar 中间的箭头进来：还没选目的地，先停在空白态
+    if (!query || !query.id) {
+      this.setData({ state: 'idle' });
+      wx.setNavigationBarTitle({ title: '去哪儿' });
       return;
     }
     const course = storage.getCourses().filter((c) => c.id === query.id)[0];
@@ -152,8 +168,38 @@ Page({
       legendStart: labels.start,
       legendEnd: labels.end
     });
-    this.draw();
-    this.startAnimation();
+    this.afterReady();
+  },
+
+  // 从空白态选完目的地后 canvas 才出现，所以这一刻才去量它的尺寸
+  afterReady() {
+    if (this.canvasCtx) {
+      this.syncFloor();
+      this.draw();
+      this.startAnimation();
+      return;
+    }
+    this.queryCanvas();
+  },
+
+  openPicker() {
+    const floor = this.data.floor || 1;
+    this.setData({ destOpen: true, pickFloor: floor, pickRooms: roomsOfFloor(floor) });
+  },
+
+  closePicker() {
+    this.setData({ destOpen: false });
+  },
+
+  onPickFloor(e) {
+    const floor = Number(e.currentTarget.dataset.floor);
+    this.setData({ pickFloor: floor, pickRooms: roomsOfFloor(floor) });
+  },
+
+  onPickRoom(e) {
+    const room = e.currentTarget.dataset.room;
+    this.setData({ destOpen: false });
+    this.loadAdhoc(room);
   },
 
   onPickEntrance(e) {
