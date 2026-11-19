@@ -448,8 +448,6 @@ const methods = {
     this.viewY = Math.min(0, Math.max(h - h * s, this.viewY));
   },
 
-  // 放大层里的空点击，别让它冒到遮罩上顺手关掉
-  noop() {},
 
   onSwitchFloor(e) {
     const idx = Number(e.currentTarget.dataset.index);

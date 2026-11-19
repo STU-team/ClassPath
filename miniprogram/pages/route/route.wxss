@@ -10,11 +10,6 @@
   padding-bottom: calc(260rpx + env(safe-area-inset-bottom));
 }
 
-.cp-card {
-  padding: 0 var(--cp-gap);
-  margin-bottom: var(--cp-gap);
-}
-
 .name {
   padding: 28rpx 0;
   font-size: 34rpx;
@@ -44,45 +39,9 @@
   color: var(--cp-brand);
 }
 
-.seg {
-  display: flex;
-  margin-left: auto;
-  padding: 4rpx;
-  background: rgba(255, 255, 255, 0.6);
-  border: 1rpx solid var(--cp-glass-edge);
-  border-radius: 999rpx;
-}
-
 /* 五个入口加起来比一屏宽，横排一定溢出，所以这一行改成上下两段，胶囊换行排 */
-.row-stack {
-  flex-direction: column;
-  align-items: stretch;
-  padding: 16rpx 0;
-}
-
-.row-stack .seg {
-  flex-wrap: wrap;
-  margin: 12rpx 0 0;
-  border-radius: 24rpx;
-}
 
 /* 换行后胶囊之间要留缝，用 margin 而不是 gap，老版本基础库也认 */
-.row-stack .seg-item {
-  flex-shrink: 0;
-  margin: 4rpx;
-}
-
-.seg-item {
-  padding: 10rpx 24rpx;
-  font-size: 26rpx;
-  color: var(--cp-text);
-  border-radius: 999rpx;
-}
-
-.seg-item.on {
-  color: #ffffff;
-  background: var(--cp-brand);
-}
 
 .summary {
   padding: 20rpx 0;
@@ -215,121 +174,6 @@
 }
 
 /* 「去哪里」：一行目的地，点了弹选择面板 */
-.dest-row {
-  display: flex;
-  align-items: center;
-  min-height: 96rpx;
-  border-bottom: 1rpx solid var(--cp-line);
-}
-
-.dest-row-on {
-  opacity: 0.7;
-}
-
-.dest-value {
-  margin-left: auto;
-  font-size: 28rpx;
-  color: var(--cp-brand);
-}
-
-.dest-value.empty {
-  color: var(--cp-text-weak);
-}
-
-.chev {
-  margin-left: 10rpx;
-  font-size: 26rpx;
-  color: var(--cp-text-weak);
-}
-
-.mask {
-  position: fixed;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(20, 24, 30, 0.35);
-  z-index: 40;
-}
-
-.sheet {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  max-height: 72vh;
-  padding: 24rpx var(--cp-gap) calc(24rpx + env(safe-area-inset-bottom));
-  background: #ffffff;
-  border-radius: 28rpx 28rpx 0 0;
-  z-index: 50;
-  display: flex;
-  flex-direction: column;
-}
-
-.sheet-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20rpx;
-}
-
-.sheet-title {
-  font-size: 30rpx;
-  font-weight: 600;
-  color: var(--cp-text);
-}
-
-.sheet-close {
-  font-size: 26rpx;
-  color: var(--cp-text-weak);
-}
-
-.pick-floors {
-  display: flex;
-  flex-direction: row;
-  white-space: nowrap;
-  margin-bottom: 20rpx;
-}
-
-.pick-floor {
-  display: inline-block;
-  margin-right: 12rpx;
-  padding: 12rpx 26rpx;
-  font-size: 24rpx;
-  color: var(--cp-text-weak);
-  background: rgba(47, 111, 237, 0.06);
-  border-radius: 999rpx;
-}
-
-.pick-floor.on {
-  color: #ffffff;
-  background: var(--cp-brand);
-}
-
-.pick-rooms {
-  flex: 1;
-  max-height: 52vh;
-}
-
-.pick-grid {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.pick-room {
-  width: 148rpx;
-  margin: 0 14rpx 14rpx 0;
-  padding: 22rpx 0;
-  text-align: center;
-  font-size: 26rpx;
-  color: var(--cp-text);
-  background: #f5f7fc;
-  border-radius: var(--cp-radius-sm);
-}
-
-.pick-room-on {
-  background: rgba(47, 111, 237, 0.12);
-}
 
 /* ---------- 起点 / 终点输入 ---------- */
 .panel {
@@ -399,25 +243,11 @@
   border-bottom: none;
 }
 
-.field-on {
-  opacity: 0.72;
-}
-
 .field-label {
   width: 72rpx;
   flex-shrink: 0;
   font-size: 24rpx;
   color: var(--cp-text-weak);
-}
-
-.field-value {
-  flex: 1;
-  min-width: 0;
-  font-size: 28rpx;
-  color: var(--cp-text);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .field-input {
@@ -433,33 +263,7 @@
   color: rgba(31, 35, 41, 0.32);
 }
 
-.pick-btn {
-  flex-shrink: 0;
-  margin-left: 12rpx;
-  padding: 10rpx 22rpx;
-  font-size: 24rpx;
-  color: var(--cp-brand);
-  background: var(--cp-brand-soft);
-  border-radius: 999rpx;
-}
-
-.pick-btn-on {
-  opacity: 0.66;
-}
-
 /* ---------- 胶囊区块 ---------- */
-.panel-title {
-  display: block;
-  margin-bottom: 16rpx;
-  font-size: 24rpx;
-  letter-spacing: 1rpx;
-  color: var(--cp-text-weak);
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-}
 
 .chip {
   margin: 0 12rpx 12rpx 0;
@@ -475,10 +279,6 @@
   color: #ffffff;
   background: var(--cp-brand);
   border-color: var(--cp-brand);
-}
-
-.chip-on {
-  transform: scale(0.96);
 }
 
 /* ---------- 课程信息 ---------- */
@@ -528,11 +328,6 @@
 
 .info-row .value {
   flex: 1;
-}
-
-.info-owner {
-  display: flex;
-  align-items: center;
 }
 
 /* ---------- 路线结果 ---------- */
@@ -604,85 +399,8 @@
 }
 
 /* ---------- 选教室面板：跟编辑页同一套 ---------- */
-.room-search {
-  margin-bottom: 16rpx;
-  padding: 0 24rpx;
-  background: rgba(31, 35, 41, 0.045);
-  border-radius: 999rpx;
-}
-
-.room-search-input {
-  height: 76rpx;
-  font-size: 26rpx;
-  color: var(--cp-text);
-}
-
-.room-floor {
-  display: flex;
-  align-items: center;
-  min-height: 88rpx;
-  border-bottom: 1rpx solid var(--cp-line);
-}
-
-.room-floor-on {
-  opacity: 0.7;
-}
-
-.room-floor-label {
-  font-size: 26rpx;
-  color: var(--cp-text-weak);
-}
-
-.room-floor-right {
-  display: flex;
-  align-items: center;
-  margin-left: auto;
-}
-
-.room-floor-value {
-  font-size: 28rpx;
-  color: var(--cp-brand);
-}
-
-.room-wrap {
-  margin-top: 16rpx;
-}
-
-.room-scroll {
-  height: 46vh;
-}
 
 /* 一行四间，按剩余宽度均分，和编辑页的格子同尺寸 */
-.room-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  padding: 0 6rpx;
-}
-
-.room-cell {
-  width: calc((100% - 48rpx) / 4);
-  margin: 0 3rpx 12rpx;
-  padding: 16rpx 0;
-  box-sizing: border-box;
-  text-align: center;
-  font-size: 26rpx;
-  color: var(--cp-text);
-  background: rgba(255, 255, 255, 0.5);
-  border: 1rpx solid var(--cp-glass-edge);
-  border-radius: 10rpx;
-}
-
-.room-cell.on {
-  color: #ffffff;
-  background: var(--cp-brand);
-  border-color: var(--cp-brand);
-}
-
-.room-empty {
-  padding: 24rpx 0;
-  text-align: center;
-}
 
 /* ---------- 去下一个教室 ---------- */
 /* 固定在底部栏上方，不然滚到最底下才看得见，容易以为按钮没反应 */
