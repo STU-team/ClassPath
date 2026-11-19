@@ -1,0 +1,16 @@
+{
+  "name": "classpath",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ClassPath 微信小程序：课表导入、本周课表、E 栋教室导航",
+  "scripts": {
+    "test": "node tests/run_all.cjs",
+    "test:engine": "node tests/run_all.cjs --only engine",
+    "test:timetable": "node tests/run_all.cjs --only timetable",
+    "test:editor": "node tools/map-editor/test/smoke.cjs",
+    "check:map": "node schedule/gen_map.cjs --check"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

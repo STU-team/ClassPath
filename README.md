@@ -158,6 +158,20 @@ node tools/map-editor/server.js   # 打开 http://127.0.0.1:5180/
 
 编辑器保存时会自动执行上面的生成与校验，详见 `tools/map-editor/README.md`。
 
+## 测试
+
+一个命令跑全部：
+
+```bash
+npm test                 # 等价于 node tests/run_all.cjs
+npm run test:engine      # 只跑引擎
+npm run test:timetable   # 只跑课表与解析
+```
+
+`tests/run_all.cjs` 依次跑：引擎 7 项（含 parity_text、parity_astar）、课表 3 项（网格、解析器、FLOOR_SIZE 对账）、地图生成校验、编辑器烟测。任一失败整体非零退出。
+
+`parity_astar.js` 要本机有 python 且能 `import flask`，缺了就打印「跳过」并以 0 退出；只接受 python3 的机器可用 `CLASS_PATH_PYTHON=python3 npm test`。推送与 PR 会自动跑同一份测试（`.github/workflows/test.yml`）。
+
 ## 已知限制
 
 - 不发布上线，因此不需要小程序备案；一旦要发布，备案与类目审核需重新评估
