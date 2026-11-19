@@ -372,6 +372,46 @@
   color: var(--cp-text);
 }
 
+/* 起点在图书馆侧时的两段：楼外一段单独一卡，室内一段接摘要 */
+.leg-block {
+  margin-bottom: 16rpx;
+  padding: 16rpx 20rpx;
+  background: rgba(31, 35, 41, 0.04);
+  border-radius: var(--cp-radius-sm);
+}
+
+.leg-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6rpx;
+}
+
+.leg-head.in {
+  margin: 4rpx 0 12rpx;
+}
+
+.leg-tag {
+  flex-shrink: 0;
+  margin-right: 10rpx;
+  padding: 2rpx 10rpx;
+  font-size: 20rpx;
+  line-height: 1.6;
+  color: #ffffff;
+  background: var(--cp-brand);
+  border-radius: 6rpx;
+}
+
+.leg-name {
+  font-size: 26rpx;
+  color: var(--cp-text);
+}
+
+.leg-text {
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: var(--cp-text-weak);
+}
+
 .canvas-wrap {
   border: 1rpx solid var(--cp-glass-edge);
   box-shadow: var(--cp-shadow);
