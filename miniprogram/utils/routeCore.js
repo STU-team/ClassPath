@@ -9,7 +9,9 @@ const floorsData = require('../data/floors');
 
 // 出发入口清单直接取 floors.js，加入口时只改那一处
 const ENTRANCE_PICK = floorsData.ENTRANCE_LIST.map((e) => ({ id: e.id, label: e.label }));
-const DEFAULT_FROM = floorsData.ENTRANCE.north.id;
+// 默认起点定在图书馆侧北门：一楼从图书馆方向过来的人最多，先走「图书馆 → 入口」这一段
+const DEFAULT_FROM = floorsData.ENTRANCE.libraryNorth.id;
+const LIBRARY_ENTRANCE_IDS = floorsData.ENTRANCE_LIST.filter((e) => e.label.indexOf('图书馆') >= 0).map((e) => e.id);
 
 // 两指间距，捏合缩放用
 function touchDist(a, b) {
@@ -26,9 +28,13 @@ const baseData = {
   timeText: '',
   floor: 0,
   fromId: DEFAULT_FROM,
-  fromLabel: ENTRANCE_PICK[0].label,
+  fromLabel: (ENTRANCE_PICK.filter((e) => e.id === DEFAULT_FROM)[0] || ENTRANCE_PICK[0]).label,
   entrancePick: ENTRANCE_PICK,
   entranceIndex: 0,
+  // 起点是图书馆侧入口时，路线分两段显示：图书馆 → 入口（楼外）、入口 → 教室（楼内）
+  legOutTitle: '',
+  legOutText: '',
+  legInTitle: '',
   state: 'loading', // loading / idle / ready / missing / offCampus / error
   tip: '',
   summary: '',
@@ -162,6 +168,9 @@ const methods = {
         tip: result.message || '没有算出路线',
         summary: '',
         steps: [],
+        legOutTitle: '',
+        legOutText: '',
+        legInTitle: '',
         floors: [],
         floorIndex: 0,
         currentFloor: this.data.floor,
@@ -171,13 +180,25 @@ const methods = {
       return;
     }
 
+    // 起点在图书馆侧：楼外那一段地图上没有节点，按入口写一句，室内段仍用引擎的结果
+    const entrance = ENTRANCE_PICK.filter((e) => e.id === this.data.fromId)[0];
+    const fromLibrary = !!entrance && LIBRARY_ENTRANCE_IDS.indexOf(entrance.id) >= 0;
+    const roomLabel = String(course.roomRaw || '').replace('东海岸-', '');
+    const steps = (result.steps || []).slice();
+    if (fromLibrary) {
+      steps.unshift('从图书馆出发，走到 ' + entrance.label + '，进门后按下面的方向走');
+    }
+
     const floors = (result.floors && result.floors.length ? result.floors : [course.floor]).slice();
     const labels = routeView.labelsOfFloor(result, floors[0]);
     this.setData({
       state: 'ready',
       tip: '',
       summary: result.summary || '',
-      steps: result.steps || [],
+      steps,
+      legOutTitle: fromLibrary ? '图书馆 → ' + entrance.label : '',
+      legOutText: fromLibrary ? '楼外步行，图上只画进楼以后的这一段' : '',
+      legInTitle: fromLibrary ? entrance.label + ' → ' + roomLabel : '',
       floors,
       floorIndex: 0,
       currentFloor: floors[0],

@@ -50,6 +50,20 @@
       <text wx:if="{{floor}}" class="info-badge">{{floor}} 楼</text>
     </view>
 
+    <!-- 起点在图书馆侧时，先给一段楼外的走法，再给楼内的路线 -->
+    <view wx:if="{{legOutTitle}}" class="leg-block">
+      <view class="leg-head">
+        <text class="leg-tag">第一段</text>
+        <text class="leg-name">{{legOutTitle}}</text>
+      </view>
+      <text class="leg-text">{{legOutText}}</text>
+    </view>
+
+    <view wx:if="{{legInTitle}}" class="leg-head in">
+      <text class="leg-tag">第二段</text>
+      <text class="leg-name">{{legInTitle}}</text>
+    </view>
+
     <view wx:if="{{state === 'ready'}}" class="summary">
       <text class="summary-mark"></text>
       <text class="summary-text">{{summary}}</text>
