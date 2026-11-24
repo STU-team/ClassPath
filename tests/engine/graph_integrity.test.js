@@ -171,6 +171,15 @@ check('每个电梯节点至少有一条竖向连接', () => {
   assert.deepStrictEqual(lonely, [], `没有竖向连接的电梯: ${lonely.join(', ')}`);
 });
 
+check('1 楼西侧 1N65–1N41 保持断开（现场核实不通）', () => {
+  // 两点 (844,788) 与 (844,1083) 之间原图是空白区，现场确认走不过去。
+  // 有人「顺手补上这条边」会让 120、121 一带的路线看起来变短，但那是错的。
+  for (const edge of allEdges) {
+    const pair = [edge.node1, edge.node2].sort().join('-');
+    assert.notStrictEqual(pair, '1N41-1N65', '1N65 与 1N41 之间不应有边');
+  }
+});
+
 console.log('\n4.4 连通性');
 
 check('节点总数与类型计数符合预期', () => {
