@@ -119,6 +119,19 @@ function pointOnPath(points, progress) {
   return { x: last.x, y: last.y };
 }
 
+// 打开放大层时的初始视角：以画布正中为锚点放大。
+// 变换是「先 translate(x,y) 再 scale(s)」，某个点 p 落到 x + s*p；
+// 要让正中 c=(w/2,h/2) 原地不动，解 x + s*c = c 得 x = c*(1-s)。
+// 夸大的图四周都多出同样一截，视线自然落在画面中央那段路上。
+function centeredView(boxWidth, boxHeight, scale) {
+  const s = scale > 0 ? scale : 1;
+  return {
+    scale: s,
+    x: (boxWidth / 2) * (1 - s),
+    y: (boxHeight / 2) * (1 - s)
+  };
+}
+
 module.exports = {
   segmentsOfFloor,
   polylineOfFloor,
@@ -127,5 +140,6 @@ module.exports = {
   labelsOfFloor,
   layerOf,
   segmentLengths,
-  pointOnPath
+  pointOnPath,
+  centeredView
 };

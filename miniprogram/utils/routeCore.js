@@ -20,6 +20,13 @@ function touchDist(a, b) {
   return Math.sqrt(dx * dx + dy * dy);
 }
 
+// 点开放大层即放大到这个倍数：小卡片里整张楼层图太小，走廊与折线挤在一起看不清，
+// 进去先给到看得清的比例。双击仍可回到 1 倍看全图。
+const OPEN_ZOOM = 1.6;
+// 放大层手势可缩的范围，1 倍是整图，OPEN_ZOOM 要落在这个区间里
+const ZOOM_MIN = 1;
+const ZOOM_MAX = 5;
+
 // 两页都有的字段：课程信息、路线结果、楼层切换、底图位置
 const baseData = {
   course: null,
@@ -306,7 +313,7 @@ const methods = {
       .boundingClientRect()
       .exec((res) => {
         const rect = res && res[0];
-        const w = (rect && rect.width) || Math.round(win.windowWidth * 0.88 - 16);
+        const w = (rect && rect.width) || Math.round(win.windowWidth * 0.92 - 16);
         if (!w) {
           if (attempt < 2) {
             setTimeout(() => self.bindZoomCanvas(attempt + 1), 80);
@@ -315,10 +322,10 @@ const methods = {
         }
         const size = floorsData.FLOOR_SIZE[self.data.currentFloor] || floorsData.FLOOR_SIZE[1];
         // 比图本身高一点点，给贴边的文字标注留点余量；
-        // 高的楼层图（竖版）不能把屏幕撑破，最多占 62% 屏高
+        // 高的楼层图（竖版）不能把屏幕撑破，最多占 70% 屏高
         const h = Math.min(
           Math.round(w * (size.height / size.width) * 1.06),
-          Math.round(win.windowHeight * 0.62)
+          Math.round(win.windowHeight * 0.7)
         );
         self.setData({ zoomStageH: h }, () => {
           self.paintZoomCanvas(attempt);
@@ -364,13 +371,15 @@ const methods = {
         self.floorFailed = false;
         self.paintFloor = true;
         self.zoomBound = true;
-        // 每次开浮层都从 1 倍、不偏移开始
-        self.viewScale = 1;
-        self.viewX = 0;
-        self.viewY = 0;
+        // 每次开浮层都回到「1.6 倍、以画面正中为锚点」，而不是整图平铺：
+        // 小卡片里整张图太小，先给到看得清的比例，再让用户自己拖或双击看全图
+        const view = routeView.centeredView(w, h, OPEN_ZOOM);
+        self.viewScale = view.scale;
+        self.viewX = view.x;
+        self.viewY = view.y;
         self.touchStart = null;
         self.lastProgress = 0;
-        self.setData({ zoomPercent: 100 });
+        self.setData({ zoomPercent: Math.round(view.scale * 100) });
         self.draw();
         self.loadFloorImage();
         self.startAnimation();
@@ -444,7 +453,7 @@ const methods = {
         return;
       }
       // 以两指中点为锚点缩放，手指按住哪里就放大哪里
-      const scale = Math.min(5, Math.max(1, st.scale * (d / st.dist)));
+      const scale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, st.scale * (d / st.dist)));
       const k = scale / st.scale;
       this.viewScale = scale;
       this.viewX = st.cx - (st.cx - st.x) * k;

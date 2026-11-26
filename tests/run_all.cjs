@@ -22,6 +22,7 @@ const SUITES = [
   { group: 'map', name: 'editor/smoke', file: 'tools/map-editor/test/smoke.cjs' },
   { group: 'ui', name: 'ui/tabbar_overlay', file: 'tests/ui/tabbar_overlay.test.js' },
   { group: 'ui', name: 'ui/home_gesture', file: 'tests/ui/home_gesture.test.js' },
+  { group: 'ui', name: 'ui/zoom_open', file: 'tests/ui/zoom_open.test.js' },
 ];
 
 const onlyArg = process.argv.indexOf('--only');

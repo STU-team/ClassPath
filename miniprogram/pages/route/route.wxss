@@ -574,7 +574,7 @@
 
 /* 浮层交给 page-container，遮罩和滚动锁定都由它管，这里只定卡片本身 */
 .zoom-card {
-  width: 88vw;
+  width: 92vw;
   padding: 16rpx;
   box-sizing: border-box;
   background: #ffffff;

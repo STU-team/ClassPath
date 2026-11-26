@@ -135,6 +135,46 @@ check('段长累加与总长一致', () => {
   assert.strictEqual(total, 10);
 });
 
+console.log('\n放大层初始视角');
+
+check('1 倍时不偏移', () => {
+  const view = routeView.centeredView(620, 700, 1);
+  assert.strictEqual(view.scale, 1);
+  assert.strictEqual(view.x, 0);
+  assert.strictEqual(view.y, 0);
+});
+
+check('放大后画面正中对应的那一点原地不动', () => {
+  // 绘制顺序是 translate(x,y) → scale(s)，点 p 落到 x + s*p。
+  // 画面正中 c 在放大前后都是 c，才叫「以屏幕中心为锚点」。
+  for (const [w, h, s] of [[620, 700, 1.6], [345, 420, 1.6], [375, 280, 3]]) {
+    const view = routeView.centeredView(w, h, s);
+    const cx = w / 2;
+    const cy = h / 2;
+    assert.ok(Math.abs(view.x + s * cx - cx) < 1e-9, `${w}x${h}@${s} 水平锚点漂移`);
+    assert.ok(Math.abs(view.y + s * cy - cy) < 1e-9, `${w}x${h}@${s} 垂直锚点漂移`);
+  }
+});
+
+check('放大后的偏移落在可拖动范围内，且正好在正中', () => {
+  const w = 620;
+  const h = 700;
+  const view = routeView.centeredView(w, h, 1.6);
+  // clampZoomView 允许的区间是 [w - w*s, 0]，正中视角应当落在区间中点
+  assert.ok(view.x <= 0 && view.x >= w - w * view.scale, 'x 超出可拖动范围');
+  assert.ok(view.y <= 0 && view.y >= h - h * view.scale, 'y 超出可拖动范围');
+  assert.ok(Math.abs(view.x - (w - w * view.scale) / 2) < 1e-9, 'x 不在区间中点');
+  assert.ok(Math.abs(view.y - (h - h * view.scale) / 2) < 1e-9, 'y 不在区间中点');
+});
+
+check('倍数非法时退回 1，不产生 NaN', () => {
+  for (const bad of [0, -2, NaN, undefined]) {
+    const view = routeView.centeredView(620, 700, bad);
+    assert.ok(Number.isFinite(view.x) && Number.isFinite(view.y), `${bad} 产生了非有限数`);
+    assert.ok(view.scale > 0, `${bad} 的比例不可用`);
+  }
+});
+
 console.log('\n与真实路线联调');
 
 check('真实路线的每层折线都能定位光点', () => {

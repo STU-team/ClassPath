@@ -154,7 +154,7 @@
           catchtouchcancel="onZoomTouchEnd"
         ></canvas>
       </view>
-      <view class="zoom-tipbar">{{zoomPercent}}% · 双指捏合放大 · 单指拖动 · 双击复位</view>
+      <view class="zoom-tipbar">{{zoomPercent}}% · 双指捏合缩放 · 单指拖动 · 双击看全图</view>
     </view>
   </view>
 </page-container>
