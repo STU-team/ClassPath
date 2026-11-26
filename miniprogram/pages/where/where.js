@@ -25,11 +25,17 @@ Page(
     onShow() {
       const bar = this.getTabBar && this.getTabBar();
       if (bar) {
-        bar.setData({ selected: 2 });
+        bar.setData({ selected: 2, hidden: false });
       }
       if (this.data.state === 'ready') {
         this.startAnimation();
       }
+    },
+
+    // 放大浮层开着时被切走，回来别让 tabBar 一直是隐藏的
+    onHide() {
+      this.setData({ zoomOpen: false });
+      this.setTabBarHidden(false);
     },
 
     // 起点：清空就回图书馆，输满三位的教室号就从那间教室出发

@@ -260,6 +260,10 @@ const methods = {
     }
     this.stopAnimation();
     this.zoomBound = false;
+    // tabBar 在页面栈之外，page-container 的遮罩压不住它。去哪页是 tab 页，
+    // 不藏起来的话放大时底部一条亮色会浮在暗色遮罩上；去教室页没有 tabBar，
+    // setTabBarHidden 里取不到就什么都不做。
+    this.setTabBarHidden(true);
     // 主画布上的线和光点先抹掉，免得两层动画同时入眼像是重复了
     if (this.canvasCtx && this.canvasWidth && this.canvasHeight) {
       try {
@@ -380,8 +384,18 @@ const methods = {
     this.stopAnimation();
     this.paintFloor = false;
     this.zoomBound = false;
+    this.setTabBarHidden(false);
     // 主画布的重绘交给 page-container 的 afterleave，那时浮层已经撤掉了
     this.setData({ zoomOpen: false });
+  },
+
+  // tabBar 在页面栈之外，页面里的 z-index 压不过它。没有 tabBar 的页面
+  // （去教室页）getTabBar 返回空，这里静默跳过。
+  setTabBarHidden(hidden) {
+    const bar = this.getTabBar && this.getTabBar();
+    if (bar) {
+      bar.setData({ hidden });
+    }
   },
 
   // 放大层手势：双指捏合 1~5 倍缩放、单指拖动、双击复位。
