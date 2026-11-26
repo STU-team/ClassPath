@@ -67,7 +67,7 @@ ClassPath/
 │       └── data/map.js                 地图数据，61KB，随包内嵌
 ├── tests/engine/                       引擎自测脚本（不进包）：结构校验、文案回归、与 Python 版的对照
 ├── tools/map-editor/                   地图可视化编辑器（本地开发工具，不进包）
-├── project.config.json                 开发者工具项目配置（miniprogramRoot 指向 miniprogram/）
+├── project.config.json                 开发者工具项目配置（miniprogramRoot 指向 miniprogram/；由工具生成，勿手改）
 ├── docs/
 │   ├── 接口契约.md                     A/B 双方共同约定的函数名、字段名、常量与坐标口径
 │   └── 与B对接清单.md                  B 要交付什么、A 要配合什么、当前阻塞在哪
@@ -112,6 +112,8 @@ ClassPath/
 2. AppID 可选"测试号"，无需注册即可在真机预览
 3. 「详情 → 本地设置 → 调试基础库」选稳定版（当前用 `3.8.12`），不要用带"灰度"标注的版本：灰度库与工具自身存在兼容问题，会在控制台抛出与项目代码无关的渲染层错误；两人约定同一版本，便于复现同一现象
 4. 编译后：导入课表 → 课表首页 → 点课程「去教室」看这一段路；底部中间箭头进「去哪」，临时指定起点与终点教室
+
+`project.config.json` 由开发者工具生成并回写，**不要手改**：工具启动时会按文件里的 `editorSetting.tabSize`（当前 4）重排整个文件，手改的缩进会被覆盖。个人编译模式等本地设置请放 `project.private.config.json`，该文件已在 `.gitignore` 里。
 
 ### 网页版（历史形态，用于对照算法输出）
 
