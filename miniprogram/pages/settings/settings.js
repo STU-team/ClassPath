@@ -259,11 +259,23 @@ Page({
     this.setData({ firstDayIndex: Number(e.detail.value) });
   },
 
+  // 改「当前周」：周次由开学日期推算，所以要动开学日期。
+  // 选第 N 周等于声明「今天是第 N 周」，把开学日整周平移过去（星期几不变），
+  // 首页用新日期算出来正好是 N，不会再标「非本周」。
+  // 平移完交还给自动：下周进来自然变成 N+1，不会永远钉在这一周。
   changeWeek(e) {
     const week = Number(e.detail.value) + 1;
-    // 自己选了周就停在这一周，不再跟着开学日期算
+    const s = storage.getSettings();
+    const aligned = timetableUtil.termStartForWeek(s.termStart, week);
+    if (aligned) {
+      storage.setSettings({ termStart: aligned });
+      storage.setWeek(week, true);
+      this.setData({ termStart: aligned, weekNow: week, weekIndex: week - 1 });
+      return;
+    }
+    // 还没设开学日期，无从校准，只能先记住这一周
     storage.setWeek(week, false);
-    this.setData({ weekNow: week, weekIndex: Number(e.detail.value) });
+    this.setData({ weekNow: week, weekIndex: week - 1 });
   },
 
   changePeriods(e) {

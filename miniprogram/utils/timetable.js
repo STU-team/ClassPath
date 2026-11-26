@@ -91,6 +91,31 @@ function dateOfTerm(termStart, week, day) {
   return new Date(start.getTime() + ((Number(week) - 1) * 7 + (Number(day) - 1)) * DAY_MS);
 }
 
+// 反推：若「今天所在的这一周」应当是第 targetWeek 周，开学日期该是哪天。
+//
+// 用户在设置页改「当前周」，意思是「今天是第 N 周」。这个说法比开学日期更权威
+// （日期填错时以人的判断为准），但周次与日期只能靠开学日期这一个锚点推出，
+// 所以要把开学日期整周平移过来，否则首页会拿旧开学日期另算一个周次，
+// 把你刚设的周当成「非本周」。整周平移不改变星期几，今天的日期也对得上。
+//
+// 拿不到开学日期或周次非法时返回空串，表示无从校准。
+function termStartForWeek(termStart, targetWeek, today) {
+  const start = parseDate(termStart);
+  const week = Number(targetWeek);
+  if (!start || !Number.isInteger(week) || week < 1) {
+    return '';
+  }
+  const now = today || new Date();
+  const days = Math.floor((now.getTime() - start.getTime()) / DAY_MS);
+  // 今天是这一周的第几天（0~6）。用取模再修正负数，开学日期在将来时也算得对：
+  // 直接拿 days 算周次会在 days<0 时被 weekOfTerm 钳成 1，那样推回去的日期仍在将来，
+  // 再算一遍又是 1，永远对不上用户选的那一周。
+  const dayInWeek = ((days % 7) + 7) % 7;
+  const shifted = new Date(now.getTime() - ((week - 1) * 7 + dayInWeek) * DAY_MS);
+  const pad = (n) => (n < 10 ? '0' + n : String(n));
+  return shifted.getFullYear() + '-' + pad(shifted.getMonth() + 1) + '-' + pad(shifted.getDate());
+}
+
 // 页面标题下方的日期，如 2026/11/18
 function formatDate(date) {
   if (!date) {
@@ -109,5 +134,6 @@ module.exports = {
   applyFixed,
   weekOfTerm,
   dateOfTerm,
+  termStartForWeek,
   formatDate
 };
