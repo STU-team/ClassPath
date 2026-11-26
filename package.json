@@ -7,6 +7,7 @@
     "test": "node tests/run_all.cjs",
     "test:engine": "node tests/run_all.cjs --only engine",
     "test:timetable": "node tests/run_all.cjs --only timetable",
+    "test:ui": "node tests/run_all.cjs --only ui",
     "test:editor": "node tools/map-editor/test/smoke.cjs",
     "check:map": "node schedule/gen_map.cjs --check"
   },

@@ -20,6 +20,7 @@ const SUITES = [
   { group: 'timetable', name: 'timetable/floor_size', file: 'tests/timetable/floor_size.test.js' },
   { group: 'map', name: 'map/gen_map --check', file: 'schedule/gen_map.cjs', args: ['--check'] },
   { group: 'map', name: 'editor/smoke', file: 'tools/map-editor/test/smoke.cjs' },
+  { group: 'ui', name: 'ui/tabbar_overlay', file: 'tests/ui/tabbar_overlay.test.js' },
 ];
 
 const onlyArg = process.argv.indexOf('--only');
