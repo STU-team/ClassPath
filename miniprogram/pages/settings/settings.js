@@ -90,9 +90,26 @@ Page({
   onShow() {
     // 自定义 tabBar：进来时把「设置」点亮
     if (this.getTabBar && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 1 });
+      this.getTabBar().setData({ selected: 1, hidden: false });
     }
     this.load();
+  },
+
+  // tabBar 在页面栈之外，页面里的 z-index 压不过它：
+  // 滚筒面板的确定按钮正好落在底部 88rpx 里，不藏 tabBar 就会被盖住。
+  setTabBarHidden(hidden) {
+    const bar = this.getTabBar && this.getTabBar();
+    if (bar) {
+      bar.setData({ hidden });
+    }
+  },
+
+  // 开着滚筒切走（比如系统返回、跳去别的页）时，别让 tabBar 一直藏着：
+  // 页面被隐藏后没有机会再执行确定/取消，回来时 onShow 会重新亮出来，
+  // 但在这之前的切换动画里 tabBar 是缺失的，所以在这里收一次。
+  onHide() {
+    this.setData({ wheelVisible: false });
+    this.setTabBarHidden(false);
   },
 
   load() {
@@ -174,6 +191,7 @@ Page({
     const month = parts ? Number(parts[2]) : now.getMonth() + 1;
     const day = parts ? Number(parts[3]) : now.getDate();
     this.wheelKey = 'termStart';
+    this.setTabBarHidden(true);
     this.setData({
       wheelVisible: true,
       wheelTitle: '开学时间',
@@ -204,6 +222,7 @@ Page({
     const labels = this.data[cfg.labels] || [];
     const index = Math.max(0, Math.min(labels.length - 1, Number(this.data[cfg.index]) || 0));
     this.wheelKey = key;
+    this.setTabBarHidden(true);
     this.setData({
       wheelVisible: true,
       wheelTitle: cfg.title,
@@ -215,12 +234,14 @@ Page({
 
   onWheelCancel() {
     this.setData({ wheelVisible: false });
+    this.setTabBarHidden(false);
   },
 
   // 滚筒按下确定：开学时间走三列，其余交给原来的写入函数
   onWheelConfirm(e) {
     const detail = e.detail || {};
     this.setData({ wheelVisible: false });
+    this.setTabBarHidden(false);
     if (this.wheelKey === 'termStart') {
       this.applyTermIndices(detail.indices || []);
       return;
