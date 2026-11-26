@@ -111,9 +111,11 @@ ClassPath/
 1. 安装微信开发者工具，「导入项目」选**仓库根目录**（`project.config.json` 在根，`miniprogramRoot` 已指向 `miniprogram/`，不要直接选 `miniprogram/`）
 2. AppID 可选"测试号"，无需注册即可在真机预览
 3. 「详情 → 本地设置 → 调试基础库」选稳定版（当前用 `3.8.12`），不要用带"灰度"标注的版本：灰度库与工具自身存在兼容问题，会在控制台抛出与项目代码无关的渲染层错误；两人约定同一版本，便于复现同一现象
-4. 编译后：导入课表 → 课表首页 → 点课程「去教室」看这一段路；底部中间箭头进「去哪」，临时指定起点与终点教室
+4. 编译后：导入课表 → 课表首页 → 单击课程直接进路线页看这一段路，长按才弹详情面板（周次、时间、教师、备注、编辑/复制/删除）；底部中间箭头进「去哪」，临时指定起点与终点教室
 
 `project.config.json` 由开发者工具生成并回写，**不要手改**：工具启动时会按文件里的 `editorSetting.tabSize`（当前 4）重排整个文件，手改的缩进会被覆盖。个人编译模式等本地设置请放 `project.private.config.json`，该文件已在 `.gitignore` 里。
+
+工具还会按**登录账号**回写 `appid`（仓库里以 A-1 的 `wx778949bc7feafebd` 为准），于是每台机器上这个文件都「有改动」。不想它反复进出提交，可执行一次 `git update-index --skip-worktree project.config.json`，让本机忽略这个文件的改动；换机器要重设，A 真改了它也要先 `--no-skip-worktree` 再拉。
 
 ### 网页版（历史形态，用于对照算法输出）
 
@@ -172,7 +174,7 @@ npm run test:engine      # 只跑引擎
 npm run test:timetable   # 只跑课表与解析
 ```
 
-`tests/run_all.cjs` 依次跑：引擎 7 项（含 parity_text、parity_astar）、课表 3 项（网格、解析器、FLOOR_SIZE 对账）、地图生成校验、编辑器烟测。任一失败整体非零退出。
+`tests/run_all.cjs` 依次跑：引擎 7 项（含 parity_text、parity_astar）、课表 3 项（网格、解析器、FLOOR_SIZE 对账）、地图生成校验、编辑器烟测、界面 2 项（tabBar 层级、首页手势）。任一失败整体非零退出。
 
 `parity_astar.js` 要本机有 python 且能 `import flask`，缺了就打印「跳过」并以 0 退出；只接受 python3 的机器可用 `CLASS_PATH_PYTHON=python3 npm test`。推送与 PR 会自动跑同一份测试（`.github/workflows/test.yml`）。
 
