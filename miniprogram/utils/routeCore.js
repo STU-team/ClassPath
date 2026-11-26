@@ -299,7 +299,8 @@ const methods = {
   },
 
   // 先按当前楼层图的宽高比把 stage 高度定下来，再绑画布。
-  // 这样放大层里图正好铺满，不会像之前那样上下各留一大块空白
+  // 高度按进场倍数（OPEN_ZOOM）铺满来算，所以一打开图纵向就正好填满画布：
+  // 不放大时上下会留白，多出的部分进了放大层才用得上。
   bindZoomCanvas(attempt) {
     if (this.zoomBound) {
       return;
@@ -321,11 +322,15 @@ const methods = {
           return;
         }
         const size = floorsData.FLOOR_SIZE[self.data.currentFloor] || floorsData.FLOOR_SIZE[1];
-        // 比图本身高一点点，给贴边的文字标注留点余量；
-        // 高的楼层图（竖版）不能把屏幕撑破，最多占 70% 屏高
+        // 高度按「图在进场倍数下正好铺满」来算，而不是按 1 倍铺满：
+        // 八张楼层图都是横版（比例约 1.4:1），手机是竖屏，按 1 倍铺满只有二百多像素高，
+        // 屏幕上下明明还空着一大截。按 1.6 倍铺满，纵向正好填满不多不少，
+        // 横向本来就要裁掉两侧，所以只在左右少看一点，纵向一像素不浪费。
+        const fitH = (w * size.height) / size.width;
         const h = Math.min(
-          Math.round(w * (size.height / size.width) * 1.06),
-          Math.round(win.windowHeight * 0.7)
+          // 高的楼层图不能把屏幕撑破，最多占 70% 屏高
+          Math.round(win.windowHeight * 0.7),
+          Math.round(fitH * OPEN_ZOOM)
         );
         self.setData({ zoomStageH: h }, () => {
           self.paintZoomCanvas(attempt);

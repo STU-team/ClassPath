@@ -82,6 +82,16 @@ check('卡片与画布尺寸放大了，1.6 倍才有地方铺', () => {
   assert.ok(core.includes('win.windowWidth * 0.92'), '量不到宽度时的兜底值也要跟卡片同宽');
 });
 
+check('画布高度按进场倍数铺满，不是按 1 倍', () => {
+  // 八张楼层图都是横版，按 1 倍铺满只有二百多像素高，上下会空一大截。
+  // 高度必须乘上 OPEN_ZOOM，1.6 倍进去才能纵向填满。
+  assert.ok(
+    /Math\.round\(fitH \* OPEN_ZOOM\)/.test(core),
+    'stage 高度应写成 fitH * OPEN_ZOOM；写成 1.06 那种标注余量的话，弹窗还是矮的'
+  );
+  assert.ok(!/\* 1\.06/.test(core), '还留着按 1 倍算高度的 1.06 余量');
+});
+
 check('两页的放大层都提示「双击看全图」', () => {
   for (const [name, wxml] of [['去教室', routeWxml], ['去哪', whereWxml]]) {
     assert.ok(wxml.includes('双击看全图'), `${name}页提示文案没改，用户会以为双击回到放大状态`);
