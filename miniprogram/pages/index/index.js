@@ -142,26 +142,10 @@ Page({
     return this.courses.filter((c) => c.id === id)[0];
   },
 
-  // 单击课程：弹出详情面板
+  // 单击课程：直接跳去教室那一页，看这一段怎么走
+  // 长按才弹详情（周次、时间、教师、备注、编辑入口）
   onTapCourse(e) {
-    const course = this.findCourse(e.currentTarget.dataset.id);
-    if (!course) {
-      return;
-    }
-    this.setData({
-      sheetVisible: true,
-      sheet: {
-        id: course.id,
-        name: course.name,
-        color: schedule.colorOf(course.name),
-        weekText: schedule.weekTextOf(course),
-        timeText: schedule.timeTextOf(course, this.times),
-        roomText: course.roomRaw || '东海岸-E教' + course.roomId,
-        teacher: course.teacher || '—',
-        note: course.note || ''
-      }
-    });
-    this.setTabBarHidden(true);
+    wx.navigateTo({ url: '/pages/route/route?id=' + e.currentTarget.dataset.id });
   },
 
   // 单击空格：按这一格所在的星期与大节新建课程
@@ -219,13 +203,26 @@ Page({
     wx.navigateTo({ url: '/pages/edit/edit' });
   },
 
-  // 长按课程：直接跳去教室那一页
+  // 长按课程：弹出详情面板（单击直接去教室了，细节都收在这里）
   onLongPressCourse(e) {
-    wx.navigateTo({ url: '/pages/route/route?id=' + e.currentTarget.dataset.id });
-    if (this.data.sheetVisible) {
-      this.setData({ sheetVisible: false });
-      this.setTabBarHidden(false);
+    const course = this.findCourse(e.currentTarget.dataset.id);
+    if (!course) {
+      return;
     }
+    this.setData({
+      sheetVisible: true,
+      sheet: {
+        id: course.id,
+        name: course.name,
+        color: schedule.colorOf(course.name),
+        weekText: schedule.weekTextOf(course),
+        timeText: schedule.timeTextOf(course, this.times),
+        roomText: course.roomRaw || '东海岸-E教' + course.roomId,
+        teacher: course.teacher || '—',
+        note: course.note || ''
+      }
+    });
+    this.setTabBarHidden(true);
   },
 
   closeSheet() {

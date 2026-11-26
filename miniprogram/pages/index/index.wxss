@@ -410,7 +410,7 @@
   display: none;
 }
 
-/* 单击课程弹出的底部详情面板 */
+/* 长按课程弹出的底部详情面板 */
 .mask {
   position: fixed;
   left: 0;
