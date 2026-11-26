@@ -32,9 +32,15 @@ Page(
       }
     },
 
-    // 放大浮层开着时被切走，回来别让 tabBar 一直是隐藏的
+    // 放大浮层开着时被切走，回来别让 tabBar 一直是隐藏的。
+    // 这里定义 onHide 会盖掉 routeCore 的版本，停止动画要自己调一次，
+    // 否则切走后光点定时器还在后台跑。
     onHide() {
-      this.setData({ zoomOpen: false });
+      this.stopAnimation();
+      if (this.data.zoomOpen) {
+        this.paintFloor = false;
+        this.setData({ zoomOpen: false });
+      }
       this.setTabBarHidden(false);
     },
 
