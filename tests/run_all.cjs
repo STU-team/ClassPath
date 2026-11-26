@@ -23,6 +23,7 @@ const SUITES = [
   { group: 'ui', name: 'ui/tabbar_overlay', file: 'tests/ui/tabbar_overlay.test.js' },
   { group: 'ui', name: 'ui/home_gesture', file: 'tests/ui/home_gesture.test.js' },
   { group: 'ui', name: 'ui/zoom_open', file: 'tests/ui/zoom_open.test.js' },
+  { group: 'ui', name: 'ui/route_next_btn', file: 'tests/ui/route_next_btn.test.js' },
 ];
 
 const onlyArg = process.argv.indexOf('--only');

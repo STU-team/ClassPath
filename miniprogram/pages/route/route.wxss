@@ -443,20 +443,31 @@
 /* 一行四间，按剩余宽度均分，和编辑页的格子同尺寸 */
 
 /* ---------- 去下一个教室 ---------- */
-/* 固定在底部栏上方，不然滚到最底下才看得见，容易以为按钮没反应 */
+/* 固定在底部栏上方，不然滚到最底下才看得见，容易以为按钮没反应。
+   这里是 cover-view：canvas 是原生组件，开发者工具里压在页面所有 view 之上，
+   只有 cover-view 能盖住它。cover-view 只支持基础排版样式，不支持 box-shadow，
+   所以底下用一层淡色描边代替阴影，视觉上差不太多。 */
 .next-btn {
   position: fixed;
-  left: var(--cp-gap);
-  right: var(--cp-gap);
+  /* cover-view 的样式由原生层解析，CSS 变量不一定能取到，这里写死数值 */
+  left: 24rpx;
+  right: 24rpx;
   bottom: calc(112rpx + env(safe-area-inset-bottom));
   z-index: 25;
   padding: 22rpx 0;
   text-align: center;
   font-size: 28rpx;
   color: #ffffff;
-  background: var(--cp-brand);
-  border-radius: var(--cp-radius-sm);
-  box-shadow: 0 8rpx 20rpx rgba(47, 111, 237, 0.24);
+  background-color: #2f6fed;
+  border: 1rpx solid rgba(255, 255, 255, 0.28);
+  border-radius: 14rpx;
+}
+
+/* cover-view 默认 white-space: nowrap，长教室名也让它单行居中 */
+.next-btn-text {
+  text-align: center;
+  color: #ffffff;
+  font-size: 28rpx;
 }
 
 .next-btn-on {

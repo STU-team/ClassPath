@@ -98,10 +98,19 @@
     <text class="cp-hint">如果这间教室在 E 栋，可以稍后再试一次。</text>
   </view>
 
-  <!-- 当天后面还有课才出现：直接从这间教室走去下一节课的教室 -->
-  <view wx:if="{{state === 'ready' && nextRoom}}" class="next-btn" hover-class="next-btn-on" bindtap="goNext">
-    去下一个教室 · E教{{nextRoom}}
-  </view>
+  <!-- 当天后面还有课才出现：直接从这间教室走去下一节课的教室。
+       用 cover-view 而不是 view：canvas 是原生组件，开发者工具里它始终压在
+       页面所有 view 之上（真机上 2d 画布同层渲染，z-index 才生效）。要让按钮
+       在两种环境下都浮在路线上面，只能用它。放大浮层开着时一并收掉，
+       否则它会浮在那层暗色遮罩上面。 -->
+  <cover-view
+    wx:if="{{state === 'ready' && nextRoom && !zoomOpen}}"
+    class="next-btn"
+    hover-class="next-btn-on"
+    bindtap="goNext"
+  >
+    <cover-view class="next-btn-text">去下一个教室 · E教{{nextRoom}}</cover-view>
+  </cover-view>
 </view>
 
 <!-- 底部条：不是 tab 页，但点「去哪」那颗箭头要能切过去 -->
