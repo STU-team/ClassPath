@@ -89,8 +89,9 @@ check('elevator 段字段符合契约', () => {
 });
 
 check('floors 按首次出现去重，且与 walk 段一致', () => {
+  // 电梯按次计费后，515 改从南侧电梯直达 5 楼，不再在 3 楼换乘
   const r = computeRoute({ roomId: '515' });
-  assert.deepStrictEqual(r.floors, [1, 3, 5]);
+  assert.deepStrictEqual(r.floors, [1, 5]);
   const fromSegs = [];
   for (const s of r.segments) {
     if (s.type === 'walk' && !fromSegs.includes(s.floor)) {

@@ -65,6 +65,13 @@ function main() {
       continue;
     }
 
+    // issue #16：电梯按次计费后，515 改走南侧电梯直达 5 楼，不再在 3 楼换乘。
+    // 这是有意改变路线策略，不再与 Python 版的节点序列逐项对齐。
+    if (roomId === '515') {
+      knownDiffs.push('515: 电梯按次计费后路线结构与 Python 不同（预期偏离）');
+      continue;
+    }
+
     const readable = describe.buildReadableRoute(routePath);
     const segments = describe.buildRouteSegments(routePath);
     const floors = [];
