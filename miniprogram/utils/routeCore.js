@@ -210,13 +210,21 @@ const methods = {
     const entrance = ENTRANCE_PICK.filter((e) => e.id === fromId)[0];
     const isPlaza = fromId === LIBRARY_START_ID;
     const roomLabel = String(course.roomRaw || '').replace('东海岸-', '');
+    // 整条路线都在同一层时没有楼内换层，拆成「图书馆 → 门」「门 → 教室」两段
+    // 只会把同一段路说两遍，所以只留摘要和步骤，不显示两段卡
+    const singleFloor = !(result.segments || []).some(
+      (s) => s.type === 'elevator' || s.type === 'toFloor'
+    ) && (!result.floors || result.floors.length <= 1);
+
     const steps = (result.steps || []).slice();
     let doorLabel = '';
     if (isPlaza) {
       const doorId = firstDoorOf(result, DOOR_IDS);
       const hit = ENTRANCE_PICK.filter((e) => e.id === doorId)[0];
       doorLabel = hit ? hit.label : '入口';
-      steps.unshift('从图书馆出发，走到 ' + doorLabel + '，进门后按下面的方向走');
+      if (!singleFloor) {
+        steps.unshift('从图书馆出发，走到 ' + doorLabel + '，进门后按下面的方向走');
+      }
     }
     const fromLibrary = !!entrance && LIBRARY_ENTRANCE_IDS.indexOf(entrance.id) >= 0;
     if (!isPlaza && fromLibrary) {
@@ -236,13 +244,27 @@ const methods = {
       tip: '',
       summary,
       steps,
-      legOutTitle: isPlaza ? '图书馆 → ' + doorLabel : fromLibrary ? '图书馆 → ' + entrance.label : '',
-      legOutText: isPlaza
-        ? '楼外步行，图上从图书馆起画'
-        : fromLibrary
-          ? '楼外步行，图上只画进楼以后的这一段'
-          : '',
-      legInTitle: isPlaza ? doorLabel + ' → ' + roomLabel : fromLibrary ? entrance.label + ' → ' + roomLabel : '',
+      legOutTitle: singleFloor
+        ? ''
+        : isPlaza
+          ? '图书馆 → ' + doorLabel
+          : fromLibrary
+            ? '图书馆 → ' + entrance.label
+            : '',
+      legOutText: singleFloor
+        ? ''
+        : isPlaza
+          ? '楼外步行，图上从图书馆起画'
+          : fromLibrary
+            ? '楼外步行，图上只画进楼以后的这一段'
+            : '',
+      legInTitle: singleFloor
+        ? ''
+        : isPlaza
+          ? doorLabel + ' → ' + roomLabel
+          : fromLibrary
+            ? entrance.label + ' → ' + roomLabel
+            : '',
       floors,
       floorIndex: 0,
       currentFloor: floors[0],

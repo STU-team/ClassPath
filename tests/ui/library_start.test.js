@@ -54,6 +54,10 @@ assert.ok(
   '一楼摘要应写明从哪个门进: ' + oneFloor.data.summary
 );
 assert.ok(/^图书馆 → /.test(oneFloor.data.summary), '一楼摘要仍应从图书馆起: ' + oneFloor.data.summary);
+// 同一层没有换层，拆两段只是把同一段路说两遍，不该显示两段卡
+assert.strictEqual(oneFloor.data.legOutTitle, '', '一楼路线不该出现第一段');
+assert.strictEqual(oneFloor.data.legInTitle, '', '一楼路线不该出现第二段');
+assert.strictEqual(oneFloor.data.steps.length, 1, '一楼路线应只有一条步骤: ' + oneFloor.data.steps.join(' / '));
 console.log('  ok  ' + oneFloor.data.summary);
 
 console.log('\n3. 起点是具体门或教室时不出现图书馆那一段');
