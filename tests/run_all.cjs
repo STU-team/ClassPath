@@ -15,6 +15,7 @@ const SUITES = [
   { group: 'engine', name: 'engine/describe_text', file: 'tests/engine/describe_text.test.js' },
   { group: 'engine', name: 'engine/parity_text', file: 'tests/engine/parity_text.js' },
   { group: 'engine', name: 'engine/parity_astar', file: 'tests/engine/parity_astar.js' },
+  { group: 'engine', name: 'engine/elevator_transfer', file: 'tests/engine/elevator_transfer.test.js' },
   { group: 'timetable', name: 'timetable/grid_sections', file: 'tests/timetable/grid_sections.test.js' },
   { group: 'timetable', name: 'timetable/parser', file: 'tests/timetable/parser.test.js' },
   { group: 'timetable', name: 'timetable/floor_size', file: 'tests/timetable/floor_size.test.js' },
