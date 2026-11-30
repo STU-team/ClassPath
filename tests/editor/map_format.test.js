@@ -40,13 +40,21 @@ const raw = fs.readFileSync(MAP_PATH, 'utf8');
 const map = JSON.parse(raw);
 
 check('文件就是 serializeMap 的输出', () => {
-  assert.strictEqual(raw, serializeMap(map), '地图文件被别的写法重排过，原样保存会产生整文件 diff');
+  // 仓库里换行由 git 的 autocrlf 决定：Windows 工作区是 CRLF，Linux CI 检出是 LF，
+  // 两边都应与序列化结果一致，所以比较前先统一成 LF
+  const normalized = raw.replace(/\r\n/g, '\n');
+  assert.strictEqual(
+    normalized,
+    serializeMap(map).replace(/\r\n/g, '\n'),
+    '地图文件被别的写法重排过，原样保存会产生整文件 diff'
+  );
 });
 
-check('换行统一为 CRLF，没有落单的 LF', () => {
-  const lone = raw.replace(/\r\n/g, '');
-  assert.ok(!lone.includes('\n'), '存在只有 LF 的换行');
-  assert.ok(raw.endsWith('\r\n'), '文件末尾缺少换行');
+check('换行风格统一，文件末尾有换行', () => {
+  const rest = raw.replace(/\r\n/g, '');
+  assert.ok(!rest.includes('\n'), '存在只有 LF 的换行');
+  assert.ok(!rest.includes('\r'), '存在只有 CR 的换行');
+  assert.ok(/\r?\n$/.test(raw), '文件末尾缺少换行');
 });
 
 check('整数权重保留一位小数', () => {
