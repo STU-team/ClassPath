@@ -42,7 +42,19 @@ assert.ok(
 // 第一段标题里的门名必须和步骤里的门名一致，否则两处会各说一个门
 const door = page.data.legOutTitle.replace('图书馆 → ', '');
 assert.ok(page.data.steps[0].indexOf(door) > -1, '标题与步骤门名不一致: ' + door + ' / ' + page.data.steps[0]);
+// 摘要也要带上挑中的门，否则会出现「图书馆 → 205教室」与第二段门名对不上的情况
+assert.ok(page.data.summary.indexOf(door) > -1, '摘要漏了门名: ' + page.data.summary);
 console.log('  ok  ' + page.data.legOutTitle + '，' + page.data.summary);
+
+// 一楼同层课没有电梯段，摘要最容易把门省掉，单独锁一条
+const oneFloor = makePage(core.DEFAULT_FROM, '104');
+core.methods.compute.call(oneFloor);
+assert.ok(
+  oneFloor.data.summary.indexOf('1 楼图书馆侧') > -1,
+  '一楼摘要应写明从哪个门进: ' + oneFloor.data.summary
+);
+assert.ok(/^图书馆 → /.test(oneFloor.data.summary), '一楼摘要仍应从图书馆起: ' + oneFloor.data.summary);
+console.log('  ok  ' + oneFloor.data.summary);
 
 console.log('\n3. 起点是具体门或教室时不出现图书馆那一段');
 

@@ -223,12 +223,18 @@ const methods = {
       steps.unshift('从图书馆出发，走到 ' + entrance.label + '，进门后按下面的方向走');
     }
 
+    // 引擎摘要以起点名开头，从图书馆出发时会把门省略成「图书馆 → 电梯/教室」，
+    // 与第二段的门名对不上；这里补上挑中的那道门。
+    let summary = result.summary || '';
+    if (isPlaza && doorLabel && summary.indexOf(doorLabel) < 0) {
+      summary = summary.replace(/^图书馆/, '图书馆 → ' + doorLabel);
+    }
     const floors = (result.floors && result.floors.length ? result.floors : [course.floor]).slice();
     const labels = routeView.labelsOfFloor(result, floors[0]);
     this.setData({
       state: 'ready',
       tip: '',
-      summary: result.summary || '',
+      summary,
       steps,
       legOutTitle: isPlaza ? '图书馆 → ' + doorLabel : fromLibrary ? '图书馆 → ' + entrance.label : '',
       legOutText: isPlaza
