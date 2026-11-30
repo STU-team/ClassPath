@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { validateMap } = require('./public/validate.js');
+const { serializeMap } = require('./serialize.js');
 
 const ROOT = path.join(__dirname, '..', '..'); // 仓库根目录
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -151,7 +152,11 @@ function saveMap(map) {
   const before = countMap(readMap());
   const after = countMap(map);
   const backup = backupMap();
-  fs.writeFileSync(MAP_PATH, JSON.stringify(map, null, 2) + '\n');
+  // 用统一序列化，只写真正变了的行；原样保存时文件内容一致，不碰 mtime
+  const next = serializeMap(map);
+  if (next !== fs.readFileSync(MAP_PATH, 'utf8')) {
+    fs.writeFileSync(MAP_PATH, next);
+  }
 
   return {
     backup: path.relative(ROOT, backup),

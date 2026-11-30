@@ -21,6 +21,7 @@ const SUITES = [
   { group: 'timetable', name: 'timetable/week_align', file: 'tests/timetable/week_align.test.js' },
   { group: 'map', name: 'map/gen_map --check', file: 'schedule/gen_map.cjs', args: ['--check'] },
   { group: 'map', name: 'editor/smoke', file: 'tools/map-editor/test/smoke.cjs' },
+  { group: 'map', name: 'editor/map_format', file: 'tests/editor/map_format.test.js' },
   { group: 'ui', name: 'ui/tabbar_overlay', file: 'tests/ui/tabbar_overlay.test.js' },
   { group: 'ui', name: 'ui/home_gesture', file: 'tests/ui/home_gesture.test.js' },
   { group: 'ui', name: 'ui/zoom_open', file: 'tests/ui/zoom_open.test.js' },

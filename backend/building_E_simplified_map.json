@@ -3631,3337 +3631,3335 @@
       ]
     },
     {
-  "floor":4,
-  "nodes": [
-    {
-      "id": "4N2",
-      "x": 838,
-      "y": 863,
-      "type": "corridor"
-    },
-    {
-      "id": "4N3",
-      "x": 840,
-      "y": 927,
-      "type": "corridor"
-    },
-    {
-      "id": "4N4",
-      "x": 838,
-      "y": 961,
-      "type": "corridor"
-    },
-    {
-      "id": "4N5",
-      "x": 840,
-      "y": 1007,
-      "type": "corridor"
-    },
-    {
-      "id": "4N6",
-      "x": 871,
-      "y": 1007,
-      "type": "corridor"
-    },
-    {
-      "id": "4N7",
-      "x": 897,
-      "y": 1006,
-      "type": "corridor"
-    },
-    {
-      "id": "4N8",
-      "x": 751,
-      "y": 1008,
-      "type": "corridor"
-    },
-    {
-      "id": "4N9",
-      "x": 731,
-      "y": 1008,
-      "type": "corridor"
-    },
-    {
-      "id": "4N10",
-      "x": 696,
-      "y": 1006,
-      "type": "corridor"
-    },
-    {
-      "id": "4N11",
-      "x": 543,
-      "y": 1006,
-      "type": "corridor"
-    },
-    {
-      "id": "4N12",
-      "x": 546,
-      "y": 934,
-      "type": "corridor"
-    },
-    {
-      "id": "4N13",
-      "x": 543,
-      "y": 876,
-      "type": "corridor"
-    },
-    {
-      "id": "4N14",
-      "x": 546,
-      "y": 765,
-      "type": "corridor"
-    },
-    {
-      "id": "4N15",
-      "x": 589,
-      "y": 765,
-      "type": "corridor"
-    },
-    {
-      "id": "4N16",
-      "x": 602,
-      "y": 765,
-      "type": "corridor"
-    },
-    {
-      "id": "4N17",
-      "x": 641,
-      "y": 766,
-      "type": "corridor"
-    },
-    {
-      "id": "4N18",
-      "x": 670,
-      "y": 762,
-      "type": "corridor"
-    },
-    {
-      "id": "4N19",
-      "x": 694,
-      "y": 765,
-      "type": "corridor"
-    },
-    {
-      "id": "4N20",
-      "x": 740,
-      "y": 763,
-      "type": "corridor"
-    },
-    {
-      "id": "4N21",
-      "x": 750,
-      "y": 763,
-      "type": "corridor"
-    },
-    {
-      "id": "4N22",
-      "x": 790,
-      "y": 765,
-      "type": "corridor"
-    },
-    {
-      "id": "4N23",
-      "x": 828,
-      "y": 765,
-      "type": "corridor"
-    },
-    {
-      "id": "4N24",
-      "x": 827,
-      "y": 787,
-      "type": "corridor"
-    },
-    {
-      "id": "4N25",
-      "x": 840,
-      "y": 787,
-      "type": "corridor"
-    },
-    {
-      "id": "4N26",
-      "x": 600,
-      "y": 563,
-      "type": "corridor"
-    },
-    {
-      "id": "4N27",
-      "x": 540,
-      "y": 559,
-      "type": "corridor"
-    },
-    {
-      "id": "4N28",
-      "x": 540,
-      "y": 477,
-      "type": "corridor"
-    },
-    {
-      "id": "4N29",
-      "x": 554,
-      "y": 476,
-      "type": "corridor"
-    },
-    {
-      "id": "4N30",
-      "x": 609,
-      "y": 477,
-      "type": "corridor"
-    },
-    {
-      "id": "4N31",
-      "x": 680,
-      "y": 477,
-      "type": "corridor"
-    },
-    {
-      "id": "4N32",
-      "x": 753,
-      "y": 476,
-      "type": "corridor"
-    },
-    {
-      "id": "4N33",
-      "x": 840,
-      "y": 474,
-      "type": "corridor"
-    },
-    {
-      "id": "4N34",
-      "x": 840,
-      "y": 403,
-      "type": "corridor"
-    },
-    {
-      "id": "4N35",
-      "x": 838,
-      "y": 364,
-      "type": "corridor"
-    },
-    {
-      "id": "4N36",
-      "x": 842,
-      "y": 284,
-      "type": "corridor"
-    },
-    {
-      "id": "4N37",
-      "x": 841,
-      "y": 253,
-      "type": "corridor"
-    },
-    {
-      "id": "4N38",
-      "x": 842,
-      "y": 232,
-      "type": "corridor"
-    },
-    {
-      "id": "4N39",
-      "x": 794,
-      "y": 232,
-      "type": "corridor"
-    },
-    {
-      "id": "4N40",
-      "x": 751,
-      "y": 233,
-      "type": "corridor"
-    },
-    {
-      "id": "4N41",
-      "x": 734,
-      "y": 231,
-      "type": "corridor"
-    },
-    {
-      "id": "4N42",
-      "x": 700,
-      "y": 233,
-      "type": "corridor"
-    },
-    {
-      "id": "4N43",
-      "x": 686,
-      "y": 232,
-      "type": "corridor"
-    },
-    {
-      "id": "4N44",
-      "x": 671,
-      "y": 232,
-      "type": "corridor"
-    },
-    {
-      "id": "4N45",
-      "x": 639,
-      "y": 232,
-      "type": "corridor"
-    },
-    {
-      "id": "4N46",
-      "x": 590,
-      "y": 232,
-      "type": "corridor"
-    },
-    {
-      "id": "4N47",
-      "x": 543,
-      "y": 232,
-      "type": "corridor"
-    },
-    {
-      "id": "4N48",
-      "x": 539,
-      "y": 347,
-      "type": "corridor"
-    },
-    {
-      "id": "4N49",
-      "x": 539,
-      "y": 400,
-      "type": "corridor"
-    },
-    {
-      "id": "4N50",
-      "x": 542,
-      "y": 428,
-      "type": "corridor"
-    },
-    {
-      "id": "4N1",
-      "x": 838,
-      "y": 814,
-      "type": "corridor"
-    },
-    {
-      "id": "401",
-      "x": 858,
-      "y": 816,
-      "type": "classroom"
-    },
-    {
-      "id": "402",
-      "x": 858,
-      "y": 864,
-      "type": "classroom"
-    },
-    {
-      "id": "403",
-      "x": 861,
-      "y": 958,
-      "type": "classroom"
-    },
-    {
-      "id": "404",
-      "x": 869,
-      "y": 991,
-      "type": "classroom"
-    },
-    {
-      "id": "405",
-      "x": 894,
-      "y": 987,
-      "type": "classroom"
-    },
-    {
-      "id": "406",
-      "x": 751,
-      "y": 1030,
-      "type": "classroom"
-    },
-    {
-      "id": "407",
-      "x": 698,
-      "y": 1024,
-      "type": "classroom"
-    },
-    {
-      "id": "408",
-      "x": 543,
-      "y": 1030,
-      "type": "classroom"
-    },
-    {
-      "id": "409",
-      "x": 736,
-      "y": 988,
-      "type": "classroom"
-    },
-    {
-      "id": "410",
-      "x": 755,
-      "y": 780,
-      "type": "classroom"
-    },
-    {
-      "id": "411",
-      "x": 697,
-      "y": 782,
-      "type": "classroom"
-    },
-    {
-      "id": "412",
-      "x": 673,
-      "y": 784,
-      "type": "classroom"
-    },
-    {
-      "id": "413",
-      "x": 641,
-      "y": 786,
-      "type": "classroom"
-    },
-    {
-      "id": "414",
-      "x": 590,
-      "y": 783,
-      "type": "classroom"
-    },
-    {
-      "id": "415",
-      "x": 560,
-      "y": 876,
-      "type": "classroom"
-    },
-    {
-      "id": "416",
-      "x": 563,
-      "y": 931,
-      "type": "classroom"
-    },
-    {
-      "id": "417",
-      "x": 736,
-      "y": 742,
-      "type": "classroom"
-    },
-    {
-      "id": "418",
-      "x": 787,
-      "y": 746,
-      "type": "classroom"
-    },
-    {
-      "id": "419",
-      "x": 857,
-      "y": 284,
-      "type": "classroom"
-    },
-    {
-      "id": "420",
-      "x": 862,
-      "y": 362,
-      "type": "classroom"
-    },
-    {
-      "id": "421",
-      "x": 753,
-      "y": 500,
-      "type": "classroom"
-    },
-    {
-      "id": "422",
-      "x": 683,
-      "y": 502,
-      "type": "classroom"
-    },
-    {
-      "id": "423",
-      "x": 613,
-      "y": 501,
-      "type": "classroom"
-    },
-    {
-      "id": "424",
-      "x": 557,
-      "y": 501,
-      "type": "classroom"
-    },
-    {
-      "id": "425",
-      "x": 753,
-      "y": 253,
-      "type": "classroom"
-    },
-    {
-      "id": "426",
-      "x": 700,
-      "y": 253,
-      "type": "classroom"
-    },
-    {
-      "id": "427",
-      "x": 674,
-      "y": 254,
-      "type": "classroom"
-    },
-    {
-      "id": "428",
-      "x": 646,
-      "y": 250,
-      "type": "classroom"
-    },
-    {
-      "id": "429",
-      "x": 590,
-      "y": 249,
-      "type": "classroom"
-    },
-    {
-      "id": "430",
-      "x": 562,
-      "y": 347,
-      "type": "classroom"
-    },
-    {
-      "id": "431",
-      "x": 557,
-      "y": 397,
-      "type": "classroom"
-    },
-    {
-      "id": "432",
-      "x": 560,
-      "y": 431,
-      "type": "classroom"
-    },
-    {
-      "id": "433",
-      "x": 684,
-      "y": 209,
-      "type": "classroom"
-    },
-    {
-      "id": "434",
-      "x": 737,
-      "y": 213,
-      "type": "classroom"
-    },
-    {
-      "id": "435",
-      "x": 793,
-      "y": 215,
-      "type": "classroom"
-    },
-    {
-      "id": "North_elevator_4F_right",
-      "x": 857,
-      "y": 253,
-      "type": "elevator"
-    },
-    {
-      "id": "North_elevator_4F_left",
-      "x": 818,
-      "y": 401,
-      "type": "elevator"
-    },
-    {
-      "id": "South_elevator_4F_right",
-      "x": 857,
-      "y": 787,
-      "type": "elevator"
-    },
-    {
-      "id": "South_elevator_4F_left",
-      "x": 820,
-      "y": 926,
-      "type": "elevator"
+      "floor": 4,
+      "nodes": [
+        {
+          "id": "4N2",
+          "x": 838,
+          "y": 863,
+          "type": "corridor"
+        },
+        {
+          "id": "4N3",
+          "x": 840,
+          "y": 927,
+          "type": "corridor"
+        },
+        {
+          "id": "4N4",
+          "x": 838,
+          "y": 961,
+          "type": "corridor"
+        },
+        {
+          "id": "4N5",
+          "x": 840,
+          "y": 1007,
+          "type": "corridor"
+        },
+        {
+          "id": "4N6",
+          "x": 871,
+          "y": 1007,
+          "type": "corridor"
+        },
+        {
+          "id": "4N7",
+          "x": 897,
+          "y": 1006,
+          "type": "corridor"
+        },
+        {
+          "id": "4N8",
+          "x": 751,
+          "y": 1008,
+          "type": "corridor"
+        },
+        {
+          "id": "4N9",
+          "x": 731,
+          "y": 1008,
+          "type": "corridor"
+        },
+        {
+          "id": "4N10",
+          "x": 696,
+          "y": 1006,
+          "type": "corridor"
+        },
+        {
+          "id": "4N11",
+          "x": 543,
+          "y": 1006,
+          "type": "corridor"
+        },
+        {
+          "id": "4N12",
+          "x": 546,
+          "y": 934,
+          "type": "corridor"
+        },
+        {
+          "id": "4N13",
+          "x": 543,
+          "y": 876,
+          "type": "corridor"
+        },
+        {
+          "id": "4N14",
+          "x": 546,
+          "y": 765,
+          "type": "corridor"
+        },
+        {
+          "id": "4N15",
+          "x": 589,
+          "y": 765,
+          "type": "corridor"
+        },
+        {
+          "id": "4N16",
+          "x": 602,
+          "y": 765,
+          "type": "corridor"
+        },
+        {
+          "id": "4N17",
+          "x": 641,
+          "y": 766,
+          "type": "corridor"
+        },
+        {
+          "id": "4N18",
+          "x": 670,
+          "y": 762,
+          "type": "corridor"
+        },
+        {
+          "id": "4N19",
+          "x": 694,
+          "y": 765,
+          "type": "corridor"
+        },
+        {
+          "id": "4N20",
+          "x": 740,
+          "y": 763,
+          "type": "corridor"
+        },
+        {
+          "id": "4N21",
+          "x": 750,
+          "y": 763,
+          "type": "corridor"
+        },
+        {
+          "id": "4N22",
+          "x": 790,
+          "y": 765,
+          "type": "corridor"
+        },
+        {
+          "id": "4N23",
+          "x": 828,
+          "y": 765,
+          "type": "corridor"
+        },
+        {
+          "id": "4N24",
+          "x": 827,
+          "y": 787,
+          "type": "corridor"
+        },
+        {
+          "id": "4N25",
+          "x": 840,
+          "y": 787,
+          "type": "corridor"
+        },
+        {
+          "id": "4N26",
+          "x": 600,
+          "y": 563,
+          "type": "corridor"
+        },
+        {
+          "id": "4N27",
+          "x": 540,
+          "y": 559,
+          "type": "corridor"
+        },
+        {
+          "id": "4N28",
+          "x": 540,
+          "y": 477,
+          "type": "corridor"
+        },
+        {
+          "id": "4N29",
+          "x": 554,
+          "y": 476,
+          "type": "corridor"
+        },
+        {
+          "id": "4N30",
+          "x": 609,
+          "y": 477,
+          "type": "corridor"
+        },
+        {
+          "id": "4N31",
+          "x": 680,
+          "y": 477,
+          "type": "corridor"
+        },
+        {
+          "id": "4N32",
+          "x": 753,
+          "y": 476,
+          "type": "corridor"
+        },
+        {
+          "id": "4N33",
+          "x": 840,
+          "y": 474,
+          "type": "corridor"
+        },
+        {
+          "id": "4N34",
+          "x": 840,
+          "y": 403,
+          "type": "corridor"
+        },
+        {
+          "id": "4N35",
+          "x": 838,
+          "y": 364,
+          "type": "corridor"
+        },
+        {
+          "id": "4N36",
+          "x": 842,
+          "y": 284,
+          "type": "corridor"
+        },
+        {
+          "id": "4N37",
+          "x": 841,
+          "y": 253,
+          "type": "corridor"
+        },
+        {
+          "id": "4N38",
+          "x": 842,
+          "y": 232,
+          "type": "corridor"
+        },
+        {
+          "id": "4N39",
+          "x": 794,
+          "y": 232,
+          "type": "corridor"
+        },
+        {
+          "id": "4N40",
+          "x": 751,
+          "y": 233,
+          "type": "corridor"
+        },
+        {
+          "id": "4N41",
+          "x": 734,
+          "y": 231,
+          "type": "corridor"
+        },
+        {
+          "id": "4N42",
+          "x": 700,
+          "y": 233,
+          "type": "corridor"
+        },
+        {
+          "id": "4N43",
+          "x": 686,
+          "y": 232,
+          "type": "corridor"
+        },
+        {
+          "id": "4N44",
+          "x": 671,
+          "y": 232,
+          "type": "corridor"
+        },
+        {
+          "id": "4N45",
+          "x": 639,
+          "y": 232,
+          "type": "corridor"
+        },
+        {
+          "id": "4N46",
+          "x": 590,
+          "y": 232,
+          "type": "corridor"
+        },
+        {
+          "id": "4N47",
+          "x": 543,
+          "y": 232,
+          "type": "corridor"
+        },
+        {
+          "id": "4N48",
+          "x": 539,
+          "y": 347,
+          "type": "corridor"
+        },
+        {
+          "id": "4N49",
+          "x": 539,
+          "y": 400,
+          "type": "corridor"
+        },
+        {
+          "id": "4N50",
+          "x": 542,
+          "y": 428,
+          "type": "corridor"
+        },
+        {
+          "id": "4N1",
+          "x": 838,
+          "y": 814,
+          "type": "corridor"
+        },
+        {
+          "id": "401",
+          "x": 858,
+          "y": 816,
+          "type": "classroom"
+        },
+        {
+          "id": "402",
+          "x": 858,
+          "y": 864,
+          "type": "classroom"
+        },
+        {
+          "id": "403",
+          "x": 861,
+          "y": 958,
+          "type": "classroom"
+        },
+        {
+          "id": "404",
+          "x": 869,
+          "y": 991,
+          "type": "classroom"
+        },
+        {
+          "id": "405",
+          "x": 894,
+          "y": 987,
+          "type": "classroom"
+        },
+        {
+          "id": "406",
+          "x": 751,
+          "y": 1030,
+          "type": "classroom"
+        },
+        {
+          "id": "407",
+          "x": 698,
+          "y": 1024,
+          "type": "classroom"
+        },
+        {
+          "id": "408",
+          "x": 543,
+          "y": 1030,
+          "type": "classroom"
+        },
+        {
+          "id": "409",
+          "x": 736,
+          "y": 988,
+          "type": "classroom"
+        },
+        {
+          "id": "410",
+          "x": 755,
+          "y": 780,
+          "type": "classroom"
+        },
+        {
+          "id": "411",
+          "x": 697,
+          "y": 782,
+          "type": "classroom"
+        },
+        {
+          "id": "412",
+          "x": 673,
+          "y": 784,
+          "type": "classroom"
+        },
+        {
+          "id": "413",
+          "x": 641,
+          "y": 786,
+          "type": "classroom"
+        },
+        {
+          "id": "414",
+          "x": 590,
+          "y": 783,
+          "type": "classroom"
+        },
+        {
+          "id": "415",
+          "x": 560,
+          "y": 876,
+          "type": "classroom"
+        },
+        {
+          "id": "416",
+          "x": 563,
+          "y": 931,
+          "type": "classroom"
+        },
+        {
+          "id": "417",
+          "x": 736,
+          "y": 742,
+          "type": "classroom"
+        },
+        {
+          "id": "418",
+          "x": 787,
+          "y": 746,
+          "type": "classroom"
+        },
+        {
+          "id": "419",
+          "x": 857,
+          "y": 284,
+          "type": "classroom"
+        },
+        {
+          "id": "420",
+          "x": 862,
+          "y": 362,
+          "type": "classroom"
+        },
+        {
+          "id": "421",
+          "x": 753,
+          "y": 500,
+          "type": "classroom"
+        },
+        {
+          "id": "422",
+          "x": 683,
+          "y": 502,
+          "type": "classroom"
+        },
+        {
+          "id": "423",
+          "x": 613,
+          "y": 501,
+          "type": "classroom"
+        },
+        {
+          "id": "424",
+          "x": 557,
+          "y": 501,
+          "type": "classroom"
+        },
+        {
+          "id": "425",
+          "x": 753,
+          "y": 253,
+          "type": "classroom"
+        },
+        {
+          "id": "426",
+          "x": 700,
+          "y": 253,
+          "type": "classroom"
+        },
+        {
+          "id": "427",
+          "x": 674,
+          "y": 254,
+          "type": "classroom"
+        },
+        {
+          "id": "428",
+          "x": 646,
+          "y": 250,
+          "type": "classroom"
+        },
+        {
+          "id": "429",
+          "x": 590,
+          "y": 249,
+          "type": "classroom"
+        },
+        {
+          "id": "430",
+          "x": 562,
+          "y": 347,
+          "type": "classroom"
+        },
+        {
+          "id": "431",
+          "x": 557,
+          "y": 397,
+          "type": "classroom"
+        },
+        {
+          "id": "432",
+          "x": 560,
+          "y": 431,
+          "type": "classroom"
+        },
+        {
+          "id": "433",
+          "x": 684,
+          "y": 209,
+          "type": "classroom"
+        },
+        {
+          "id": "434",
+          "x": 737,
+          "y": 213,
+          "type": "classroom"
+        },
+        {
+          "id": "435",
+          "x": 793,
+          "y": 215,
+          "type": "classroom"
+        },
+        {
+          "id": "North_elevator_4F_right",
+          "x": 857,
+          "y": 253,
+          "type": "elevator"
+        },
+        {
+          "id": "North_elevator_4F_left",
+          "x": 818,
+          "y": 401,
+          "type": "elevator"
+        },
+        {
+          "id": "South_elevator_4F_right",
+          "x": 857,
+          "y": 787,
+          "type": "elevator"
+        },
+        {
+          "id": "South_elevator_4F_left",
+          "x": 820,
+          "y": 926,
+          "type": "elevator"
+        }
+      ],
+      "edges": [
+        {
+          "node1": "4N1",
+          "node2": "401",
+          "weight": 20.1
+        },
+        {
+          "node1": "4N1",
+          "node2": "4N2",
+          "weight": 49.0
+        },
+        {
+          "node1": "4N2",
+          "node2": "402",
+          "weight": 20.02
+        },
+        {
+          "node1": "4N2",
+          "node2": "4N3",
+          "weight": 64.03
+        },
+        {
+          "node1": "4N3",
+          "node2": "South_elevator_4F_left",
+          "weight": 20.02
+        },
+        {
+          "node1": "4N3",
+          "node2": "4N4",
+          "weight": 34.06
+        },
+        {
+          "node1": "4N4",
+          "node2": "403",
+          "weight": 23.19
+        },
+        {
+          "node1": "4N4",
+          "node2": "4N5",
+          "weight": 46.04
+        },
+        {
+          "node1": "4N5",
+          "node2": "4N6",
+          "weight": 31.0
+        },
+        {
+          "node1": "4N6",
+          "node2": "404",
+          "weight": 16.12
+        },
+        {
+          "node1": "4N6",
+          "node2": "4N7",
+          "weight": 26.02
+        },
+        {
+          "node1": "4N7",
+          "node2": "405",
+          "weight": 19.24
+        },
+        {
+          "node1": "4N5",
+          "node2": "4N8",
+          "weight": 89.01
+        },
+        {
+          "node1": "4N8",
+          "node2": "406",
+          "weight": 22.0
+        },
+        {
+          "node1": "4N8",
+          "node2": "4N9",
+          "weight": 20.0
+        },
+        {
+          "node1": "4N9",
+          "node2": "409",
+          "weight": 20.62
+        },
+        {
+          "node1": "4N9",
+          "node2": "4N10",
+          "weight": 35.06
+        },
+        {
+          "node1": "4N10",
+          "node2": "407",
+          "weight": 18.11
+        },
+        {
+          "node1": "4N10",
+          "node2": "4N11",
+          "weight": 153.0
+        },
+        {
+          "node1": "4N11",
+          "node2": "408",
+          "weight": 24.0
+        },
+        {
+          "node1": "4N11",
+          "node2": "4N12",
+          "weight": 72.06
+        },
+        {
+          "node1": "416",
+          "node2": "4N12",
+          "weight": 17.26
+        },
+        {
+          "node1": "4N12",
+          "node2": "4N13",
+          "weight": 58.08
+        },
+        {
+          "node1": "4N13",
+          "node2": "415",
+          "weight": 17.0
+        },
+        {
+          "node1": "4N13",
+          "node2": "4N14",
+          "weight": 111.04
+        },
+        {
+          "node1": "4N14",
+          "node2": "4N15",
+          "weight": 43.0
+        },
+        {
+          "node1": "4N15",
+          "node2": "414",
+          "weight": 18.03
+        },
+        {
+          "node1": "4N15",
+          "node2": "4N16",
+          "weight": 13.0
+        },
+        {
+          "node1": "4N16",
+          "node2": "4N17",
+          "weight": 39.01
+        },
+        {
+          "node1": "4N17",
+          "node2": "413",
+          "weight": 20.0
+        },
+        {
+          "node1": "4N17",
+          "node2": "4N18",
+          "weight": 29.27
+        },
+        {
+          "node1": "4N18",
+          "node2": "412",
+          "weight": 22.2
+        },
+        {
+          "node1": "4N18",
+          "node2": "4N19",
+          "weight": 24.19
+        },
+        {
+          "node1": "4N19",
+          "node2": "411",
+          "weight": 17.26
+        },
+        {
+          "node1": "4N19",
+          "node2": "4N20",
+          "weight": 46.04
+        },
+        {
+          "node1": "4N20",
+          "node2": "417",
+          "weight": 21.38
+        },
+        {
+          "node1": "4N20",
+          "node2": "4N21",
+          "weight": 10.0
+        },
+        {
+          "node1": "4N21",
+          "node2": "410",
+          "weight": 17.72
+        },
+        {
+          "node1": "4N21",
+          "node2": "4N22",
+          "weight": 40.05
+        },
+        {
+          "node1": "4N22",
+          "node2": "418",
+          "weight": 19.24
+        },
+        {
+          "node1": "4N22",
+          "node2": "4N23",
+          "weight": 38.0
+        },
+        {
+          "node1": "4N23",
+          "node2": "4N24",
+          "weight": 22.02
+        },
+        {
+          "node1": "4N24",
+          "node2": "4N25",
+          "weight": 13.0
+        },
+        {
+          "node1": "4N25",
+          "node2": "South_elevator_4F_right",
+          "weight": 17.0
+        },
+        {
+          "node1": "4N25",
+          "node2": "4N1",
+          "weight": 27.07
+        },
+        {
+          "node1": "4N16",
+          "node2": "4N26",
+          "weight": 202.01
+        },
+        {
+          "node1": "4N26",
+          "node2": "4N27",
+          "weight": 60.13
+        },
+        {
+          "node1": "4N27",
+          "node2": "4N28",
+          "weight": 82.0
+        },
+        {
+          "node1": "4N29",
+          "node2": "4N28",
+          "weight": 14.04
+        },
+        {
+          "node1": "4N29",
+          "node2": "424",
+          "weight": 25.18
+        },
+        {
+          "node1": "4N29",
+          "node2": "4N30",
+          "weight": 55.01
+        },
+        {
+          "node1": "4N30",
+          "node2": "423",
+          "weight": 24.33
+        },
+        {
+          "node1": "4N30",
+          "node2": "4N31",
+          "weight": 71.0
+        },
+        {
+          "node1": "4N31",
+          "node2": "422",
+          "weight": 25.18
+        },
+        {
+          "node1": "4N31",
+          "node2": "4N32",
+          "weight": 73.01
+        },
+        {
+          "node1": "4N32",
+          "node2": "421",
+          "weight": 24.0
+        },
+        {
+          "node1": "4N32",
+          "node2": "4N33",
+          "weight": 87.02
+        },
+        {
+          "node1": "4N33",
+          "node2": "4N34",
+          "weight": 71.0
+        },
+        {
+          "node1": "4N34",
+          "node2": "North_elevator_4F_left",
+          "weight": 22.09
+        },
+        {
+          "node1": "4N34",
+          "node2": "4N35",
+          "weight": 39.05
+        },
+        {
+          "node1": "4N35",
+          "node2": "420",
+          "weight": 24.08
+        },
+        {
+          "node1": "4N35",
+          "node2": "4N36",
+          "weight": 80.1
+        },
+        {
+          "node1": "4N36",
+          "node2": "419",
+          "weight": 15.0
+        },
+        {
+          "node1": "4N36",
+          "node2": "4N37",
+          "weight": 31.02
+        },
+        {
+          "node1": "4N37",
+          "node2": "North_elevator_4F_right",
+          "weight": 16.0
+        },
+        {
+          "node1": "4N37",
+          "node2": "4N38",
+          "weight": 21.02
+        },
+        {
+          "node1": "4N38",
+          "node2": "4N39",
+          "weight": 48.0
+        },
+        {
+          "node1": "4N39",
+          "node2": "435",
+          "weight": 17.03
+        },
+        {
+          "node1": "4N39",
+          "node2": "4N40",
+          "weight": 43.01
+        },
+        {
+          "node1": "4N40",
+          "node2": "425",
+          "weight": 20.1
+        },
+        {
+          "node1": "4N40",
+          "node2": "4N41",
+          "weight": 17.12
+        },
+        {
+          "node1": "4N41",
+          "node2": "434",
+          "weight": 18.25
+        },
+        {
+          "node1": "4N41",
+          "node2": "4N42",
+          "weight": 34.06
+        },
+        {
+          "node1": "4N42",
+          "node2": "426",
+          "weight": 20.0
+        },
+        {
+          "node1": "4N42",
+          "node2": "4N43",
+          "weight": 14.04
+        },
+        {
+          "node1": "4N43",
+          "node2": "433",
+          "weight": 23.09
+        },
+        {
+          "node1": "4N43",
+          "node2": "4N44",
+          "weight": 15.0
+        },
+        {
+          "node1": "4N44",
+          "node2": "427",
+          "weight": 22.2
+        },
+        {
+          "node1": "4N44",
+          "node2": "4N45",
+          "weight": 32.0
+        },
+        {
+          "node1": "4N45",
+          "node2": "428",
+          "weight": 19.31
+        },
+        {
+          "node1": "4N45",
+          "node2": "4N46",
+          "weight": 49.0
+        },
+        {
+          "node1": "4N46",
+          "node2": "429",
+          "weight": 17.0
+        },
+        {
+          "node1": "4N46",
+          "node2": "4N47",
+          "weight": 47.0
+        },
+        {
+          "node1": "4N47",
+          "node2": "4N48",
+          "weight": 115.07
+        },
+        {
+          "node1": "4N48",
+          "node2": "430",
+          "weight": 23.0
+        },
+        {
+          "node1": "4N48",
+          "node2": "4N49",
+          "weight": 53.0
+        },
+        {
+          "node1": "431",
+          "node2": "4N49",
+          "weight": 18.25
+        },
+        {
+          "node1": "4N49",
+          "node2": "4N50",
+          "weight": 28.16
+        },
+        {
+          "node1": "4N50",
+          "node2": "432",
+          "weight": 18.25
+        },
+        {
+          "node1": "4N50",
+          "node2": "4N28",
+          "weight": 49.04
+        }
+      ]
+    },
+    {
+      "floor": 5,
+      "nodes": [
+        {
+          "id": "501",
+          "x": 827,
+          "y": 793,
+          "type": "classroom"
+        },
+        {
+          "id": "502",
+          "x": 831,
+          "y": 840,
+          "type": "classroom"
+        },
+        {
+          "id": "503",
+          "x": 831,
+          "y": 891,
+          "type": "classroom"
+        },
+        {
+          "id": "504",
+          "x": 841,
+          "y": 924,
+          "type": "classroom"
+        },
+        {
+          "id": "505",
+          "x": 862,
+          "y": 920,
+          "type": "classroom"
+        },
+        {
+          "id": "506",
+          "x": 731,
+          "y": 962,
+          "type": "classroom"
+        },
+        {
+          "id": "507",
+          "x": 677,
+          "y": 956,
+          "type": "classroom"
+        },
+        {
+          "id": "508",
+          "x": 521,
+          "y": 956,
+          "type": "classroom"
+        },
+        {
+          "id": "509",
+          "x": 703,
+          "y": 914,
+          "type": "classroom"
+        },
+        {
+          "id": "510",
+          "x": 722,
+          "y": 721,
+          "type": "classroom"
+        },
+        {
+          "id": "511",
+          "x": 677,
+          "y": 726,
+          "type": "classroom"
+        },
+        {
+          "id": "512",
+          "x": 650,
+          "y": 724,
+          "type": "classroom"
+        },
+        {
+          "id": "513",
+          "x": 622,
+          "y": 724,
+          "type": "classroom"
+        },
+        {
+          "id": "514",
+          "x": 573,
+          "y": 725,
+          "type": "classroom"
+        },
+        {
+          "id": "515",
+          "x": 542,
+          "y": 813,
+          "type": "classroom"
+        },
+        {
+          "id": "516",
+          "x": 546,
+          "y": 860,
+          "type": "classroom"
+        },
+        {
+          "id": "517",
+          "x": 573,
+          "y": 684,
+          "type": "classroom"
+        },
+        {
+          "id": "518",
+          "x": 655,
+          "y": 683,
+          "type": "classroom"
+        },
+        {
+          "id": "519",
+          "x": 762,
+          "y": 683,
+          "type": "classroom"
+        },
+        {
+          "id": "520",
+          "x": 828,
+          "y": 306,
+          "type": "classroom"
+        },
+        {
+          "id": "521",
+          "x": 828,
+          "y": 380,
+          "type": "classroom"
+        },
+        {
+          "id": "522",
+          "x": 779,
+          "y": 450,
+          "type": "classroom"
+        },
+        {
+          "id": "523",
+          "x": 712,
+          "y": 450,
+          "type": "classroom"
+        },
+        {
+          "id": "524",
+          "x": 643,
+          "y": 448,
+          "type": "classroom"
+        },
+        {
+          "id": "525",
+          "x": 577,
+          "y": 452,
+          "type": "classroom"
+        },
+        {
+          "id": "526",
+          "x": 763,
+          "y": 211,
+          "type": "classroom"
+        },
+        {
+          "id": "527",
+          "x": 712,
+          "y": 214,
+          "type": "classroom"
+        },
+        {
+          "id": "528",
+          "x": 649,
+          "y": 214,
+          "type": "classroom"
+        },
+        {
+          "id": "529",
+          "x": 622,
+          "y": 214,
+          "type": "classroom"
+        },
+        {
+          "id": "530",
+          "x": 574,
+          "y": 214,
+          "type": "classroom"
+        },
+        {
+          "id": "531",
+          "x": 546,
+          "y": 246,
+          "type": "classroom"
+        },
+        {
+          "id": "532",
+          "x": 542,
+          "y": 318,
+          "type": "classroom"
+        },
+        {
+          "id": "533",
+          "x": 545,
+          "y": 380,
+          "type": "classroom"
+        },
+        {
+          "id": "534",
+          "x": 624,
+          "y": 177,
+          "type": "classroom"
+        },
+        {
+          "id": "535",
+          "x": 672,
+          "y": 180,
+          "type": "classroom"
+        },
+        {
+          "id": "536",
+          "x": 728,
+          "y": 176,
+          "type": "classroom"
+        },
+        {
+          "id": "North_elevator_5F_right",
+          "x": 827,
+          "y": 220,
+          "type": "elevator"
+        },
+        {
+          "id": "North_elevator_5F_left",
+          "x": 787,
+          "y": 356,
+          "type": "elevator"
+        },
+        {
+          "id": "South_elevator_5F_right",
+          "x": 832,
+          "y": 732,
+          "type": "elevator"
+        },
+        {
+          "id": "South_elevator_5F_left",
+          "x": 789,
+          "y": 863,
+          "type": "elevator"
+        },
+        {
+          "id": "5N1",
+          "x": 813,
+          "y": 791,
+          "type": "corridor"
+        },
+        {
+          "id": "5N2",
+          "x": 811,
+          "y": 841,
+          "type": "corridor"
+        },
+        {
+          "id": "5N3",
+          "x": 813,
+          "y": 866,
+          "type": "corridor"
+        },
+        {
+          "id": "5N4",
+          "x": 814,
+          "y": 893,
+          "type": "corridor"
+        },
+        {
+          "id": "5N5",
+          "x": 811,
+          "y": 936,
+          "type": "corridor"
+        },
+        {
+          "id": "5N6",
+          "x": 842,
+          "y": 936,
+          "type": "corridor"
+        },
+        {
+          "id": "5N7",
+          "x": 865,
+          "y": 936,
+          "type": "corridor"
+        },
+        {
+          "id": "5N8",
+          "x": 731,
+          "y": 936,
+          "type": "corridor"
+        },
+        {
+          "id": "5N9",
+          "x": 704,
+          "y": 933,
+          "type": "corridor"
+        },
+        {
+          "id": "5N10",
+          "x": 673,
+          "y": 935,
+          "type": "corridor"
+        },
+        {
+          "id": "5N11",
+          "x": 523,
+          "y": 933,
+          "type": "corridor"
+        },
+        {
+          "id": "5N12",
+          "x": 523,
+          "y": 863,
+          "type": "corridor"
+        },
+        {
+          "id": "5N13",
+          "x": 523,
+          "y": 814,
+          "type": "corridor"
+        },
+        {
+          "id": "5N14",
+          "x": 528,
+          "y": 701,
+          "type": "corridor"
+        },
+        {
+          "id": "5N15",
+          "x": 573,
+          "y": 702,
+          "type": "corridor"
+        },
+        {
+          "id": "5N16",
+          "x": 619,
+          "y": 703,
+          "type": "corridor"
+        },
+        {
+          "id": "5N17",
+          "x": 646,
+          "y": 702,
+          "type": "corridor"
+        },
+        {
+          "id": "5N18",
+          "x": 657,
+          "y": 703,
+          "type": "corridor"
+        },
+        {
+          "id": "5N19",
+          "x": 679,
+          "y": 702,
+          "type": "corridor"
+        },
+        {
+          "id": "5N20",
+          "x": 722,
+          "y": 702,
+          "type": "corridor"
+        },
+        {
+          "id": "5N21",
+          "x": 766,
+          "y": 703,
+          "type": "corridor"
+        },
+        {
+          "id": "5N22",
+          "x": 796,
+          "y": 703,
+          "type": "corridor"
+        },
+        {
+          "id": "5N23",
+          "x": 796,
+          "y": 730,
+          "type": "corridor"
+        },
+        {
+          "id": "5N24",
+          "x": 811,
+          "y": 734,
+          "type": "corridor"
+        },
+        {
+          "id": "5N25",
+          "x": 810,
+          "y": 308,
+          "type": "corridor"
+        },
+        {
+          "id": "5N26",
+          "x": 808,
+          "y": 353,
+          "type": "corridor"
+        },
+        {
+          "id": "5N27",
+          "x": 810,
+          "y": 381,
+          "type": "corridor"
+        },
+        {
+          "id": "5N28",
+          "x": 813,
+          "y": 427,
+          "type": "corridor"
+        },
+        {
+          "id": "5N29",
+          "x": 775,
+          "y": 429,
+          "type": "corridor"
+        },
+        {
+          "id": "5N30",
+          "x": 710,
+          "y": 425,
+          "type": "corridor"
+        },
+        {
+          "id": "5N31",
+          "x": 645,
+          "y": 429,
+          "type": "corridor"
+        },
+        {
+          "id": "5N32",
+          "x": 576,
+          "y": 426,
+          "type": "corridor"
+        },
+        {
+          "id": "5N33",
+          "x": 523,
+          "y": 425,
+          "type": "corridor"
+        },
+        {
+          "id": "5N34",
+          "x": 521,
+          "y": 381,
+          "type": "corridor"
+        },
+        {
+          "id": "5N35",
+          "x": 523,
+          "y": 315,
+          "type": "corridor"
+        },
+        {
+          "id": "5N36",
+          "x": 528,
+          "y": 243,
+          "type": "corridor"
+        },
+        {
+          "id": "5N37",
+          "x": 526,
+          "y": 192,
+          "type": "corridor"
+        },
+        {
+          "id": "5N38",
+          "x": 570,
+          "y": 193,
+          "type": "corridor"
+        },
+        {
+          "id": "5N39",
+          "x": 622,
+          "y": 191,
+          "type": "corridor"
+        },
+        {
+          "id": "5N40",
+          "x": 650,
+          "y": 195,
+          "type": "corridor"
+        },
+        {
+          "id": "5N41",
+          "x": 673,
+          "y": 195,
+          "type": "corridor"
+        },
+        {
+          "id": "5N42",
+          "x": 711,
+          "y": 195,
+          "type": "corridor"
+        },
+        {
+          "id": "5N43",
+          "x": 729,
+          "y": 193,
+          "type": "corridor"
+        },
+        {
+          "id": "5N44",
+          "x": 765,
+          "y": 192,
+          "type": "corridor"
+        },
+        {
+          "id": "5N45",
+          "x": 807,
+          "y": 193,
+          "type": "corridor"
+        },
+        {
+          "id": "5N46",
+          "x": 810,
+          "y": 220,
+          "type": "corridor"
+        }
+      ],
+      "edges": [
+        {
+          "node1": "5N1",
+          "node2": "501",
+          "weight": 14.14
+        },
+        {
+          "node1": "5N1",
+          "node2": "5N2",
+          "weight": 50.04
+        },
+        {
+          "node1": "5N2",
+          "node2": "502",
+          "weight": 20.02
+        },
+        {
+          "node1": "5N2",
+          "node2": "5N3",
+          "weight": 25.08
+        },
+        {
+          "node1": "5N3",
+          "node2": "South_elevator_5F_left",
+          "weight": 24.19
+        },
+        {
+          "node1": "5N3",
+          "node2": "5N4",
+          "weight": 27.02
+        },
+        {
+          "node1": "5N4",
+          "node2": "503",
+          "weight": 17.12
+        },
+        {
+          "node1": "5N4",
+          "node2": "5N5",
+          "weight": 43.1
+        },
+        {
+          "node1": "5N5",
+          "node2": "5N6",
+          "weight": 31.0
+        },
+        {
+          "node1": "5N6",
+          "node2": "504",
+          "weight": 12.04
+        },
+        {
+          "node1": "5N6",
+          "node2": "5N7",
+          "weight": 23.0
+        },
+        {
+          "node1": "5N7",
+          "node2": "505",
+          "weight": 16.28
+        },
+        {
+          "node1": "5N5",
+          "node2": "5N8",
+          "weight": 80.0
+        },
+        {
+          "node1": "5N8",
+          "node2": "506",
+          "weight": 26.0
+        },
+        {
+          "node1": "5N8",
+          "node2": "5N9",
+          "weight": 27.17
+        },
+        {
+          "node1": "5N9",
+          "node2": "509",
+          "weight": 19.03
+        },
+        {
+          "node1": "5N9",
+          "node2": "5N10",
+          "weight": 31.06
+        },
+        {
+          "node1": "5N10",
+          "node2": "507",
+          "weight": 21.38
+        },
+        {
+          "node1": "5N10",
+          "node2": "5N11",
+          "weight": 150.01
+        },
+        {
+          "node1": "5N11",
+          "node2": "508",
+          "weight": 23.09
+        },
+        {
+          "node1": "5N11",
+          "node2": "5N12",
+          "weight": 70.0
+        },
+        {
+          "node1": "5N12",
+          "node2": "516",
+          "weight": 23.19
+        },
+        {
+          "node1": "5N12",
+          "node2": "5N13",
+          "weight": 49.0
+        },
+        {
+          "node1": "5N13",
+          "node2": "515",
+          "weight": 19.03
+        },
+        {
+          "node1": "5N13",
+          "node2": "5N14",
+          "weight": 113.11
+        },
+        {
+          "node1": "5N14",
+          "node2": "5N15",
+          "weight": 45.01
+        },
+        {
+          "node1": "5N15",
+          "node2": "514",
+          "weight": 23.0
+        },
+        {
+          "node1": "5N15",
+          "node2": "517",
+          "weight": 18.0
+        },
+        {
+          "node1": "5N15",
+          "node2": "5N16",
+          "weight": 46.01
+        },
+        {
+          "node1": "5N16",
+          "node2": "513",
+          "weight": 21.21
+        },
+        {
+          "node1": "5N16",
+          "node2": "5N17",
+          "weight": 27.02
+        },
+        {
+          "node1": "5N17",
+          "node2": "512",
+          "weight": 22.36
+        },
+        {
+          "node1": "5N17",
+          "node2": "5N18",
+          "weight": 11.05
+        },
+        {
+          "node1": "5N18",
+          "node2": "518",
+          "weight": 20.1
+        },
+        {
+          "node1": "5N18",
+          "node2": "5N19",
+          "weight": 22.02
+        },
+        {
+          "node1": "5N19",
+          "node2": "511",
+          "weight": 24.08
+        },
+        {
+          "node1": "5N19",
+          "node2": "5N20",
+          "weight": 43.0
+        },
+        {
+          "node1": "5N20",
+          "node2": "510",
+          "weight": 19.0
+        },
+        {
+          "node1": "5N20",
+          "node2": "5N21",
+          "weight": 44.01
+        },
+        {
+          "node1": "5N21",
+          "node2": "519",
+          "weight": 20.4
+        },
+        {
+          "node1": "5N21",
+          "node2": "5N22",
+          "weight": 30.0
+        },
+        {
+          "node1": "5N22",
+          "node2": "5N23",
+          "weight": 27.0
+        },
+        {
+          "node1": "5N23",
+          "node2": "5N24",
+          "weight": 15.52
+        },
+        {
+          "node1": "5N24",
+          "node2": "South_elevator_5F_right",
+          "weight": 21.1
+        },
+        {
+          "node1": "5N24",
+          "node2": "5N1",
+          "weight": 57.04
+        },
+        {
+          "node1": "5N25",
+          "node2": "520",
+          "weight": 18.11
+        },
+        {
+          "node1": "5N25",
+          "node2": "5N26",
+          "weight": 45.04
+        },
+        {
+          "node1": "5N26",
+          "node2": "North_elevator_5F_left",
+          "weight": 21.21
+        },
+        {
+          "node1": "5N26",
+          "node2": "5N27",
+          "weight": 28.07
+        },
+        {
+          "node1": "5N27",
+          "node2": "521",
+          "weight": 18.03
+        },
+        {
+          "node1": "5N27",
+          "node2": "5N28",
+          "weight": 46.1
+        },
+        {
+          "node1": "5N28",
+          "node2": "5N29",
+          "weight": 38.05
+        },
+        {
+          "node1": "5N29",
+          "node2": "522",
+          "weight": 21.38
+        },
+        {
+          "node1": "5N29",
+          "node2": "5N30",
+          "weight": 65.12
+        },
+        {
+          "node1": "5N30",
+          "node2": "523",
+          "weight": 25.08
+        },
+        {
+          "node1": "5N30",
+          "node2": "5N31",
+          "weight": 65.12
+        },
+        {
+          "node1": "5N31",
+          "node2": "524",
+          "weight": 19.1
+        },
+        {
+          "node1": "5N31",
+          "node2": "5N32",
+          "weight": 69.07
+        },
+        {
+          "node1": "5N32",
+          "node2": "525",
+          "weight": 26.02
+        },
+        {
+          "node1": "5N32",
+          "node2": "5N33",
+          "weight": 53.01
+        },
+        {
+          "node1": "5N33",
+          "node2": "5N34",
+          "weight": 44.05
+        },
+        {
+          "node1": "5N34",
+          "node2": "533",
+          "weight": 24.02
+        },
+        {
+          "node1": "5N34",
+          "node2": "5N35",
+          "weight": 66.03
+        },
+        {
+          "node1": "5N35",
+          "node2": "532",
+          "weight": 19.24
+        },
+        {
+          "node1": "5N35",
+          "node2": "5N36",
+          "weight": 72.17
+        },
+        {
+          "node1": "531",
+          "node2": "5N36",
+          "weight": 18.25
+        },
+        {
+          "node1": "5N36",
+          "node2": "5N37",
+          "weight": 51.04
+        },
+        {
+          "node1": "5N37",
+          "node2": "5N38",
+          "weight": 44.01
+        },
+        {
+          "node1": "5N38",
+          "node2": "530",
+          "weight": 21.38
+        },
+        {
+          "node1": "5N38",
+          "node2": "5N39",
+          "weight": 52.04
+        },
+        {
+          "node1": "5N39",
+          "node2": "529",
+          "weight": 23.0
+        },
+        {
+          "node1": "5N39",
+          "node2": "534",
+          "weight": 14.14
+        },
+        {
+          "node1": "5N39",
+          "node2": "5N40",
+          "weight": 28.28
+        },
+        {
+          "node1": "5N40",
+          "node2": "528",
+          "weight": 19.03
+        },
+        {
+          "node1": "5N40",
+          "node2": "5N41",
+          "weight": 23.0
+        },
+        {
+          "node1": "5N41",
+          "node2": "535",
+          "weight": 15.03
+        },
+        {
+          "node1": "5N41",
+          "node2": "5N42",
+          "weight": 38.0
+        },
+        {
+          "node1": "5N42",
+          "node2": "527",
+          "weight": 19.03
+        },
+        {
+          "node1": "5N42",
+          "node2": "5N43",
+          "weight": 18.11
+        },
+        {
+          "node1": "5N43",
+          "node2": "536",
+          "weight": 17.03
+        },
+        {
+          "node1": "5N43",
+          "node2": "5N44",
+          "weight": 36.01
+        },
+        {
+          "node1": "526",
+          "node2": "5N44",
+          "weight": 19.1
+        },
+        {
+          "node1": "5N44",
+          "node2": "5N45",
+          "weight": 42.01
+        },
+        {
+          "node1": "5N45",
+          "node2": "5N46",
+          "weight": 27.17
+        },
+        {
+          "node1": "5N46",
+          "node2": "North_elevator_5F_right",
+          "weight": 17.0
+        },
+        {
+          "node1": "5N46",
+          "node2": "5N25",
+          "weight": 88.0
+        }
+      ]
+    },
+    {
+      "floor": 6,
+      "nodes": [
+        {
+          "id": "601",
+          "x": 822,
+          "y": 865,
+          "type": "classroom"
+        },
+        {
+          "id": "602",
+          "x": 818,
+          "y": 928,
+          "type": "classroom"
+        },
+        {
+          "id": "603",
+          "x": 830,
+          "y": 995,
+          "type": "classroom"
+        },
+        {
+          "id": "604",
+          "x": 856,
+          "y": 997,
+          "type": "classroom"
+        },
+        {
+          "id": "605",
+          "x": 722,
+          "y": 1036,
+          "type": "classroom"
+        },
+        {
+          "id": "606",
+          "x": 671,
+          "y": 1031,
+          "type": "classroom"
+        },
+        {
+          "id": "607",
+          "x": 656,
+          "y": 1035,
+          "type": "classroom"
+        },
+        {
+          "id": "608",
+          "x": 700,
+          "y": 994,
+          "type": "classroom"
+        },
+        {
+          "id": "609",
+          "x": 719,
+          "y": 798,
+          "type": "classroom"
+        },
+        {
+          "id": "610",
+          "x": 674,
+          "y": 799,
+          "type": "classroom"
+        },
+        {
+          "id": "611",
+          "x": 645,
+          "y": 799,
+          "type": "classroom"
+        },
+        {
+          "id": "612",
+          "x": 616,
+          "y": 795,
+          "type": "classroom"
+        },
+        {
+          "id": "613",
+          "x": 604,
+          "y": 799,
+          "type": "classroom"
+        },
+        {
+          "id": "614",
+          "x": 538,
+          "y": 865,
+          "type": "classroom"
+        },
+        {
+          "id": "615",
+          "x": 542,
+          "y": 914,
+          "type": "classroom"
+        },
+        {
+          "id": "616",
+          "x": 571,
+          "y": 762,
+          "type": "classroom"
+        },
+        {
+          "id": "617",
+          "x": 752,
+          "y": 761,
+          "type": "classroom"
+        },
+        {
+          "id": "South_elevator_6F_right",
+          "x": 821,
+          "y": 815,
+          "type": "elevator"
+        },
+        {
+          "id": "South_elevator_6F_left",
+          "x": 781,
+          "y": 941,
+          "type": "elevator"
+        },
+        {
+          "id": "6N1",
+          "x": 801,
+          "y": 865,
+          "type": "corridor"
+        },
+        {
+          "id": "6N2",
+          "x": 803,
+          "y": 928,
+          "type": "corridor"
+        },
+        {
+          "id": "6N3",
+          "x": 801,
+          "y": 945,
+          "type": "corridor"
+        },
+        {
+          "id": "6N4",
+          "x": 803,
+          "y": 1012,
+          "type": "corridor"
+        },
+        {
+          "id": "6N5",
+          "x": 833,
+          "y": 1012,
+          "type": "corridor"
+        },
+        {
+          "id": "6N6",
+          "x": 855,
+          "y": 1015,
+          "type": "corridor"
+        },
+        {
+          "id": "6N7",
+          "x": 720,
+          "y": 1012,
+          "type": "corridor"
+        },
+        {
+          "id": "6N8",
+          "x": 700,
+          "y": 1012,
+          "type": "corridor"
+        },
+        {
+          "id": "6N9",
+          "x": 671,
+          "y": 1012,
+          "type": "corridor"
+        },
+        {
+          "id": "6N10",
+          "x": 656,
+          "y": 1014,
+          "type": "corridor"
+        },
+        {
+          "id": "6N11",
+          "x": 524,
+          "y": 1012,
+          "type": "corridor"
+        },
+        {
+          "id": "6N12",
+          "x": 521,
+          "y": 915,
+          "type": "corridor"
+        },
+        {
+          "id": "6N13",
+          "x": 524,
+          "y": 862,
+          "type": "corridor"
+        },
+        {
+          "id": "6N14",
+          "x": 521,
+          "y": 782,
+          "type": "corridor"
+        },
+        {
+          "id": "6N15",
+          "x": 568,
+          "y": 781,
+          "type": "corridor"
+        },
+        {
+          "id": "6N16",
+          "x": 602,
+          "y": 781,
+          "type": "corridor"
+        },
+        {
+          "id": "6N17",
+          "x": 617,
+          "y": 781,
+          "type": "corridor"
+        },
+        {
+          "id": "6N18",
+          "x": 642,
+          "y": 781,
+          "type": "corridor"
+        },
+        {
+          "id": "6N19",
+          "x": 674,
+          "y": 781,
+          "type": "corridor"
+        },
+        {
+          "id": "6N20",
+          "x": 716,
+          "y": 779,
+          "type": "corridor"
+        },
+        {
+          "id": "6N21",
+          "x": 756,
+          "y": 782,
+          "type": "corridor"
+        },
+        {
+          "id": "6N22",
+          "x": 788,
+          "y": 779,
+          "type": "corridor"
+        },
+        {
+          "id": "6N23",
+          "x": 792,
+          "y": 806,
+          "type": "corridor"
+        },
+        {
+          "id": "6N24",
+          "x": 803,
+          "y": 816,
+          "type": "corridor"
+        }
+      ],
+      "edges": [
+        {
+          "node1": "6N1",
+          "node2": "601",
+          "weight": 21.0
+        },
+        {
+          "node1": "6N1",
+          "node2": "6N2",
+          "weight": 63.03
+        },
+        {
+          "node1": "6N2",
+          "node2": "602",
+          "weight": 15.0
+        },
+        {
+          "node1": "6N2",
+          "node2": "6N3",
+          "weight": 17.12
+        },
+        {
+          "node1": "6N3",
+          "node2": "South_elevator_6F_left",
+          "weight": 20.4
+        },
+        {
+          "node1": "6N3",
+          "node2": "6N4",
+          "weight": 67.03
+        },
+        {
+          "node1": "6N4",
+          "node2": "6N5",
+          "weight": 30.0
+        },
+        {
+          "node1": "6N5",
+          "node2": "603",
+          "weight": 17.26
+        },
+        {
+          "node1": "6N5",
+          "node2": "6N6",
+          "weight": 22.2
+        },
+        {
+          "node1": "6N6",
+          "node2": "604",
+          "weight": 18.03
+        },
+        {
+          "node1": "6N4",
+          "node2": "6N7",
+          "weight": 83.0
+        },
+        {
+          "node1": "6N7",
+          "node2": "605",
+          "weight": 24.08
+        },
+        {
+          "node1": "6N7",
+          "node2": "6N8",
+          "weight": 20.0
+        },
+        {
+          "node1": "608",
+          "node2": "6N8",
+          "weight": 18.0
+        },
+        {
+          "node1": "6N9",
+          "node2": "6N8",
+          "weight": 29.0
+        },
+        {
+          "node1": "6N9",
+          "node2": "606",
+          "weight": 19.0
+        },
+        {
+          "node1": "6N9",
+          "node2": "6N10",
+          "weight": 15.13
+        },
+        {
+          "node1": "6N10",
+          "node2": "607",
+          "weight": 21.0
+        },
+        {
+          "node1": "6N10",
+          "node2": "6N11",
+          "weight": 132.02
+        },
+        {
+          "node1": "6N11",
+          "node2": "6N12",
+          "weight": 97.05
+        },
+        {
+          "node1": "6N12",
+          "node2": "615",
+          "weight": 21.02
+        },
+        {
+          "node1": "6N12",
+          "node2": "6N13",
+          "weight": 53.08
+        },
+        {
+          "node1": "6N13",
+          "node2": "614",
+          "weight": 14.32
+        },
+        {
+          "node1": "6N13",
+          "node2": "6N14",
+          "weight": 80.06
+        },
+        {
+          "node1": "6N14",
+          "node2": "6N15",
+          "weight": 47.01
+        },
+        {
+          "node1": "6N15",
+          "node2": "616",
+          "weight": 19.24
+        },
+        {
+          "node1": "6N15",
+          "node2": "6N16",
+          "weight": 34.0
+        },
+        {
+          "node1": "6N16",
+          "node2": "613",
+          "weight": 18.11
+        },
+        {
+          "node1": "6N16",
+          "node2": "6N17",
+          "weight": 15.0
+        },
+        {
+          "node1": "6N17",
+          "node2": "612",
+          "weight": 14.04
+        },
+        {
+          "node1": "6N17",
+          "node2": "6N18",
+          "weight": 25.0
+        },
+        {
+          "node1": "6N18",
+          "node2": "611",
+          "weight": 18.25
+        },
+        {
+          "node1": "6N18",
+          "node2": "6N19",
+          "weight": 32.0
+        },
+        {
+          "node1": "610",
+          "node2": "6N19",
+          "weight": 18.0
+        },
+        {
+          "node1": "6N19",
+          "node2": "6N20",
+          "weight": 42.05
+        },
+        {
+          "node1": "6N20",
+          "node2": "609",
+          "weight": 19.24
+        },
+        {
+          "node1": "6N20",
+          "node2": "6N21",
+          "weight": 40.11
+        },
+        {
+          "node1": "6N21",
+          "node2": "617",
+          "weight": 21.38
+        },
+        {
+          "node1": "6N21",
+          "node2": "6N22",
+          "weight": 32.14
+        },
+        {
+          "node1": "6N22",
+          "node2": "6N23",
+          "weight": 27.29
+        },
+        {
+          "node1": "6N23",
+          "node2": "6N24",
+          "weight": 14.87
+        },
+        {
+          "node1": "6N24",
+          "node2": "South_elevator_6F_right",
+          "weight": 18.03
+        },
+        {
+          "node1": "6N24",
+          "node2": "6N1",
+          "weight": 49.04
+        }
+      ]
+    },
+    {
+      "floor": 7,
+      "nodes": [
+        {
+          "id": "701",
+          "x": 834,
+          "y": 799,
+          "type": "classroom"
+        },
+        {
+          "id": "702",
+          "x": 830,
+          "y": 865,
+          "type": "classroom"
+        },
+        {
+          "id": "703",
+          "x": 843,
+          "y": 935,
+          "type": "classroom"
+        },
+        {
+          "id": "704",
+          "x": 864,
+          "y": 935,
+          "type": "classroom"
+        },
+        {
+          "id": "705",
+          "x": 717,
+          "y": 969,
+          "type": "classroom"
+        },
+        {
+          "id": "706",
+          "x": 701,
+          "y": 969,
+          "type": "classroom"
+        },
+        {
+          "id": "708",
+          "x": 704,
+          "y": 929,
+          "type": "classroom"
+        },
+        {
+          "id": "707",
+          "x": 525,
+          "y": 967,
+          "type": "classroom"
+        },
+        {
+          "id": "709",
+          "x": 728,
+          "y": 733,
+          "type": "classroom"
+        },
+        {
+          "id": "710",
+          "x": 711,
+          "y": 732,
+          "type": "classroom"
+        },
+        {
+          "id": "711",
+          "x": 648,
+          "y": 730,
+          "type": "classroom"
+        },
+        {
+          "id": "712",
+          "x": 624,
+          "y": 733,
+          "type": "classroom"
+        },
+        {
+          "id": "713",
+          "x": 570,
+          "y": 732,
+          "type": "classroom"
+        },
+        {
+          "id": "714",
+          "x": 537,
+          "y": 800,
+          "type": "classroom"
+        },
+        {
+          "id": "715",
+          "x": 539,
+          "y": 853,
+          "type": "classroom"
+        },
+        {
+          "id": "716",
+          "x": 573,
+          "y": 698,
+          "type": "classroom"
+        },
+        {
+          "id": "717",
+          "x": 763,
+          "y": 698,
+          "type": "classroom"
+        },
+        {
+          "id": "South_elevator_7F_right",
+          "x": 832,
+          "y": 745,
+          "type": "elevator"
+        },
+        {
+          "id": "South_elevator_7F_left",
+          "x": 787,
+          "y": 875,
+          "type": "elevator"
+        },
+        {
+          "id": "7N1",
+          "x": 814,
+          "y": 802,
+          "type": "corridor"
+        },
+        {
+          "id": "7N2",
+          "x": 814,
+          "y": 863,
+          "type": "corridor"
+        },
+        {
+          "id": "7N3",
+          "x": 813,
+          "y": 875,
+          "type": "corridor"
+        },
+        {
+          "id": "7N4",
+          "x": 817,
+          "y": 948,
+          "type": "corridor"
+        },
+        {
+          "id": "7N5",
+          "x": 843,
+          "y": 952,
+          "type": "corridor"
+        },
+        {
+          "id": "7N6",
+          "x": 867,
+          "y": 949,
+          "type": "corridor"
+        },
+        {
+          "id": "7N7",
+          "x": 718,
+          "y": 949,
+          "type": "corridor"
+        },
+        {
+          "id": "7N8",
+          "x": 704,
+          "y": 949,
+          "type": "corridor"
+        },
+        {
+          "id": "7N9",
+          "x": 522,
+          "y": 949,
+          "type": "corridor"
+        },
+        {
+          "id": "7N10",
+          "x": 521,
+          "y": 851,
+          "type": "corridor"
+        },
+        {
+          "id": "7N11",
+          "x": 521,
+          "y": 800,
+          "type": "corridor"
+        },
+        {
+          "id": "7N12",
+          "x": 522,
+          "y": 715,
+          "type": "corridor"
+        },
+        {
+          "id": "7N13",
+          "x": 570,
+          "y": 715,
+          "type": "corridor"
+        },
+        {
+          "id": "7N14",
+          "x": 621,
+          "y": 714,
+          "type": "corridor"
+        },
+        {
+          "id": "7N15",
+          "x": 648,
+          "y": 716,
+          "type": "corridor"
+        },
+        {
+          "id": "7N16",
+          "x": 714,
+          "y": 716,
+          "type": "corridor"
+        },
+        {
+          "id": "7N17",
+          "x": 729,
+          "y": 715,
+          "type": "corridor"
+        },
+        {
+          "id": "7N18",
+          "x": 765,
+          "y": 714,
+          "type": "corridor"
+        },
+        {
+          "id": "7N19",
+          "x": 796,
+          "y": 714,
+          "type": "corridor"
+        },
+        {
+          "id": "7N20",
+          "x": 796,
+          "y": 746,
+          "type": "corridor"
+        },
+        {
+          "id": "7N21",
+          "x": 816,
+          "y": 746,
+          "type": "corridor"
+        }
+      ],
+      "edges": [
+        {
+          "node1": "7N1",
+          "node2": "701",
+          "weight": 20.22
+        },
+        {
+          "node1": "7N1",
+          "node2": "7N2",
+          "weight": 61.0
+        },
+        {
+          "node1": "7N2",
+          "node2": "702",
+          "weight": 16.12
+        },
+        {
+          "node1": "7N2",
+          "node2": "7N3",
+          "weight": 12.04
+        },
+        {
+          "node1": "7N3",
+          "node2": "South_elevator_7F_left",
+          "weight": 26.0
+        },
+        {
+          "node1": "7N3",
+          "node2": "7N4",
+          "weight": 73.11
+        },
+        {
+          "node1": "7N4",
+          "node2": "7N5",
+          "weight": 26.31
+        },
+        {
+          "node1": "703",
+          "node2": "7N5",
+          "weight": 17.0
+        },
+        {
+          "node1": "7N5",
+          "node2": "7N6",
+          "weight": 24.19
+        },
+        {
+          "node1": "7N6",
+          "node2": "704",
+          "weight": 14.32
+        },
+        {
+          "node1": "7N4",
+          "node2": "7N7",
+          "weight": 99.01
+        },
+        {
+          "node1": "7N7",
+          "node2": "705",
+          "weight": 20.02
+        },
+        {
+          "node1": "7N7",
+          "node2": "7N8",
+          "weight": 14.0
+        },
+        {
+          "node1": "7N8",
+          "node2": "706",
+          "weight": 20.22
+        },
+        {
+          "node1": "7N8",
+          "node2": "708",
+          "weight": 20.0
+        },
+        {
+          "node1": "7N8",
+          "node2": "7N9",
+          "weight": 182.0
+        },
+        {
+          "node1": "7N9",
+          "node2": "707",
+          "weight": 18.25
+        },
+        {
+          "node1": "7N9",
+          "node2": "7N10",
+          "weight": 98.01
+        },
+        {
+          "node1": "715",
+          "node2": "7N10",
+          "weight": 18.11
+        },
+        {
+          "node1": "7N10",
+          "node2": "7N11",
+          "weight": 51.0
+        },
+        {
+          "node1": "7N11",
+          "node2": "714",
+          "weight": 16.0
+        },
+        {
+          "node1": "7N11",
+          "node2": "7N12",
+          "weight": 85.01
+        },
+        {
+          "node1": "7N12",
+          "node2": "7N13",
+          "weight": 48.0
+        },
+        {
+          "node1": "7N13",
+          "node2": "716",
+          "weight": 17.26
+        },
+        {
+          "node1": "7N13",
+          "node2": "713",
+          "weight": 17.0
+        },
+        {
+          "node1": "7N13",
+          "node2": "7N14",
+          "weight": 51.01
+        },
+        {
+          "node1": "7N14",
+          "node2": "712",
+          "weight": 19.24
+        },
+        {
+          "node1": "7N14",
+          "node2": "7N15",
+          "weight": 27.07
+        },
+        {
+          "node1": "7N15",
+          "node2": "711",
+          "weight": 14.0
+        },
+        {
+          "node1": "7N15",
+          "node2": "7N16",
+          "weight": 66.0
+        },
+        {
+          "node1": "7N16",
+          "node2": "710",
+          "weight": 16.28
+        },
+        {
+          "node1": "7N16",
+          "node2": "7N17",
+          "weight": 15.03
+        },
+        {
+          "node1": "7N17",
+          "node2": "709",
+          "weight": 18.03
+        },
+        {
+          "node1": "7N17",
+          "node2": "7N18",
+          "weight": 36.01
+        },
+        {
+          "node1": "7N18",
+          "node2": "717",
+          "weight": 16.12
+        },
+        {
+          "node1": "7N18",
+          "node2": "7N19",
+          "weight": 31.0
+        },
+        {
+          "node1": "7N19",
+          "node2": "7N20",
+          "weight": 32.0
+        },
+        {
+          "node1": "7N21",
+          "node2": "7N20",
+          "weight": 20.0
+        },
+        {
+          "node1": "7N21",
+          "node2": "South_elevator_7F_right",
+          "weight": 16.03
+        },
+        {
+          "node1": "7N21",
+          "node2": "7N1",
+          "weight": 56.04
+        }
+      ]
+    },
+    {
+      "floor": 8,
+      "nodes": [
+        {
+          "id": "801",
+          "x": 829,
+          "y": 850,
+          "type": "classroom"
+        },
+        {
+          "id": "802",
+          "x": 829,
+          "y": 910,
+          "type": "classroom"
+        },
+        {
+          "id": "803",
+          "x": 839,
+          "y": 978,
+          "type": "classroom"
+        },
+        {
+          "id": "804",
+          "x": 862,
+          "y": 980,
+          "type": "classroom"
+        },
+        {
+          "id": "805",
+          "x": 780,
+          "y": 1016,
+          "type": "classroom"
+        },
+        {
+          "id": "806",
+          "x": 701,
+          "y": 1016,
+          "type": "classroom"
+        },
+        {
+          "id": "807",
+          "x": 524,
+          "y": 1019,
+          "type": "classroom"
+        },
+        {
+          "id": "808",
+          "x": 704,
+          "y": 974,
+          "type": "classroom"
+        },
+        {
+          "id": "809",
+          "x": 762,
+          "y": 781,
+          "type": "classroom"
+        },
+        {
+          "id": "810",
+          "x": 674,
+          "y": 784,
+          "type": "classroom"
+        },
+        {
+          "id": "811",
+          "x": 649,
+          "y": 781,
+          "type": "classroom"
+        },
+        {
+          "id": "812",
+          "x": 624,
+          "y": 784,
+          "type": "classroom"
+        },
+        {
+          "id": "813",
+          "x": 612,
+          "y": 778,
+          "type": "classroom"
+        },
+        {
+          "id": "814",
+          "x": 548,
+          "y": 850,
+          "type": "classroom"
+        },
+        {
+          "id": "815",
+          "x": 546,
+          "y": 897,
+          "type": "classroom"
+        },
+        {
+          "id": "816",
+          "x": 576,
+          "y": 746,
+          "type": "classroom"
+        },
+        {
+          "id": "817",
+          "x": 656,
+          "y": 743,
+          "type": "classroom"
+        },
+        {
+          "id": "South_elevator_8F_right",
+          "x": 825,
+          "y": 793,
+          "type": "elevator"
+        },
+        {
+          "id": "South_elevator_8F_left",
+          "x": 791,
+          "y": 923,
+          "type": "elevator"
+        },
+        {
+          "id": "8N1",
+          "x": 801,
+          "y": 764,
+          "type": "corridor"
+        },
+        {
+          "id": "8N2",
+          "x": 801,
+          "y": 791,
+          "type": "corridor"
+        },
+        {
+          "id": "8N3",
+          "x": 812,
+          "y": 793,
+          "type": "corridor"
+        },
+        {
+          "id": "8N4",
+          "x": 812,
+          "y": 850,
+          "type": "corridor"
+        },
+        {
+          "id": "8N5",
+          "x": 811,
+          "y": 910,
+          "type": "corridor"
+        },
+        {
+          "id": "8N6",
+          "x": 812,
+          "y": 921,
+          "type": "corridor"
+        },
+        {
+          "id": "8N7",
+          "x": 811,
+          "y": 995,
+          "type": "corridor"
+        },
+        {
+          "id": "8N8",
+          "x": 841,
+          "y": 994,
+          "type": "corridor"
+        },
+        {
+          "id": "8N9",
+          "x": 864,
+          "y": 996,
+          "type": "corridor"
+        },
+        {
+          "id": "8N10",
+          "x": 777,
+          "y": 995,
+          "type": "corridor"
+        },
+        {
+          "id": "8N11",
+          "x": 701,
+          "y": 995,
+          "type": "corridor"
+        },
+        {
+          "id": "8N12",
+          "x": 525,
+          "y": 996,
+          "type": "corridor"
+        },
+        {
+          "id": "8N13",
+          "x": 524,
+          "y": 893,
+          "type": "corridor"
+        },
+        {
+          "id": "8N14",
+          "x": 527,
+          "y": 847,
+          "type": "corridor"
+        },
+        {
+          "id": "8N15",
+          "x": 525,
+          "y": 766,
+          "type": "corridor"
+        },
+        {
+          "id": "8N16",
+          "x": 574,
+          "y": 763,
+          "type": "corridor"
+        },
+        {
+          "id": "8N17",
+          "x": 612,
+          "y": 766,
+          "type": "corridor"
+        },
+        {
+          "id": "8N18",
+          "x": 624,
+          "y": 764,
+          "type": "corridor"
+        },
+        {
+          "id": "8N19",
+          "x": 646,
+          "y": 766,
+          "type": "corridor"
+        },
+        {
+          "id": "8N20",
+          "x": 658,
+          "y": 764,
+          "type": "corridor"
+        },
+        {
+          "id": "8N21",
+          "x": 673,
+          "y": 764,
+          "type": "corridor"
+        },
+        {
+          "id": "8N22",
+          "x": 762,
+          "y": 766,
+          "type": "corridor"
+        }
+      ],
+      "edges": [
+        {
+          "node1": "801",
+          "node2": "8N4",
+          "weight": 17.0
+        },
+        {
+          "node1": "8N5",
+          "node2": "8N4",
+          "weight": 60.01
+        },
+        {
+          "node1": "802",
+          "node2": "8N5",
+          "weight": 18.0
+        },
+        {
+          "node1": "8N6",
+          "node2": "8N5",
+          "weight": 11.05
+        },
+        {
+          "node1": "8N6",
+          "node2": "South_elevator_8F_left",
+          "weight": 21.1
+        },
+        {
+          "node1": "8N6",
+          "node2": "8N7",
+          "weight": 74.01
+        },
+        {
+          "node1": "8N8",
+          "node2": "8N7",
+          "weight": 30.02
+        },
+        {
+          "node1": "8N8",
+          "node2": "803",
+          "weight": 16.12
+        },
+        {
+          "node1": "8N8",
+          "node2": "8N9",
+          "weight": 23.09
+        },
+        {
+          "node1": "804",
+          "node2": "8N9",
+          "weight": 16.12
+        },
+        {
+          "node1": "8N7",
+          "node2": "8N10",
+          "weight": 34.0
+        },
+        {
+          "node1": "805",
+          "node2": "8N10",
+          "weight": 21.21
+        },
+        {
+          "node1": "8N10",
+          "node2": "8N11",
+          "weight": 76.0
+        },
+        {
+          "node1": "8N11",
+          "node2": "806",
+          "weight": 21.0
+        },
+        {
+          "node1": "8N11",
+          "node2": "808",
+          "weight": 21.21
+        },
+        {
+          "node1": "8N11",
+          "node2": "8N12",
+          "weight": 176.0
+        },
+        {
+          "node1": "8N12",
+          "node2": "807",
+          "weight": 23.02
+        },
+        {
+          "node1": "8N12",
+          "node2": "8N13",
+          "weight": 103.0
+        },
+        {
+          "node1": "8N13",
+          "node2": "815",
+          "weight": 22.36
+        },
+        {
+          "node1": "8N13",
+          "node2": "8N14",
+          "weight": 46.1
+        },
+        {
+          "node1": "8N14",
+          "node2": "814",
+          "weight": 21.21
+        },
+        {
+          "node1": "8N14",
+          "node2": "8N15",
+          "weight": 81.02
+        },
+        {
+          "node1": "8N15",
+          "node2": "8N16",
+          "weight": 49.09
+        },
+        {
+          "node1": "816",
+          "node2": "8N16",
+          "weight": 17.12
+        },
+        {
+          "node1": "8N16",
+          "node2": "8N17",
+          "weight": 38.12
+        },
+        {
+          "node1": "8N17",
+          "node2": "813",
+          "weight": 12.0
+        },
+        {
+          "node1": "8N17",
+          "node2": "8N18",
+          "weight": 12.17
+        },
+        {
+          "node1": "8N18",
+          "node2": "812",
+          "weight": 20.0
+        },
+        {
+          "node1": "8N18",
+          "node2": "8N19",
+          "weight": 22.09
+        },
+        {
+          "node1": "8N19",
+          "node2": "811",
+          "weight": 15.3
+        },
+        {
+          "node1": "8N19",
+          "node2": "8N20",
+          "weight": 12.17
+        },
+        {
+          "node1": "8N20",
+          "node2": "817",
+          "weight": 21.1
+        },
+        {
+          "node1": "8N20",
+          "node2": "8N21",
+          "weight": 15.0
+        },
+        {
+          "node1": "8N21",
+          "node2": "810",
+          "weight": 20.02
+        },
+        {
+          "node1": "8N21",
+          "node2": "8N22",
+          "weight": 89.02
+        },
+        {
+          "node1": "8N22",
+          "node2": "809",
+          "weight": 15.0
+        },
+        {
+          "node1": "8N22",
+          "node2": "8N1",
+          "weight": 39.05
+        },
+        {
+          "node1": "8N1",
+          "node2": "8N2",
+          "weight": 27.0
+        },
+        {
+          "node1": "8N2",
+          "node2": "8N3",
+          "weight": 11.18
+        },
+        {
+          "node1": "8N3",
+          "node2": "South_elevator_8F_right",
+          "weight": 13.0
+        },
+        {
+          "node1": "8N3",
+          "node2": "8N4",
+          "weight": 57.0
+        }
+      ]
     }
   ],
-  "edges": [
-    {
-      "node1": "4N1",
-      "node2": "401",
-      "weight": 20.1
-    },
-    {
-      "node1": "4N1",
-      "node2": "4N2",
-      "weight": 49.0
-    },
-    {
-      "node1": "4N2",
-      "node2": "402",
-      "weight": 20.02
-    },
-    {
-      "node1": "4N2",
-      "node2": "4N3",
-      "weight": 64.03
-    },
-    {
-      "node1": "4N3",
-      "node2": "South_elevator_4F_left",
-      "weight": 20.02
-    },
-    {
-      "node1": "4N3",
-      "node2": "4N4",
-      "weight": 34.06
-    },
-    {
-      "node1": "4N4",
-      "node2": "403",
-      "weight": 23.19
-    },
-    {
-      "node1": "4N4",
-      "node2": "4N5",
-      "weight": 46.04
-    },
-    {
-      "node1": "4N5",
-      "node2": "4N6",
-      "weight": 31.0
-    },
-    {
-      "node1": "4N6",
-      "node2": "404",
-      "weight": 16.12
-    },
-    {
-      "node1": "4N6",
-      "node2": "4N7",
-      "weight": 26.02
-    },
-    {
-      "node1": "4N7",
-      "node2": "405",
-      "weight": 19.24
-    },
-    {
-      "node1": "4N5",
-      "node2": "4N8",
-      "weight": 89.01
-    },
-    {
-      "node1": "4N8",
-      "node2": "406",
-      "weight": 22.0
-    },
-    {
-      "node1": "4N8",
-      "node2": "4N9",
-      "weight": 20.0
-    },
-    {
-      "node1": "4N9",
-      "node2": "409",
-      "weight": 20.62
-    },
-    {
-      "node1": "4N9",
-      "node2": "4N10",
-      "weight": 35.06
-    },
-    {
-      "node1": "4N10",
-      "node2": "407",
-      "weight": 18.11
-    },
-    {
-      "node1": "4N10",
-      "node2": "4N11",
-      "weight": 153.0
-    },
-    {
-      "node1": "4N11",
-      "node2": "408",
-      "weight": 24.0
-    },
-    {
-      "node1": "4N11",
-      "node2": "4N12",
-      "weight": 72.06
-    },
-    {
-      "node1": "416",
-      "node2": "4N12",
-      "weight": 17.26
-    },
-    {
-      "node1": "4N12",
-      "node2": "4N13",
-      "weight": 58.08
-    },
-    {
-      "node1": "4N13",
-      "node2": "415",
-      "weight": 17.0
-    },
-    {
-      "node1": "4N13",
-      "node2": "4N14",
-      "weight": 111.04
-    },
-    {
-      "node1": "4N14",
-      "node2": "4N15",
-      "weight": 43.0
-    },
-    {
-      "node1": "4N15",
-      "node2": "414",
-      "weight": 18.03
-    },
-    {
-      "node1": "4N15",
-      "node2": "4N16",
-      "weight": 13.0
-    },
-    {
-      "node1": "4N16",
-      "node2": "4N17",
-      "weight": 39.01
-    },
-    {
-      "node1": "4N17",
-      "node2": "413",
-      "weight": 20.0
-    },
-    {
-      "node1": "4N17",
-      "node2": "4N18",
-      "weight": 29.27
-    },
-    {
-      "node1": "4N18",
-      "node2": "412",
-      "weight": 22.2
-    },
-    {
-      "node1": "4N18",
-      "node2": "4N19",
-      "weight": 24.19
-    },
-    {
-      "node1": "4N19",
-      "node2": "411",
-      "weight": 17.26
-    },
-    {
-      "node1": "4N19",
-      "node2": "4N20",
-      "weight": 46.04
-    },
-    {
-      "node1": "4N20",
-      "node2": "417",
-      "weight": 21.38
-    },
-    {
-      "node1": "4N20",
-      "node2": "4N21",
-      "weight": 10.0
-    },
-    {
-      "node1": "4N21",
-      "node2": "410",
-      "weight": 17.72
-    },
-    {
-      "node1": "4N21",
-      "node2": "4N22",
-      "weight": 40.05
-    },
-    {
-      "node1": "4N22",
-      "node2": "418",
-      "weight": 19.24
-    },
-    {
-      "node1": "4N22",
-      "node2": "4N23",
-      "weight": 38.0
-    },
-    {
-      "node1": "4N23",
-      "node2": "4N24",
-      "weight": 22.02
-    },
-    {
-      "node1": "4N24",
-      "node2": "4N25",
-      "weight": 13.0
-    },
-    {
-      "node1": "4N25",
-      "node2": "South_elevator_4F_right",
-      "weight": 17.0
-    },
-    {
-      "node1": "4N25",
-      "node2": "4N1",
-      "weight": 27.07
-    },
-    {
-      "node1": "4N16",
-      "node2": "4N26",
-      "weight": 202.01
-    },
-    {
-      "node1": "4N26",
-      "node2": "4N27",
-      "weight": 60.13
-    },
-    {
-      "node1": "4N27",
-      "node2": "4N28",
-      "weight": 82.0
-    },
-    {
-      "node1": "4N29",
-      "node2": "4N28",
-      "weight": 14.04
-    },
-    {
-      "node1": "4N29",
-      "node2": "424",
-      "weight": 25.18
-    },
-    {
-      "node1": "4N29",
-      "node2": "4N30",
-      "weight": 55.01
-    },
-    {
-      "node1": "4N30",
-      "node2": "423",
-      "weight": 24.33
-    },
-    {
-      "node1": "4N30",
-      "node2": "4N31",
-      "weight": 71.0
-    },
-    {
-      "node1": "4N31",
-      "node2": "422",
-      "weight": 25.18
-    },
-    {
-      "node1": "4N31",
-      "node2": "4N32",
-      "weight": 73.01
-    },
-    {
-      "node1": "4N32",
-      "node2": "421",
-      "weight": 24.0
-    },
-    {
-      "node1": "4N32",
-      "node2": "4N33",
-      "weight": 87.02
-    },
-    {
-      "node1": "4N33",
-      "node2": "4N34",
-      "weight": 71.0
-    },
-    {
-      "node1": "4N34",
-      "node2": "North_elevator_4F_left",
-      "weight": 22.09
-    },
-    {
-      "node1": "4N34",
-      "node2": "4N35",
-      "weight": 39.05
-    },
-    {
-      "node1": "4N35",
-      "node2": "420",
-      "weight": 24.08
-    },
-    {
-      "node1": "4N35",
-      "node2": "4N36",
-      "weight": 80.1
-    },
-    {
-      "node1": "4N36",
-      "node2": "419",
-      "weight": 15.0
-    },
-    {
-      "node1": "4N36",
-      "node2": "4N37",
-      "weight": 31.02
-    },
-    {
-      "node1": "4N37",
-      "node2": "North_elevator_4F_right",
-      "weight": 16.0
-    },
-    {
-      "node1": "4N37",
-      "node2": "4N38",
-      "weight": 21.02
-    },
-    {
-      "node1": "4N38",
-      "node2": "4N39",
-      "weight": 48.0
-    },
-    {
-      "node1": "4N39",
-      "node2": "435",
-      "weight": 17.03
-    },
-    {
-      "node1": "4N39",
-      "node2": "4N40",
-      "weight": 43.01
-    },
-    {
-      "node1": "4N40",
-      "node2": "425",
-      "weight": 20.1
-    },
-    {
-      "node1": "4N40",
-      "node2": "4N41",
-      "weight": 17.12
-    },
-    {
-      "node1": "4N41",
-      "node2": "434",
-      "weight": 18.25
-    },
-    {
-      "node1": "4N41",
-      "node2": "4N42",
-      "weight": 34.06
-    },
-    {
-      "node1": "4N42",
-      "node2": "426",
-      "weight": 20.0
-    },
-    {
-      "node1": "4N42",
-      "node2": "4N43",
-      "weight": 14.04
-    },
-    {
-      "node1": "4N43",
-      "node2": "433",
-      "weight": 23.09
-    },
-    {
-      "node1": "4N43",
-      "node2": "4N44",
-      "weight": 15.0
-    },
-    {
-      "node1": "4N44",
-      "node2": "427",
-      "weight": 22.2
-    },
-    {
-      "node1": "4N44",
-      "node2": "4N45",
-      "weight": 32.0
-    },
-    {
-      "node1": "4N45",
-      "node2": "428",
-      "weight": 19.31
-    },
-    {
-      "node1": "4N45",
-      "node2": "4N46",
-      "weight": 49.0
-    },
-    {
-      "node1": "4N46",
-      "node2": "429",
-      "weight": 17.0
-    },
-    {
-      "node1": "4N46",
-      "node2": "4N47",
-      "weight": 47.0
-    },
-    {
-      "node1": "4N47",
-      "node2": "4N48",
-      "weight": 115.07
-    },
-    {
-      "node1": "4N48",
-      "node2": "430",
-      "weight": 23.0
-    },
-    {
-      "node1": "4N48",
-      "node2": "4N49",
-      "weight": 53.0
-    },
-    {
-      "node1": "431",
-      "node2": "4N49",
-      "weight": 18.25
-    },
-    {
-      "node1": "4N49",
-      "node2": "4N50",
-      "weight": 28.16
-    },
-    {
-      "node1": "4N50",
-      "node2": "432",
-      "weight": 18.25
-    },
-    {
-      "node1": "4N50",
-      "node2": "4N28",
-      "weight": 49.04
-    }
-  ]
-},
-{
-  "floor":5,
-  "nodes": [
-    {
-      "id": "501",
-      "x": 827,
-      "y": 793,
-      "type": "classroom"
-    },
-    {
-      "id": "502",
-      "x": 831,
-      "y": 840,
-      "type": "classroom"
-    },
-    {
-      "id": "503",
-      "x": 831,
-      "y": 891,
-      "type": "classroom"
-    },
-    {
-      "id": "504",
-      "x": 841,
-      "y": 924,
-      "type": "classroom"
-    },
-    {
-      "id": "505",
-      "x": 862,
-      "y": 920,
-      "type": "classroom"
-    },
-    {
-      "id": "506",
-      "x": 731,
-      "y": 962,
-      "type": "classroom"
-    },
-    {
-      "id": "507",
-      "x": 677,
-      "y": 956,
-      "type": "classroom"
-    },
-    {
-      "id": "508",
-      "x": 521,
-      "y": 956,
-      "type": "classroom"
-    },
-    {
-      "id": "509",
-      "x": 703,
-      "y": 914,
-      "type": "classroom"
-    },
-    {
-      "id": "510",
-      "x": 722,
-      "y": 721,
-      "type": "classroom"
-    },
-    {
-      "id": "511",
-      "x": 677,
-      "y": 726,
-      "type": "classroom"
-    },
-    {
-      "id": "512",
-      "x": 650,
-      "y": 724,
-      "type": "classroom"
-    },
-    {
-      "id": "513",
-      "x": 622,
-      "y": 724,
-      "type": "classroom"
-    },
-    {
-      "id": "514",
-      "x": 573,
-      "y": 725,
-      "type": "classroom"
-    },
-    {
-      "id": "515",
-      "x": 542,
-      "y": 813,
-      "type": "classroom"
-    },
-    {
-      "id": "516",
-      "x": 546,
-      "y": 860,
-      "type": "classroom"
-    },
-    {
-      "id": "517",
-      "x": 573,
-      "y": 684,
-      "type": "classroom"
-    },
-    {
-      "id": "518",
-      "x": 655,
-      "y": 683,
-      "type": "classroom"
-    },
-    {
-      "id": "519",
-      "x": 762,
-      "y": 683,
-      "type": "classroom"
-    },
-    {
-      "id": "520",
-      "x": 828,
-      "y": 306,
-      "type": "classroom"
-    },
-    {
-      "id": "521",
-      "x": 828,
-      "y": 380,
-      "type": "classroom"
-    },
-    {
-      "id": "522",
-      "x": 779,
-      "y": 450,
-      "type": "classroom"
-    },
-    {
-      "id": "523",
-      "x": 712,
-      "y": 450,
-      "type": "classroom"
-    },
-    {
-      "id": "524",
-      "x": 643,
-      "y": 448,
-      "type": "classroom"
-    },
-    {
-      "id": "525",
-      "x": 577,
-      "y": 452,
-      "type": "classroom"
-    },
-    {
-      "id": "526",
-      "x": 763,
-      "y": 211,
-      "type": "classroom"
-    },
-    {
-      "id": "527",
-      "x": 712,
-      "y": 214,
-      "type": "classroom"
-    },
-    {
-      "id": "528",
-      "x": 649,
-      "y": 214,
-      "type": "classroom"
-    },
-    {
-      "id": "529",
-      "x": 622,
-      "y": 214,
-      "type": "classroom"
-    },
-    {
-      "id": "530",
-      "x": 574,
-      "y": 214,
-      "type": "classroom"
-    },
-    {
-      "id": "531",
-      "x": 546,
-      "y": 246,
-      "type": "classroom"
-    },
-    {
-      "id": "532",
-      "x": 542,
-      "y": 318,
-      "type": "classroom"
-    },
-    {
-      "id": "533",
-      "x": 545,
-      "y": 380,
-      "type": "classroom"
-    },
-    {
-      "id": "534",
-      "x": 624,
-      "y": 177,
-      "type": "classroom"
-    },
-    {
-      "id": "535",
-      "x": 672,
-      "y": 180,
-      "type": "classroom"
-    },
-    {
-      "id": "536",
-      "x": 728,
-      "y": 176,
-      "type": "classroom"
-    },
-    {
-      "id": "North_elevator_5F_right",
-      "x": 827,
-      "y": 220,
-      "type": "elevator"
-    },
-    {
-      "id": "North_elevator_5F_left",
-      "x": 787,
-      "y": 356,
-      "type": "elevator"
-    },
-    {
-      "id": "South_elevator_5F_right",
-      "x": 832,
-      "y": 732,
-      "type": "elevator"
-    },
-    {
-      "id": "South_elevator_5F_left",
-      "x": 789,
-      "y": 863,
-      "type": "elevator"
-    },
-    {
-      "id": "5N1",
-      "x": 813,
-      "y": 791,
-      "type": "corridor"
-    },
-    {
-      "id": "5N2",
-      "x": 811,
-      "y": 841,
-      "type": "corridor"
-    },
-    {
-      "id": "5N3",
-      "x": 813,
-      "y": 866,
-      "type": "corridor"
-    },
-    {
-      "id": "5N4",
-      "x": 814,
-      "y": 893,
-      "type": "corridor"
-    },
-    {
-      "id": "5N5",
-      "x": 811,
-      "y": 936,
-      "type": "corridor"
-    },
-    {
-      "id": "5N6",
-      "x": 842,
-      "y": 936,
-      "type": "corridor"
-    },
-    {
-      "id": "5N7",
-      "x": 865,
-      "y": 936,
-      "type": "corridor"
-    },
-    {
-      "id": "5N8",
-      "x": 731,
-      "y": 936,
-      "type": "corridor"
-    },
-    {
-      "id": "5N9",
-      "x": 704,
-      "y": 933,
-      "type": "corridor"
-    },
-    {
-      "id": "5N10",
-      "x": 673,
-      "y": 935,
-      "type": "corridor"
-    },
-    {
-      "id": "5N11",
-      "x": 523,
-      "y": 933,
-      "type": "corridor"
-    },
-    {
-      "id": "5N12",
-      "x": 523,
-      "y": 863,
-      "type": "corridor"
-    },
-    {
-      "id": "5N13",
-      "x": 523,
-      "y": 814,
-      "type": "corridor"
-    },
-    {
-      "id": "5N14",
-      "x": 528,
-      "y": 701,
-      "type": "corridor"
-    },
-    {
-      "id": "5N15",
-      "x": 573,
-      "y": 702,
-      "type": "corridor"
-    },
-    {
-      "id": "5N16",
-      "x": 619,
-      "y": 703,
-      "type": "corridor"
-    },
-    {
-      "id": "5N17",
-      "x": 646,
-      "y": 702,
-      "type": "corridor"
-    },
-    {
-      "id": "5N18",
-      "x": 657,
-      "y": 703,
-      "type": "corridor"
-    },
-    {
-      "id": "5N19",
-      "x": 679,
-      "y": 702,
-      "type": "corridor"
-    },
-    {
-      "id": "5N20",
-      "x": 722,
-      "y": 702,
-      "type": "corridor"
-    },
-    {
-      "id": "5N21",
-      "x": 766,
-      "y": 703,
-      "type": "corridor"
-    },
-    {
-      "id": "5N22",
-      "x": 796,
-      "y": 703,
-      "type": "corridor"
-    },
-    {
-      "id": "5N23",
-      "x": 796,
-      "y": 730,
-      "type": "corridor"
-    },
-    {
-      "id": "5N24",
-      "x": 811,
-      "y": 734,
-      "type": "corridor"
-    },
-    {
-      "id": "5N25",
-      "x": 810,
-      "y": 308,
-      "type": "corridor"
-    },
-    {
-      "id": "5N26",
-      "x": 808,
-      "y": 353,
-      "type": "corridor"
-    },
-    {
-      "id": "5N27",
-      "x": 810,
-      "y": 381,
-      "type": "corridor"
-    },
-    {
-      "id": "5N28",
-      "x": 813,
-      "y": 427,
-      "type": "corridor"
-    },
-    {
-      "id": "5N29",
-      "x": 775,
-      "y": 429,
-      "type": "corridor"
-    },
-    {
-      "id": "5N30",
-      "x": 710,
-      "y": 425,
-      "type": "corridor"
-    },
-    {
-      "id": "5N31",
-      "x": 645,
-      "y": 429,
-      "type": "corridor"
-    },
-    {
-      "id": "5N32",
-      "x": 576,
-      "y": 426,
-      "type": "corridor"
-    },
-    {
-      "id": "5N33",
-      "x": 523,
-      "y": 425,
-      "type": "corridor"
-    },
-    {
-      "id": "5N34",
-      "x": 521,
-      "y": 381,
-      "type": "corridor"
-    },
-    {
-      "id": "5N35",
-      "x": 523,
-      "y": 315,
-      "type": "corridor"
-    },
-    {
-      "id": "5N36",
-      "x": 528,
-      "y": 243,
-      "type": "corridor"
-    },
-    {
-      "id": "5N37",
-      "x": 526,
-      "y": 192,
-      "type": "corridor"
-    },
-    {
-      "id": "5N38",
-      "x": 570,
-      "y": 193,
-      "type": "corridor"
-    },
-    {
-      "id": "5N39",
-      "x": 622,
-      "y": 191,
-      "type": "corridor"
-    },
-    {
-      "id": "5N40",
-      "x": 650,
-      "y": 195,
-      "type": "corridor"
-    },
-    {
-      "id": "5N41",
-      "x": 673,
-      "y": 195,
-      "type": "corridor"
-    },
-    {
-      "id": "5N42",
-      "x": 711,
-      "y": 195,
-      "type": "corridor"
-    },
-    {
-      "id": "5N43",
-      "x": 729,
-      "y": 193,
-      "type": "corridor"
-    },
-    {
-      "id": "5N44",
-      "x": 765,
-      "y": 192,
-      "type": "corridor"
-    },
-    {
-      "id": "5N45",
-      "x": 807,
-      "y": 193,
-      "type": "corridor"
-    },
-    {
-      "id": "5N46",
-      "x": 810,
-      "y": 220,
-      "type": "corridor"
-    }
-  ],
-  "edges": [
-    {
-      "node1": "5N1",
-      "node2": "501",
-      "weight": 14.14
-    },
-    {
-      "node1": "5N1",
-      "node2": "5N2",
-      "weight": 50.04
-    },
-    {
-      "node1": "5N2",
-      "node2": "502",
-      "weight": 20.02
-    },
-    {
-      "node1": "5N2",
-      "node2": "5N3",
-      "weight": 25.08
-    },
-    {
-      "node1": "5N3",
-      "node2": "South_elevator_5F_left",
-      "weight": 24.19
-    },
-    {
-      "node1": "5N3",
-      "node2": "5N4",
-      "weight": 27.02
-    },
-    {
-      "node1": "5N4",
-      "node2": "503",
-      "weight": 17.12
-    },
-    {
-      "node1": "5N4",
-      "node2": "5N5",
-      "weight": 43.1
-    },
-    {
-      "node1": "5N5",
-      "node2": "5N6",
-      "weight": 31.0
-    },
-    {
-      "node1": "5N6",
-      "node2": "504",
-      "weight": 12.04
-    },
-    {
-      "node1": "5N6",
-      "node2": "5N7",
-      "weight": 23.0
-    },
-    {
-      "node1": "5N7",
-      "node2": "505",
-      "weight": 16.28
-    },
-    {
-      "node1": "5N5",
-      "node2": "5N8",
-      "weight": 80.0
-    },
-    {
-      "node1": "5N8",
-      "node2": "506",
-      "weight": 26.0
-    },
-    {
-      "node1": "5N8",
-      "node2": "5N9",
-      "weight": 27.17
-    },
-    {
-      "node1": "5N9",
-      "node2": "509",
-      "weight": 19.03
-    },
-    {
-      "node1": "5N9",
-      "node2": "5N10",
-      "weight": 31.06
-    },
-    {
-      "node1": "5N10",
-      "node2": "507",
-      "weight": 21.38
-    },
-    {
-      "node1": "5N10",
-      "node2": "5N11",
-      "weight": 150.01
-    },
-    {
-      "node1": "5N11",
-      "node2": "508",
-      "weight": 23.09
-    },
-    {
-      "node1": "5N11",
-      "node2": "5N12",
-      "weight": 70.0
-    },
-    {
-      "node1": "5N12",
-      "node2": "516",
-      "weight": 23.19
-    },
-    {
-      "node1": "5N12",
-      "node2": "5N13",
-      "weight": 49.0
-    },
-    {
-      "node1": "5N13",
-      "node2": "515",
-      "weight": 19.03
-    },
-    {
-      "node1": "5N13",
-      "node2": "5N14",
-      "weight": 113.11
-    },
-    {
-      "node1": "5N14",
-      "node2": "5N15",
-      "weight": 45.01
-    },
-    {
-      "node1": "5N15",
-      "node2": "514",
-      "weight": 23.0
-    },
-    {
-      "node1": "5N15",
-      "node2": "517",
-      "weight": 18.0
-    },
-    {
-      "node1": "5N15",
-      "node2": "5N16",
-      "weight": 46.01
-    },
-    {
-      "node1": "5N16",
-      "node2": "513",
-      "weight": 21.21
-    },
-    {
-      "node1": "5N16",
-      "node2": "5N17",
-      "weight": 27.02
-    },
-    {
-      "node1": "5N17",
-      "node2": "512",
-      "weight": 22.36
-    },
-    {
-      "node1": "5N17",
-      "node2": "5N18",
-      "weight": 11.05
-    },
-    {
-      "node1": "5N18",
-      "node2": "518",
-      "weight": 20.1
-    },
-    {
-      "node1": "5N18",
-      "node2": "5N19",
-      "weight": 22.02
-    },
-    {
-      "node1": "5N19",
-      "node2": "511",
-      "weight": 24.08
-    },
-    {
-      "node1": "5N19",
-      "node2": "5N20",
-      "weight": 43.0
-    },
-    {
-      "node1": "5N20",
-      "node2": "510",
-      "weight": 19.0
-    },
-    {
-      "node1": "5N20",
-      "node2": "5N21",
-      "weight": 44.01
-    },
-    {
-      "node1": "5N21",
-      "node2": "519",
-      "weight": 20.4
-    },
-    {
-      "node1": "5N21",
-      "node2": "5N22",
-      "weight": 30.0
-    },
-    {
-      "node1": "5N22",
-      "node2": "5N23",
-      "weight": 27.0
-    },
-    {
-      "node1": "5N23",
-      "node2": "5N24",
-      "weight": 15.52
-    },
-    {
-      "node1": "5N24",
-      "node2": "South_elevator_5F_right",
-      "weight": 21.1
-    },
-    {
-      "node1": "5N24",
-      "node2": "5N1",
-      "weight": 57.04
-    },
-    {
-      "node1": "5N25",
-      "node2": "520",
-      "weight": 18.11
-    },
-    {
-      "node1": "5N25",
-      "node2": "5N26",
-      "weight": 45.04
-    },
-    {
-      "node1": "5N26",
-      "node2": "North_elevator_5F_left",
-      "weight": 21.21
-    },
-    {
-      "node1": "5N26",
-      "node2": "5N27",
-      "weight": 28.07
-    },
-    {
-      "node1": "5N27",
-      "node2": "521",
-      "weight": 18.03
-    },
-    {
-      "node1": "5N27",
-      "node2": "5N28",
-      "weight": 46.1
-    },
-    {
-      "node1": "5N28",
-      "node2": "5N29",
-      "weight": 38.05
-    },
-    {
-      "node1": "5N29",
-      "node2": "522",
-      "weight": 21.38
-    },
-    {
-      "node1": "5N29",
-      "node2": "5N30",
-      "weight": 65.12
-    },
-    {
-      "node1": "5N30",
-      "node2": "523",
-      "weight": 25.08
-    },
-    {
-      "node1": "5N30",
-      "node2": "5N31",
-      "weight": 65.12
-    },
-    {
-      "node1": "5N31",
-      "node2": "524",
-      "weight": 19.1
-    },
-    {
-      "node1": "5N31",
-      "node2": "5N32",
-      "weight": 69.07
-    },
-    {
-      "node1": "5N32",
-      "node2": "525",
-      "weight": 26.02
-    },
-    {
-      "node1": "5N32",
-      "node2": "5N33",
-      "weight": 53.01
-    },
-    {
-      "node1": "5N33",
-      "node2": "5N34",
-      "weight": 44.05
-    },
-    {
-      "node1": "5N34",
-      "node2": "533",
-      "weight": 24.02
-    },
-    {
-      "node1": "5N34",
-      "node2": "5N35",
-      "weight": 66.03
-    },
-    {
-      "node1": "5N35",
-      "node2": "532",
-      "weight": 19.24
-    },
-    {
-      "node1": "5N35",
-      "node2": "5N36",
-      "weight": 72.17
-    },
-    {
-      "node1": "531",
-      "node2": "5N36",
-      "weight": 18.25
-    },
-    {
-      "node1": "5N36",
-      "node2": "5N37",
-      "weight": 51.04
-    },
-    {
-      "node1": "5N37",
-      "node2": "5N38",
-      "weight": 44.01
-    },
-    {
-      "node1": "5N38",
-      "node2": "530",
-      "weight": 21.38
-    },
-    {
-      "node1": "5N38",
-      "node2": "5N39",
-      "weight": 52.04
-    },
-    {
-      "node1": "5N39",
-      "node2": "529",
-      "weight": 23.0
-    },
-    {
-      "node1": "5N39",
-      "node2": "534",
-      "weight": 14.14
-    },
-    {
-      "node1": "5N39",
-      "node2": "5N40",
-      "weight": 28.28
-    },
-    {
-      "node1": "5N40",
-      "node2": "528",
-      "weight": 19.03
-    },
-    {
-      "node1": "5N40",
-      "node2": "5N41",
-      "weight": 23.0
-    },
-    {
-      "node1": "5N41",
-      "node2": "535",
-      "weight": 15.03
-    },
-    {
-      "node1": "5N41",
-      "node2": "5N42",
-      "weight": 38.0
-    },
-    {
-      "node1": "5N42",
-      "node2": "527",
-      "weight": 19.03
-    },
-    {
-      "node1": "5N42",
-      "node2": "5N43",
-      "weight": 18.11
-    },
-    {
-      "node1": "5N43",
-      "node2": "536",
-      "weight": 17.03
-    },
-    {
-      "node1": "5N43",
-      "node2": "5N44",
-      "weight": 36.01
-    },
-    {
-      "node1": "526",
-      "node2": "5N44",
-      "weight": 19.1
-    },
-    {
-      "node1": "5N44",
-      "node2": "5N45",
-      "weight": 42.01
-    },
-    {
-      "node1": "5N45",
-      "node2": "5N46",
-      "weight": 27.17
-    },
-    {
-      "node1": "5N46",
-      "node2": "North_elevator_5F_right",
-      "weight": 17.0
-    },
-    {
-      "node1": "5N46",
-      "node2": "5N25",
-      "weight": 88.0
-    }
-  ]
-},
-{
-  "floor":6,
-  "nodes": [
-    {
-      "id": "601",
-      "x": 822,
-      "y": 865,
-      "type": "classroom"
-    },
-    {
-      "id": "602",
-      "x": 818,
-      "y": 928,
-      "type": "classroom"
-    },
-    {
-      "id": "603",
-      "x": 830,
-      "y": 995,
-      "type": "classroom"
-    },
-    {
-      "id": "604",
-      "x": 856,
-      "y": 997,
-      "type": "classroom"
-    },
-    {
-      "id": "605",
-      "x": 722,
-      "y": 1036,
-      "type": "classroom"
-    },
-    {
-      "id": "606",
-      "x": 671,
-      "y": 1031,
-      "type": "classroom"
-    },
-    {
-      "id": "607",
-      "x": 656,
-      "y": 1035,
-      "type": "classroom"
-    },
-    {
-      "id": "608",
-      "x": 700,
-      "y": 994,
-      "type": "classroom"
-    },
-    {
-      "id": "609",
-      "x": 719,
-      "y": 798,
-      "type": "classroom"
-    },
-    {
-      "id": "610",
-      "x": 674,
-      "y": 799,
-      "type": "classroom"
-    },
-    {
-      "id": "611",
-      "x": 645,
-      "y": 799,
-      "type": "classroom"
-    },
-    {
-      "id": "612",
-      "x": 616,
-      "y": 795,
-      "type": "classroom"
-    },
-    {
-      "id": "613",
-      "x": 604,
-      "y": 799,
-      "type": "classroom"
-    },
-    {
-      "id": "614",
-      "x": 538,
-      "y": 865,
-      "type": "classroom"
-    },
-    {
-      "id": "615",
-      "x": 542,
-      "y": 914,
-      "type": "classroom"
-    },
-    {
-      "id": "616",
-      "x": 571,
-      "y": 762,
-      "type": "classroom"
-    },
-    {
-      "id": "617",
-      "x": 752,
-      "y": 761,
-      "type": "classroom"
-    },
-    {
-      "id": "South_elevator_6F_right",
-      "x": 821,
-      "y": 815,
-      "type": "elevator"
-    },
-    {
-      "id": "South_elevator_6F_left",
-      "x": 781,
-      "y": 941,
-      "type": "elevator"
-    },
-    {
-      "id": "6N1",
-      "x": 801,
-      "y": 865,
-      "type": "corridor"
-    },
-    {
-      "id": "6N2",
-      "x": 803,
-      "y": 928,
-      "type": "corridor"
-    },
-    {
-      "id": "6N3",
-      "x": 801,
-      "y": 945,
-      "type": "corridor"
-    },
-    {
-      "id": "6N4",
-      "x": 803,
-      "y": 1012,
-      "type": "corridor"
-    },
-    {
-      "id": "6N5",
-      "x": 833,
-      "y": 1012,
-      "type": "corridor"
-    },
-    {
-      "id": "6N6",
-      "x": 855,
-      "y": 1015,
-      "type": "corridor"
-    },
-    {
-      "id": "6N7",
-      "x": 720,
-      "y": 1012,
-      "type": "corridor"
-    },
-    {
-      "id": "6N8",
-      "x": 700,
-      "y": 1012,
-      "type": "corridor"
-    },
-    {
-      "id": "6N9",
-      "x": 671,
-      "y": 1012,
-      "type": "corridor"
-    },
-    {
-      "id": "6N10",
-      "x": 656,
-      "y": 1014,
-      "type": "corridor"
-    },
-    {
-      "id": "6N11",
-      "x": 524,
-      "y": 1012,
-      "type": "corridor"
-    },
-    {
-      "id": "6N12",
-      "x": 521,
-      "y": 915,
-      "type": "corridor"
-    },
-    {
-      "id": "6N13",
-      "x": 524,
-      "y": 862,
-      "type": "corridor"
-    },
-    {
-      "id": "6N14",
-      "x": 521,
-      "y": 782,
-      "type": "corridor"
-    },
-    {
-      "id": "6N15",
-      "x": 568,
-      "y": 781,
-      "type": "corridor"
-    },
-    {
-      "id": "6N16",
-      "x": 602,
-      "y": 781,
-      "type": "corridor"
-    },
-    {
-      "id": "6N17",
-      "x": 617,
-      "y": 781,
-      "type": "corridor"
-    },
-    {
-      "id": "6N18",
-      "x": 642,
-      "y": 781,
-      "type": "corridor"
-    },
-    {
-      "id": "6N19",
-      "x": 674,
-      "y": 781,
-      "type": "corridor"
-    },
-    {
-      "id": "6N20",
-      "x": 716,
-      "y": 779,
-      "type": "corridor"
-    },
-    {
-      "id": "6N21",
-      "x": 756,
-      "y": 782,
-      "type": "corridor"
-    },
-    {
-      "id": "6N22",
-      "x": 788,
-      "y": 779,
-      "type": "corridor"
-    },
-    {
-      "id": "6N23",
-      "x": 792,
-      "y": 806,
-      "type": "corridor"
-    },
-    {
-      "id": "6N24",
-      "x": 803,
-      "y": 816,
-      "type": "corridor"
-    }
-  ],
-  "edges": [
-    {
-      "node1": "6N1",
-      "node2": "601",
-      "weight": 21.0
-    },
-    {
-      "node1": "6N1",
-      "node2": "6N2",
-      "weight": 63.03
-    },
-    {
-      "node1": "6N2",
-      "node2": "602",
-      "weight": 15.0
-    },
-    {
-      "node1": "6N2",
-      "node2": "6N3",
-      "weight": 17.12
-    },
-    {
-      "node1": "6N3",
-      "node2": "South_elevator_6F_left",
-      "weight": 20.4
-    },
-    {
-      "node1": "6N3",
-      "node2": "6N4",
-      "weight": 67.03
-    },
-    {
-      "node1": "6N4",
-      "node2": "6N5",
-      "weight": 30.0
-    },
-    {
-      "node1": "6N5",
-      "node2": "603",
-      "weight": 17.26
-    },
-    {
-      "node1": "6N5",
-      "node2": "6N6",
-      "weight": 22.2
-    },
-    {
-      "node1": "6N6",
-      "node2": "604",
-      "weight": 18.03
-    },
-    {
-      "node1": "6N4",
-      "node2": "6N7",
-      "weight": 83.0
-    },
-    {
-      "node1": "6N7",
-      "node2": "605",
-      "weight": 24.08
-    },
-    {
-      "node1": "6N7",
-      "node2": "6N8",
-      "weight": 20.0
-    },
-    {
-      "node1": "608",
-      "node2": "6N8",
-      "weight": 18.0
-    },
-    {
-      "node1": "6N9",
-      "node2": "6N8",
-      "weight": 29.0
-    },
-    {
-      "node1": "6N9",
-      "node2": "606",
-      "weight": 19.0
-    },
-    {
-      "node1": "6N9",
-      "node2": "6N10",
-      "weight": 15.13
-    },
-    {
-      "node1": "6N10",
-      "node2": "607",
-      "weight": 21.0
-    },
-    {
-      "node1": "6N10",
-      "node2": "6N11",
-      "weight": 132.02
-    },
-    {
-      "node1": "6N11",
-      "node2": "6N12",
-      "weight": 97.05
-    },
-    {
-      "node1": "6N12",
-      "node2": "615",
-      "weight": 21.02
-    },
-    {
-      "node1": "6N12",
-      "node2": "6N13",
-      "weight": 53.08
-    },
-    {
-      "node1": "6N13",
-      "node2": "614",
-      "weight": 14.32
-    },
-    {
-      "node1": "6N13",
-      "node2": "6N14",
-      "weight": 80.06
-    },
-    {
-      "node1": "6N14",
-      "node2": "6N15",
-      "weight": 47.01
-    },
-    {
-      "node1": "6N15",
-      "node2": "616",
-      "weight": 19.24
-    },
-    {
-      "node1": "6N15",
-      "node2": "6N16",
-      "weight": 34.0
-    },
-    {
-      "node1": "6N16",
-      "node2": "613",
-      "weight": 18.11
-    },
-    {
-      "node1": "6N16",
-      "node2": "6N17",
-      "weight": 15.0
-    },
-    {
-      "node1": "6N17",
-      "node2": "612",
-      "weight": 14.04
-    },
-    {
-      "node1": "6N17",
-      "node2": "6N18",
-      "weight": 25.0
-    },
-    {
-      "node1": "6N18",
-      "node2": "611",
-      "weight": 18.25
-    },
-    {
-      "node1": "6N18",
-      "node2": "6N19",
-      "weight": 32.0
-    },
-    {
-      "node1": "610",
-      "node2": "6N19",
-      "weight": 18.0
-    },
-    {
-      "node1": "6N19",
-      "node2": "6N20",
-      "weight": 42.05
-    },
-    {
-      "node1": "6N20",
-      "node2": "609",
-      "weight": 19.24
-    },
-    {
-      "node1": "6N20",
-      "node2": "6N21",
-      "weight": 40.11
-    },
-    {
-      "node1": "6N21",
-      "node2": "617",
-      "weight": 21.38
-    },
-    {
-      "node1": "6N21",
-      "node2": "6N22",
-      "weight": 32.14
-    },
-    {
-      "node1": "6N22",
-      "node2": "6N23",
-      "weight": 27.29
-    },
-    {
-      "node1": "6N23",
-      "node2": "6N24",
-      "weight": 14.87
-    },
-    {
-      "node1": "6N24",
-      "node2": "South_elevator_6F_right",
-      "weight": 18.03
-    },
-    {
-      "node1": "6N24",
-      "node2": "6N1",
-      "weight": 49.04
-    }
-  ]
-},
-{
-  "floor":7,
-  "nodes": [
-    {
-      "id": "701",
-      "x": 834,
-      "y": 799,
-      "type": "classroom"
-    },
-    {
-      "id": "702",
-      "x": 830,
-      "y": 865,
-      "type": "classroom"
-    },
-    {
-      "id": "703",
-      "x": 843,
-      "y": 935,
-      "type": "classroom"
-    },
-    {
-      "id": "704",
-      "x": 864,
-      "y": 935,
-      "type": "classroom"
-    },
-    {
-      "id": "705",
-      "x": 717,
-      "y": 969,
-      "type": "classroom"
-    },
-    {
-      "id": "706",
-      "x": 701,
-      "y": 969,
-      "type": "classroom"
-    },
-    {
-      "id": "708",
-      "x": 704,
-      "y": 929,
-      "type": "classroom"
-    },
-    {
-      "id": "707",
-      "x": 525,
-      "y": 967,
-      "type": "classroom"
-    },
-    {
-      "id": "709",
-      "x": 728,
-      "y": 733,
-      "type": "classroom"
-    },
-    {
-      "id": "710",
-      "x": 711,
-      "y": 732,
-      "type": "classroom"
-    },
-    {
-      "id": "711",
-      "x": 648,
-      "y": 730,
-      "type": "classroom"
-    },
-    {
-      "id": "712",
-      "x": 624,
-      "y": 733,
-      "type": "classroom"
-    },
-    {
-      "id": "713",
-      "x": 570,
-      "y": 732,
-      "type": "classroom"
-    },
-    {
-      "id": "714",
-      "x": 537,
-      "y": 800,
-      "type": "classroom"
-    },
-    {
-      "id": "715",
-      "x": 539,
-      "y": 853,
-      "type": "classroom"
-    },
-    {
-      "id": "716",
-      "x": 573,
-      "y": 698,
-      "type": "classroom"
-    },
-    {
-      "id": "717",
-      "x": 763,
-      "y": 698,
-      "type": "classroom"
-    },
-    {
-      "id": "South_elevator_7F_right",
-      "x": 832,
-      "y": 745,
-      "type": "elevator"
-    },
-    {
-      "id": "South_elevator_7F_left",
-      "x": 787,
-      "y": 875,
-      "type": "elevator"
-    },
-    {
-      "id": "7N1",
-      "x": 814,
-      "y": 802,
-      "type": "corridor"
-    },
-    {
-      "id": "7N2",
-      "x": 814,
-      "y": 863,
-      "type": "corridor"
-    },
-    {
-      "id": "7N3",
-      "x": 813,
-      "y": 875,
-      "type": "corridor"
-    },
-    {
-      "id": "7N4",
-      "x": 817,
-      "y": 948,
-      "type": "corridor"
-    },
-    {
-      "id": "7N5",
-      "x": 843,
-      "y": 952,
-      "type": "corridor"
-    },
-    {
-      "id": "7N6",
-      "x": 867,
-      "y": 949,
-      "type": "corridor"
-    },
-    {
-      "id": "7N7",
-      "x": 718,
-      "y": 949,
-      "type": "corridor"
-    },
-    {
-      "id": "7N8",
-      "x": 704,
-      "y": 949,
-      "type": "corridor"
-    },
-    {
-      "id": "7N9",
-      "x": 522,
-      "y": 949,
-      "type": "corridor"
-    },
-    {
-      "id": "7N10",
-      "x": 521,
-      "y": 851,
-      "type": "corridor"
-    },
-    {
-      "id": "7N11",
-      "x": 521,
-      "y": 800,
-      "type": "corridor"
-    },
-    {
-      "id": "7N12",
-      "x": 522,
-      "y": 715,
-      "type": "corridor"
-    },
-    {
-      "id": "7N13",
-      "x": 570,
-      "y": 715,
-      "type": "corridor"
-    },
-    {
-      "id": "7N14",
-      "x": 621,
-      "y": 714,
-      "type": "corridor"
-    },
-    {
-      "id": "7N15",
-      "x": 648,
-      "y": 716,
-      "type": "corridor"
-    },
-    {
-      "id": "7N16",
-      "x": 714,
-      "y": 716,
-      "type": "corridor"
-    },
-    {
-      "id": "7N17",
-      "x": 729,
-      "y": 715,
-      "type": "corridor"
-    },
-    {
-      "id": "7N18",
-      "x": 765,
-      "y": 714,
-      "type": "corridor"
-    },
-    {
-      "id": "7N19",
-      "x": 796,
-      "y": 714,
-      "type": "corridor"
-    },
-    {
-      "id": "7N20",
-      "x": 796,
-      "y": 746,
-      "type": "corridor"
-    },
-    {
-      "id": "7N21",
-      "x": 816,
-      "y": 746,
-      "type": "corridor"
-    }
-  ],
-  "edges": [
-    {
-      "node1": "7N1",
-      "node2": "701",
-      "weight": 20.22
-    },
-    {
-      "node1": "7N1",
-      "node2": "7N2",
-      "weight": 61.0
-    },
-    {
-      "node1": "7N2",
-      "node2": "702",
-      "weight": 16.12
-    },
-    {
-      "node1": "7N2",
-      "node2": "7N3",
-      "weight": 12.04
-    },
-    {
-      "node1": "7N3",
-      "node2": "South_elevator_7F_left",
-      "weight": 26.0
-    },
-    {
-      "node1": "7N3",
-      "node2": "7N4",
-      "weight": 73.11
-    },
-    {
-      "node1": "7N4",
-      "node2": "7N5",
-      "weight": 26.31
-    },
-    {
-      "node1": "703",
-      "node2": "7N5",
-      "weight": 17.0
-    },
-    {
-      "node1": "7N5",
-      "node2": "7N6",
-      "weight": 24.19
-    },
-    {
-      "node1": "7N6",
-      "node2": "704",
-      "weight": 14.32
-    },
-    {
-      "node1": "7N4",
-      "node2": "7N7",
-      "weight": 99.01
-    },
-    {
-      "node1": "7N7",
-      "node2": "705",
-      "weight": 20.02
-    },
-    {
-      "node1": "7N7",
-      "node2": "7N8",
-      "weight": 14.0
-    },
-    {
-      "node1": "7N8",
-      "node2": "706",
-      "weight": 20.22
-    },
-    {
-      "node1": "7N8",
-      "node2": "708",
-      "weight": 20.0
-    },
-    {
-      "node1": "7N8",
-      "node2": "7N9",
-      "weight": 182.0
-    },
-    {
-      "node1": "7N9",
-      "node2": "707",
-      "weight": 18.25
-    },
-    {
-      "node1": "7N9",
-      "node2": "7N10",
-      "weight": 98.01
-    },
-    {
-      "node1": "715",
-      "node2": "7N10",
-      "weight": 18.11
-    },
-    {
-      "node1": "7N10",
-      "node2": "7N11",
-      "weight": 51.0
-    },
-    {
-      "node1": "7N11",
-      "node2": "714",
-      "weight": 16.0
-    },
-    {
-      "node1": "7N11",
-      "node2": "7N12",
-      "weight": 85.01
-    },
-    {
-      "node1": "7N12",
-      "node2": "7N13",
-      "weight": 48.0
-    },
-    {
-      "node1": "7N13",
-      "node2": "716",
-      "weight": 17.26
-    },
-    {
-      "node1": "7N13",
-      "node2": "713",
-      "weight": 17.0
-    },
-    {
-      "node1": "7N13",
-      "node2": "7N14",
-      "weight": 51.01
-    },
-    {
-      "node1": "7N14",
-      "node2": "712",
-      "weight": 19.24
-    },
-    {
-      "node1": "7N14",
-      "node2": "7N15",
-      "weight": 27.07
-    },
-    {
-      "node1": "7N15",
-      "node2": "711",
-      "weight": 14.0
-    },
-    {
-      "node1": "7N15",
-      "node2": "7N16",
-      "weight": 66.0
-    },
-    {
-      "node1": "7N16",
-      "node2": "710",
-      "weight": 16.28
-    },
-    {
-      "node1": "7N16",
-      "node2": "7N17",
-      "weight": 15.03
-    },
-    {
-      "node1": "7N17",
-      "node2": "709",
-      "weight": 18.03
-    },
-    {
-      "node1": "7N17",
-      "node2": "7N18",
-      "weight": 36.01
-    },
-    {
-      "node1": "7N18",
-      "node2": "717",
-      "weight": 16.12
-    },
-    {
-      "node1": "7N18",
-      "node2": "7N19",
-      "weight": 31.0
-    },
-    {
-      "node1": "7N19",
-      "node2": "7N20",
-      "weight": 32.0
-    },
-    {
-      "node1": "7N21",
-      "node2": "7N20",
-      "weight": 20.0
-    },
-    {
-      "node1": "7N21",
-      "node2": "South_elevator_7F_right",
-      "weight": 16.03
-    },
-    {
-      "node1": "7N21",
-      "node2": "7N1",
-      "weight": 56.04
-    }
-  ]
-},
-{
-   "floor":8,
-  "nodes": [
-    {
-      "id": "801",
-      "x": 829,
-      "y": 850,
-      "type": "classroom"
-    },
-    {
-      "id": "802",
-      "x": 829,
-      "y": 910,
-      "type": "classroom"
-    },
-    {
-      "id": "803",
-      "x": 839,
-      "y": 978,
-      "type": "classroom"
-    },
-    {
-      "id": "804",
-      "x": 862,
-      "y": 980,
-      "type": "classroom"
-    },
-    {
-      "id": "805",
-      "x": 780,
-      "y": 1016,
-      "type": "classroom"
-    },
-    {
-      "id": "806",
-      "x": 701,
-      "y": 1016,
-      "type": "classroom"
-    },
-    {
-      "id": "807",
-      "x": 524,
-      "y": 1019,
-      "type": "classroom"
-    },
-    {
-      "id": "808",
-      "x": 704,
-      "y": 974,
-      "type": "classroom"
-    },
-    {
-      "id": "809",
-      "x": 762,
-      "y": 781,
-      "type": "classroom"
-    },
-    {
-      "id": "810",
-      "x": 674,
-      "y": 784,
-      "type": "classroom"
-    },
-    {
-      "id": "811",
-      "x": 649,
-      "y": 781,
-      "type": "classroom"
-    },
-    {
-      "id": "812",
-      "x": 624,
-      "y": 784,
-      "type": "classroom"
-    },
-    {
-      "id": "813",
-      "x": 612,
-      "y": 778,
-      "type": "classroom"
-    },
-    {
-      "id": "814",
-      "x": 548,
-      "y": 850,
-      "type": "classroom"
-    },
-    {
-      "id": "815",
-      "x": 546,
-      "y": 897,
-      "type": "classroom"
-    },
-    {
-      "id": "816",
-      "x": 576,
-      "y": 746,
-      "type": "classroom"
-    },
-    {
-      "id": "817",
-      "x": 656,
-      "y": 743,
-      "type": "classroom"
-    },
-    {
-      "id": "South_elevator_8F_right",
-      "x": 825,
-      "y": 793,
-      "type": "elevator"
-    },
-    {
-      "id": "South_elevator_8F_left",
-      "x": 791,
-      "y": 923,
-      "type": "elevator"
-    },
-    {
-      "id": "8N1",
-      "x": 801,
-      "y": 764,
-      "type": "corridor"
-    },
-    {
-      "id": "8N2",
-      "x": 801,
-      "y": 791,
-      "type": "corridor"
-    },
-    {
-      "id": "8N3",
-      "x": 812,
-      "y": 793,
-      "type": "corridor"
-    },
-    {
-      "id": "8N4",
-      "x": 812,
-      "y": 850,
-      "type": "corridor"
-    },
-    {
-      "id": "8N5",
-      "x": 811,
-      "y": 910,
-      "type": "corridor"
-    },
-    {
-      "id": "8N6",
-      "x": 812,
-      "y": 921,
-      "type": "corridor"
-    },
-    {
-      "id": "8N7",
-      "x": 811,
-      "y": 995,
-      "type": "corridor"
-    },
-    {
-      "id": "8N8",
-      "x": 841,
-      "y": 994,
-      "type": "corridor"
-    },
-    {
-      "id": "8N9",
-      "x": 864,
-      "y": 996,
-      "type": "corridor"
-    },
-    {
-      "id": "8N10",
-      "x": 777,
-      "y": 995,
-      "type": "corridor"
-    },
-    {
-      "id": "8N11",
-      "x": 701,
-      "y": 995,
-      "type": "corridor"
-    },
-    {
-      "id": "8N12",
-      "x": 525,
-      "y": 996,
-      "type": "corridor"
-    },
-    {
-      "id": "8N13",
-      "x": 524,
-      "y": 893,
-      "type": "corridor"
-    },
-    {
-      "id": "8N14",
-      "x": 527,
-      "y": 847,
-      "type": "corridor"
-    },
-    {
-      "id": "8N15",
-      "x": 525,
-      "y": 766,
-      "type": "corridor"
-    },
-    {
-      "id": "8N16",
-      "x": 574,
-      "y": 763,
-      "type": "corridor"
-    },
-    {
-      "id": "8N17",
-      "x": 612,
-      "y": 766,
-      "type": "corridor"
-    },
-    {
-      "id": "8N18",
-      "x": 624,
-      "y": 764,
-      "type": "corridor"
-    },
-    {
-      "id": "8N19",
-      "x": 646,
-      "y": 766,
-      "type": "corridor"
-    },
-    {
-      "id": "8N20",
-      "x": 658,
-      "y": 764,
-      "type": "corridor"
-    },
-    {
-      "id": "8N21",
-      "x": 673,
-      "y": 764,
-      "type": "corridor"
-    },
-    {
-      "id": "8N22",
-      "x": 762,
-      "y": 766,
-      "type": "corridor"
-    }
-  ],
-  "edges": [
-    {
-      "node1": "801",
-      "node2": "8N4",
-      "weight": 17.0
-    },
-    {
-      "node1": "8N5",
-      "node2": "8N4",
-      "weight": 60.01
-    },
-    {
-      "node1": "802",
-      "node2": "8N5",
-      "weight": 18.0
-    },
-    {
-      "node1": "8N6",
-      "node2": "8N5",
-      "weight": 11.05
-    },
-    {
-      "node1": "8N6",
-      "node2": "South_elevator_8F_left",
-      "weight": 21.1
-    },
-    {
-      "node1": "8N6",
-      "node2": "8N7",
-      "weight": 74.01
-    },
-    {
-      "node1": "8N8",
-      "node2": "8N7",
-      "weight": 30.02
-    },
-    {
-      "node1": "8N8",
-      "node2": "803",
-      "weight": 16.12
-    },
-    {
-      "node1": "8N8",
-      "node2": "8N9",
-      "weight": 23.09
-    },
-    {
-      "node1": "804",
-      "node2": "8N9",
-      "weight": 16.12
-    },
-    {
-      "node1": "8N7",
-      "node2": "8N10",
-      "weight": 34.0
-    },
-    {
-      "node1": "805",
-      "node2": "8N10",
-      "weight": 21.21
-    },
-    {
-      "node1": "8N10",
-      "node2": "8N11",
-      "weight": 76.0
-    },
-    {
-      "node1": "8N11",
-      "node2": "806",
-      "weight": 21.0
-    },
-    {
-      "node1": "8N11",
-      "node2": "808",
-      "weight": 21.21
-    },
-    {
-      "node1": "8N11",
-      "node2": "8N12",
-      "weight": 176.0
-    },
-    {
-      "node1": "8N12",
-      "node2": "807",
-      "weight": 23.02
-    },
-    {
-      "node1": "8N12",
-      "node2": "8N13",
-      "weight": 103.0
-    },
-    {
-      "node1": "8N13",
-      "node2": "815",
-      "weight": 22.36
-    },
-    {
-      "node1": "8N13",
-      "node2": "8N14",
-      "weight": 46.1
-    },
-    {
-      "node1": "8N14",
-      "node2": "814",
-      "weight": 21.21
-    },
-    {
-      "node1": "8N14",
-      "node2": "8N15",
-      "weight": 81.02
-    },
-    {
-      "node1": "8N15",
-      "node2": "8N16",
-      "weight": 49.09
-    },
-    {
-      "node1": "816",
-      "node2": "8N16",
-      "weight": 17.12
-    },
-    {
-      "node1": "8N16",
-      "node2": "8N17",
-      "weight": 38.12
-    },
-    {
-      "node1": "8N17",
-      "node2": "813",
-      "weight": 12.0
-    },
-    {
-      "node1": "8N17",
-      "node2": "8N18",
-      "weight": 12.17
-    },
-    {
-      "node1": "8N18",
-      "node2": "812",
-      "weight": 20.0
-    },
-    {
-      "node1": "8N18",
-      "node2": "8N19",
-      "weight": 22.09
-    },
-    {
-      "node1": "8N19",
-      "node2": "811",
-      "weight": 15.3
-    },
-    {
-      "node1": "8N19",
-      "node2": "8N20",
-      "weight": 12.17
-    },
-    {
-      "node1": "8N20",
-      "node2": "817",
-      "weight": 21.1
-    },
-    {
-      "node1": "8N20",
-      "node2": "8N21",
-      "weight": 15.0
-    },
-    {
-      "node1": "8N21",
-      "node2": "810",
-      "weight": 20.02
-    },
-    {
-      "node1": "8N21",
-      "node2": "8N22",
-      "weight": 89.02
-    },
-    {
-      "node1": "8N22",
-      "node2": "809",
-      "weight": 15.0
-    },
-    {
-      "node1": "8N22",
-      "node2": "8N1",
-      "weight": 39.05
-    },
-    {
-      "node1": "8N1",
-      "node2": "8N2",
-      "weight": 27.0
-    },
-    {
-      "node1": "8N2",
-      "node2": "8N3",
-      "weight": 11.18
-    },
-    {
-      "node1": "8N3",
-      "node2": "South_elevator_8F_right",
-      "weight": 13.0
-    },
-    {
-      "node1": "8N3",
-      "node2": "8N4",
-      "weight": 57.0
-    }
-  ]
-}
-  ],
-
-
   "vertical_connections": [
     {
       "from": "North_elevator_1F_left",
@@ -6998,13 +6996,11 @@
       "to": "South_elevator_F3_left",
       "weight": 150.0
     },
-    
     {
       "from": "South_elevator_2F_right",
       "to": "South_elevator_F3_right",
       "weight": 150.0
     },
-
     {
       "from": "North_elevator_F3_left",
       "to": "North_elevator_4F_left",
@@ -7025,7 +7021,6 @@
       "to": "South_elevator_4F_right",
       "weight": 150.0
     },
-
     {
       "from": "North_elevator_4F_left",
       "to": "North_elevator_5F_left",
@@ -7046,8 +7041,6 @@
       "to": "South_elevator_5F_right",
       "weight": 150.0
     },
-
-    
     {
       "from": "South_elevator_5F_left",
       "to": "South_elevator_6F_left",
@@ -7058,8 +7051,6 @@
       "to": "South_elevator_6F_right",
       "weight": 150.0
     },
-
-   
     {
       "from": "South_elevator_6F_left",
       "to": "South_elevator_7F_left",
@@ -7070,8 +7061,6 @@
       "to": "South_elevator_7F_right",
       "weight": 150.0
     },
-
-    
     {
       "from": "South_elevator_7F_left",
       "to": "South_elevator_8F_left",
@@ -7082,8 +7071,5 @@
       "to": "South_elevator_8F_right",
       "weight": 150.0
     }
-
-
-
   ]
 }
