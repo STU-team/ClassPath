@@ -2,9 +2,8 @@
 const core = require('../../utils/routeCore');
 const roomsData = require('../../data/rooms');
 
-// 进来默认从图书馆侧北门出发，不用选
-const LIBRARY_ENTRANCE = 'entrance_library_north';
-const defaultEntrance = core.ENTRANCE_PICK.filter((e) => e.id === LIBRARY_ENTRANCE)[0] || core.ENTRANCE_PICK[0];
+// 进来默认从图书馆楼外出发，不用选；门由引擎自己挑
+const defaultEntrance = core.ENTRANCE_PICK.filter((e) => e.id === core.DEFAULT_FROM)[0] || core.ENTRANCE_PICK[0];
 
 Page(
   Object.assign({}, core.methods, {
