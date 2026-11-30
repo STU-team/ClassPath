@@ -10,6 +10,9 @@ const FLOOR_SIZE = {
   8: { width: 1453, height: 1086 }
 };
 
+// 楼外起点：站在图书馆一侧，由引擎自己挑从哪个门进楼
+const LIBRARY_START = { id: 'entrance_library_plaza', label: '图书馆', x: 2190, y: 860 };
+
 // 出发入口：顺序即路线页「从哪里出发」下拉的顺序，第一个是默认值。
 // id 必须与地图 JSON 里的 entrance 节点一致，改了地图要同步这里。
 const ENTRANCE = {
@@ -22,6 +25,7 @@ const ENTRANCE = {
 
 // 路线页「从哪里出发」的数据源，顺序固定，保证默认项稳定
 const ENTRANCE_LIST = [
+  LIBRARY_START,
   ENTRANCE.north,
   ENTRANCE.south,
   ENTRANCE.libraryNorth,
@@ -33,4 +37,4 @@ const ENTRANCE_LIST = [
 // 原来用 webp 更小，但在部分安卓机上 image 组件解不出来，底图会变成一块空白
 const FLOOR_IMG = (floor) => '/assets/floors/floor_' + floor + '.png';
 
-module.exports = { FLOOR_SIZE, ENTRANCE, ENTRANCE_LIST, FLOOR_IMG };
+module.exports = { FLOOR_SIZE, ENTRANCE, ENTRANCE_LIST, LIBRARY_START, FLOOR_IMG };

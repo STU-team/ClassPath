@@ -9,7 +9,7 @@
 | 1 | `computeRoute(params)` 实现 | `miniprogram/engine/index.js` | 已交付（B-4，`3661f97`） | 路线页已改为直接调用，示例分支删除 |
 | 2 | 引擎自带的地图数据 | `miniprogram/engine/data/map.js` | 已交付（60KB，随主包） | 真机上没有 `backend/` 目录，数据必须进包 |
 | 3 | 压缩后的楼层图 | `miniprogram/assets/floors/floor_1..8.png` | 已交付：宽 1240、64 色量化 PNG，八张约 602KB；B-8 若要更高清版本，替换同名文件即可 | 折线底下贴图；画布已按像素坐标贴图并等比缩放，换图不用改代码；webp 在部分安卓机解不出来，已弃用 |
-| 4 | 入口节点定义 | 已提供（B-1 `832bfad`，图书馆侧三入口见 #25） | `entrance_north`(1089,280)、`entrance_south`(1255,1718)、`entrance_library_north`(1790,818)、`entrance_library_middle`(1800,1253)、`entrance_library_south`(1790,1643) | 路线页「从哪里出发」由 `ENTRANCE_LIST` 生成，五个入口已经接上；入口选择已移到「去哪」页，默认起点为图书馆侧北门 |
+| 4 | 入口节点定义 | 已提供（B-1 `832bfad`，图书馆侧三入口见 #25） | `entrance_north`(1089,280)、`entrance_south`(1255,1718)、`entrance_library_north`(1790,818)、`entrance_library_middle`(1800,1253)、`entrance_library_south`(1790,1643)；另加楼外起点 `entrance_library_plaza`(2190,860)，连到全部 5 个门 | 路线页「从哪里出发」由 `ENTRANCE_LIST` 生成，默认起点为图书馆楼外点，门由引擎挑 |
 
 ## 二、A 已经给 B 准备好的东西
 
