@@ -17,7 +17,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MAP_PATH = path.join(ROOT, 'backend', 'building_E_simplified_map.json');
+const MAP_PATH = process.env.CP_MAP_PATH || path.join(ROOT, 'backend', 'building_E_simplified_map.json');
 const SERVER = path.join(ROOT, 'tools', 'map-editor', 'server.js');
 
 const { serializeMap } = require(path.join(ROOT, 'tools', 'map-editor', 'serialize.js'));
@@ -51,9 +51,15 @@ check('文件就是 serializeMap 的输出', () => {
 });
 
 check('换行风格统一，文件末尾有换行', () => {
-  const rest = raw.replace(/\r\n/g, '');
-  assert.ok(!rest.includes('\n'), '存在只有 LF 的换行');
-  assert.ok(!rest.includes('\r'), '存在只有 CR 的换行');
+  // git 的 autocrlf 让同一份文件在 Windows 是 CRLF、在 Linux 检出是 LF，
+  // 这里不要求必须是 CRLF，只要求全篇只用一种
+  if (raw.includes('\r\n')) {
+    const rest = raw.replace(/\r\n/g, '');
+    assert.ok(!rest.includes('\n'), 'CRLF 文件里混入了只有 LF 的换行');
+    assert.ok(!rest.includes('\r'), 'CRLF 文件里混入了只有 CR 的换行');
+  } else {
+    assert.ok(!raw.includes('\r'), 'LF 文件里混入了 CR');
+  }
   assert.ok(/\r?\n$/.test(raw), '文件末尾缺少换行');
 });
 
