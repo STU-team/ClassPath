@@ -9,9 +9,26 @@ const floorsData = require('../data/floors');
 
 // 出发入口清单直接取 floors.js，加入口时只改那一处
 const ENTRANCE_PICK = floorsData.ENTRANCE_LIST.map((e) => ({ id: e.id, label: e.label }));
-// 默认起点定在图书馆侧北门：一楼从图书馆方向过来的人最多，先走「图书馆 → 入口」这一段
-const DEFAULT_FROM = floorsData.ENTRANCE.libraryNorth.id;
+// 默认起点定在图书馆楼外：学生站在图书馆一侧，由引擎比较走哪个门进楼最省
+const LIBRARY_START_ID = floorsData.LIBRARY_START.id;
+const DEFAULT_FROM = LIBRARY_START_ID;
+// 真正进楼的门：清单里除楼外起点以外的那些
+const DOOR_IDS = floorsData.ENTRANCE_LIST.filter((e) => e.id !== LIBRARY_START_ID).map((e) => e.id);
 const LIBRARY_ENTRANCE_IDS = floorsData.ENTRANCE_LIST.filter((e) => e.label.indexOf('图书馆') >= 0).map((e) => e.id);
+
+// 从图书馆出发时，引擎会先走一段楼外到门口，再进楼。
+// 顺着折线找出第一个真正进楼的门，用来写两段展示里的门名
+function firstDoorOf(route, doorIds) {
+  const segments = (route && route.segments) || [];
+  for (const seg of segments) {
+    for (const p of seg.points || []) {
+      if (doorIds.indexOf(p.nodeId) >= 0) {
+        return p.nodeId;
+      }
+    }
+  }
+  return '';
+}
 
 // 两指间距，捏合缩放用
 function touchDist(a, b) {
@@ -187,25 +204,45 @@ const methods = {
       return;
     }
 
-    // 起点在图书馆侧：楼外那一段地图上没有节点，按入口写一句，室内段仍用引擎的结果
-    const entrance = ENTRANCE_PICK.filter((e) => e.id === this.data.fromId)[0];
-    const fromLibrary = !!entrance && LIBRARY_ENTRANCE_IDS.indexOf(entrance.id) >= 0;
+    // 起点在图书馆：楼外点到门这一段也进了引擎的折线，这里只把选中的门取出来做两段展示。
+    // 起点是某个具体入口时，楼外那段地图上没有节点，仍按入口写一句。
+    const fromId = this.data.fromId;
+    const entrance = ENTRANCE_PICK.filter((e) => e.id === fromId)[0];
+    const isPlaza = fromId === LIBRARY_START_ID;
     const roomLabel = String(course.roomRaw || '').replace('东海岸-', '');
     const steps = (result.steps || []).slice();
-    if (fromLibrary) {
+    let doorLabel = '';
+    if (isPlaza) {
+      const doorId = firstDoorOf(result, DOOR_IDS);
+      const hit = ENTRANCE_PICK.filter((e) => e.id === doorId)[0];
+      doorLabel = hit ? hit.label : '入口';
+      steps.unshift('从图书馆出发，走到 ' + doorLabel + '，进门后按下面的方向走');
+    }
+    const fromLibrary = !!entrance && LIBRARY_ENTRANCE_IDS.indexOf(entrance.id) >= 0;
+    if (!isPlaza && fromLibrary) {
       steps.unshift('从图书馆出发，走到 ' + entrance.label + '，进门后按下面的方向走');
     }
 
+    // 引擎摘要以起点名开头，从图书馆出发时会把门省略成「图书馆 → 电梯/教室」，
+    // 与第二段的门名对不上；这里补上挑中的那道门。
+    let summary = result.summary || '';
+    if (isPlaza && doorLabel && summary.indexOf(doorLabel) < 0) {
+      summary = summary.replace(/^图书馆/, '图书馆 → ' + doorLabel);
+    }
     const floors = (result.floors && result.floors.length ? result.floors : [course.floor]).slice();
     const labels = routeView.labelsOfFloor(result, floors[0]);
     this.setData({
       state: 'ready',
       tip: '',
-      summary: result.summary || '',
+      summary,
       steps,
-      legOutTitle: fromLibrary ? '图书馆 → ' + entrance.label : '',
-      legOutText: fromLibrary ? '楼外步行，图上只画进楼以后的这一段' : '',
-      legInTitle: fromLibrary ? entrance.label + ' → ' + roomLabel : '',
+      legOutTitle: isPlaza ? '图书馆 → ' + doorLabel : fromLibrary ? '图书馆 → ' + entrance.label : '',
+      legOutText: isPlaza
+        ? '楼外步行，图上从图书馆起画'
+        : fromLibrary
+          ? '楼外步行，图上只画进楼以后的这一段'
+          : '',
+      legInTitle: isPlaza ? doorLabel + ' → ' + roomLabel : fromLibrary ? entrance.label + ' → ' + roomLabel : '',
       floors,
       floorIndex: 0,
       currentFloor: floors[0],

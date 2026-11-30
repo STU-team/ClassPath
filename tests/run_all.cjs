@@ -26,6 +26,7 @@ const SUITES = [
   { group: 'ui', name: 'ui/home_gesture', file: 'tests/ui/home_gesture.test.js' },
   { group: 'ui', name: 'ui/zoom_open', file: 'tests/ui/zoom_open.test.js' },
   { group: 'ui', name: 'ui/route_next_btn', file: 'tests/ui/route_next_btn.test.js' },
+  { group: 'ui', name: 'ui/library_start', file: 'tests/ui/library_start.test.js' },
 ];
 
 const onlyArg = process.argv.indexOf('--only');

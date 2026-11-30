@@ -183,11 +183,11 @@ check('1 楼西侧 1N65–1N41 保持断开（现场核实不通）', () => {
 console.log('\n4.4 连通性');
 
 check('节点总数与类型计数符合预期', () => {
-  assert.strictEqual(allNodes.length, 622);
+  assert.strictEqual(allNodes.length, 623);
   assert.strictEqual(classrooms.length, 226);
   assert.strictEqual(elevators.length, 26);
-  assert.strictEqual(entrances.length, 5);
-  assert.strictEqual(allEdges.length, 656);
+  assert.strictEqual(entrances.length, 6);
+  assert.strictEqual(allEdges.length, 661);
 });
 
 check('每个入口都能到达全部 226 间教室', () => {
@@ -198,6 +198,21 @@ check('每个入口都能到达全部 226 间教室', () => {
       [],
       `${ent.id} 到不了: ${unreachable.slice(0, 8).map((r) => r.id).join(', ')}`
     );
+  }
+});
+
+check('图书馆楼外起点连到 5 个门且能进楼', () => {
+  // 起点定在图书馆一侧后，门由引擎比较远近挑选，所以这个点必须对 5 个门都有边，
+  // 否则「自动选门」会退化成只剩一两个选项。
+  const plaza = allNodes.filter((n) => n.id === 'entrance_library_plaza')[0];
+  assert.ok(plaza, '缺少 entrance_library_plaza 节点');
+  const doors = entrances.filter((e) => e.id !== 'entrance_library_plaza').map((e) => e.id);
+  assert.strictEqual(doors.length, 5);
+  const hasEdge = (a, b) =>
+    allEdges.some((e) => (e.node1 === a && e.node2 === b) || (e.node1 === b && e.node2 === a));
+  for (const door of doors) {
+    assert.ok(hasEdge('entrance_library_plaza', door), `起点没有连到 ${door}`);
+    assert.ok(aStar(graph, 'entrance_library_plaza', '205'), `从起点到不了 205`);
   }
 });
 
