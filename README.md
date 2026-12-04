@@ -40,7 +40,7 @@ ClassPath/
 │   ├── pages/times                     上课时间编辑（固定时长联动、增删节次）
 │   ├── pages/courses                   课程管理列表
 │   ├── pages/route                     去教室页（单门课的课程信息、楼层条、步骤列表与折线画布；不含起点入口选择）
-│   ├── pages/where                     去哪页（起点默认图书馆侧北门、可手输教室号；终点手输后算最短路线）
+│   ├── pages/where                     去哪页（起点默认图书馆楼外点、进门位置由引擎挑，可手输教室号；终点手输后算最短路线）
 │   ├── pages/timetables                课表管理（切换、改名、删除、新建空课表）
 │   ├── pkgImport/pages/import          导入课表（选 .xls/.xlsx 文件 或 粘贴表格文字，预览确认后写入）
 │   ├── pkgImport/libs/xlsx.full.min.js SheetJS 0.18.5 完整包，随导入页放在分包里按需加载
