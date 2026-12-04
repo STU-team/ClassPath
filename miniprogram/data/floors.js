@@ -11,7 +11,7 @@ const FLOOR_SIZE = {
 };
 
 // 楼外起点：站在图书馆一侧，由引擎自己挑从哪个门进楼
-const LIBRARY_START = { id: 'entrance_library_plaza', label: '图书馆', x: 2190, y: 860 };
+const LIBRARY_START = { id: 'entrance_library_plaza', label: '图书馆', x: 2190, y: 1233 };
 
 // 出发入口：顺序即路线页「从哪里出发」下拉的顺序，第一个是默认值。
 // id 必须与地图 JSON 里的 entrance 节点一致，改了地图要同步这里。
