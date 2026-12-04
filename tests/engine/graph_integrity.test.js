@@ -187,7 +187,7 @@ check('节点总数与类型计数符合预期', () => {
   assert.strictEqual(classrooms.length, 226);
   assert.strictEqual(elevators.length, 26);
   assert.strictEqual(entrances.length, 6);
-  assert.strictEqual(allEdges.length, 661);
+  assert.strictEqual(allEdges.length, 659);
 });
 
 check('每个入口都能到达全部 226 间教室', () => {
@@ -201,18 +201,28 @@ check('每个入口都能到达全部 226 间教室', () => {
   }
 });
 
-check('图书馆楼外起点连到 5 个门且能进楼', () => {
-  // 起点定在图书馆一侧后，门由引擎比较远近挑选，所以这个点必须对 5 个门都有边，
-  // 否则「自动选门」会退化成只剩一两个选项。
+check('图书馆楼外起点只连图书馆侧三个门且能进楼', () => {
+  // 起点在楼外东南侧，只能连外墙上的开口。北门和南门在楼的另一头，
+  // 直连会在图上画出一条横穿楼体的斜线（108、133 等 12 间教室就是这样），
+  // 所以这里只允许连图书馆侧的北门、中门、南门，其余靠走廊绕过去。
   const plaza = allNodes.filter((n) => n.id === 'entrance_library_plaza')[0];
   assert.ok(plaza, '缺少 entrance_library_plaza 节点');
-  const doors = entrances.filter((e) => e.id !== 'entrance_library_plaza').map((e) => e.id);
-  assert.strictEqual(doors.length, 5);
   const hasEdge = (a, b) =>
     allEdges.some((e) => (e.node1 === a && e.node2 === b) || (e.node1 === b && e.node2 === a));
-  for (const door of doors) {
+  const linked = allEdges
+    .filter((e) => e.node1 === 'entrance_library_plaza' || e.node2 === 'entrance_library_plaza')
+    .map((e) => (e.node1 === 'entrance_library_plaza' ? e.node2 : e.node1))
+    .sort();
+  assert.deepStrictEqual(linked, [
+    'entrance_library_middle',
+    'entrance_library_north',
+    'entrance_library_south',
+  ]);
+  for (const door of linked) {
     assert.ok(hasEdge('entrance_library_plaza', door), `起点没有连到 ${door}`);
-    assert.ok(aStar(graph, 'entrance_library_plaza', '205'), `从起点到不了 205`);
+  }
+  for (const room of ['205', '108', '133']) {
+    assert.ok(aStar(graph, 'entrance_library_plaza', room), `从起点到不了 ${room}`);
   }
 });
 

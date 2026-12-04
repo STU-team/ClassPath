@@ -745,7 +745,7 @@
         {
           "id": "entrance_library_plaza",
           "x": 2190,
-          "y": 860,
+          "y": 1233,
           "type": "entrance"
         }
       ],
@@ -1402,28 +1402,18 @@
         },
         {
           "node1": "entrance_library_plaza",
-          "node2": "entrance_north",
-          "weight": 1244.43
-        },
-        {
-          "node1": "entrance_library_plaza",
-          "node2": "entrance_south",
-          "weight": 1269.01
-        },
-        {
-          "node1": "entrance_library_plaza",
           "node2": "entrance_library_north",
-          "weight": 402.2
+          "weight": 576.39
         },
         {
           "node1": "entrance_library_plaza",
           "node2": "entrance_library_middle",
-          "weight": 553.67
+          "weight": 390.51
         },
         {
           "node1": "entrance_library_plaza",
           "node2": "entrance_library_south",
-          "weight": 879.25
+          "weight": 572.8
         }
       ]
     },
